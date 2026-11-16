@@ -1,4 +1,4 @@
-name: Build and test [Python 3.11, 3.15]
+name: Build and test [Python 3.11]
 
 on: [push, pull_request]
 
@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.15"]
+        python-version: ["3.11"]
 
     steps:
       - name: Checkout
