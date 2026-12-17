@@ -11,9 +11,11 @@ Invariants:
   it, and a refresh replaces a cached copy only once the new one has matched;
 * a superseded vintage with no archived copy is served from the cache alone,
   with no request, and nothing of it is ever deleted;
-* a registry pin at the registry's URL is routed as the registry routes it,
-  however the artifact was built, and pins from two vintages raise before any
-  request;
+* a registry pin at the registry's URL, or with no pin a registry release
+  date, is routed as the registry routes that vintage, however the artifact
+  was built and whether or not it is verified; pins from two vintages, or a
+  pin and a release date that disagree, raise before any request; a member
+  pin of a registry vintage finds that vintage where the cache files it;
 * a fetch with no hash to check raises unless the caller opts out, and
   unverified fetches from different sources never share a cache path.
 """
@@ -22,6 +24,7 @@ from __future__ import annotations
 
 import dataclasses
 import itertools
+import sys
 import tempfile
 from pathlib import Path
 
@@ -580,3 +583,71 @@ def test_resolve_refuses_pins_from_two_vintages(downloads, tmp_path):
         2022, "summary", sha256="a" * 64, member_sha256=november.member_sha256
     )
     assert rezipped.released is None and rezipped.sha256 == "a" * 64
+
+
+# --- review of d64c668: fetch_artifact applies resolve's rules ---------------
+
+
+def test_fetch_artifact_refuses_pins_from_two_vintages(downloads, tmp_path):
+    """The reviewer's case: an October manifest entry with November's member."""
+    october = fedscf.artifact(2022, "summary", "2026-10-09")
+    entry = october.manifest_entry()
+    entry["member_sha256"] = fedscf.artifact(2022, "summary").member_sha256
+    with pytest.raises(ValueError, match="contradict"):
+        fedscf.fetch_artifact(Artifact.from_manifest(entry), cache_dir=tmp_path)
+    assert downloads == []
+
+
+def test_fetch_artifact_refuses_hashes_of_another_release(downloads, tmp_path):
+    november = fedscf.artifact(2022, "summary")
+    mislabelled = dataclasses.replace(november, released="2026-10-09")
+    with pytest.raises(ValueError, match="released 2026-11-18, not 2026-10-09"):
+        fedscf.fetch_artifact(mislabelled, cache_dir=tmp_path)
+    assert downloads == []
+
+
+def test_a_release_date_routes_an_unverified_fetch(downloads, tmp_path):
+    """The reviewer's case: a hashless October entry reached the Fed's URL."""
+    for released in ("2026-10-09", "2024-04-03"):
+        entry = fedscf.artifact(2022, "summary", released).manifest_entry()
+        del entry["sha256"], entry["member_sha256"]
+        hashless = Artifact.from_manifest(entry)
+        with pytest.raises(fedscf.UnverifiedError):
+            fedscf.fetch_artifact(hashless, cache_dir=tmp_path)
+        if released == "2026-10-09":
+            with pytest.raises(fedscf.VintageUnavailableError):
+                fedscf.fetch_artifact(
+                    hashless, cache_dir=tmp_path, allow_unverified=True
+                )
+        else:
+            with pytest.raises(Intercepted):
+                fedscf.fetch_artifact(
+                    hashless, cache_dir=tmp_path, allow_unverified=True
+                )
+    april = fedscf.artifact(2022, "summary", "2024-04-03")
+    assert downloads == [april.archive]
+
+
+def test_a_member_pin_finds_its_vintage_where_the_cache_files_it(
+    file_server, tmp_path, monkeypatch
+):
+    """The reviewer's case: a member-only entry missed a cache-only vintage."""
+    item = serve(file_server, b"october bytes")
+    cached = fedscf.fetch_artifact(item, cache_dir=tmp_path)
+    # The vintage is now superseded, and no archive holds it.
+    registry = [dataclasses.replace(item, superseded=True, archive=None)]
+    monkeypatch.setattr(
+        sys.modules["fedscf.fetch"],
+        "artifacts",
+        lambda wave, file, **_: registry if (wave, file) == (2099, "summary") else [],
+    )
+    member_only = dataclasses.replace(item, sha256=None)
+    requests_before = len(file_server.requests)
+    assert fedscf.fetch_artifact(member_only, cache_dir=tmp_path) == cached
+    assert len(file_server.requests) == requests_before
+    # Both hashes are checked there: a corrupt zip is not taken for the pin.
+    cached.unlink()
+    (cached.parent / Path(item.locator).name).write_bytes(b"not the zip")
+    with pytest.raises(fedscf.VintageUnavailableError):
+        fedscf.fetch_artifact(member_only, cache_dir=tmp_path)
+    assert len(file_server.requests) == requests_before

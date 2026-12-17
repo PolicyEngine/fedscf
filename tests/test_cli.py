@@ -74,6 +74,17 @@ def test_pin_prints_a_registry_entry(capsys, served_summary):
     assert Artifact.from_manifest(entry).sha256 == sha256(zipped)
 
 
+def test_pin_refuses_a_member_name_fetch_would_refuse(file_server):
+    """The reviewer's case: a member in a folder inside the zip."""
+    payload = to_dta_bytes(summary_table(synthetic_families(n_families=5)))
+    url = file_server.put(
+        "scfp2098s.zip", to_zip_bytes("release/rscfp2098.dta", payload)
+    )
+    pin = ["pin", "2025", "full", "--released", "2099-01-01", "--url", url]
+    with pytest.raises(SystemExit, match="unsafe member name"):
+        cli.main(pin)
+
+
 def test_pin_requires_a_release_date():
     with pytest.raises(SystemExit):
         cli.main(["pin", "2025", "summary"])

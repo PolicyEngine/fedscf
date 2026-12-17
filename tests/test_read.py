@@ -4,10 +4,11 @@ Invariants:
 
 * ``implicate == y1 - yy1 * 10`` is in 1..5 for every row, whatever integer
   width the identifiers are stored in;
-* selecting ``k`` of ``n`` implicates multiplies ``wgt`` by ``n / k``, which
-  keeps the weight total when implicates carry equal totals, and selections
-  compose;
-* identifiers are whole numbers, or the reader raises;
+* selecting ``k`` of ``n`` recorded implicates multiplies ``wgt`` by
+  ``n / k``, which keeps the weight total when implicates carry equal totals,
+  and selections compose; a frame that records none must hold all five;
+* identifiers are whole numbers stored as numbers, or the reader raises;
+* ``load`` refuses a wave asked for twice;
 * the join is a bijection on ``(yy1, y1)`` or it raises, keeps one provenance
   record per input, and refuses frames of two waves;
 * reading the same file twice gives equal frames.
@@ -236,6 +237,9 @@ def stacked_frames(draw, equal_totals: bool):
         {"yy1": family, "y1": family * 10 + implicate, "implicate": implicate}
     )
     frame["wgt"] = wgt / n_implicates
+    # As fedscf's readers do: the record says how many implicates to rescale
+    # from, which a frame with fewer than five cannot say for itself.
+    frame.attrs["fedscf"] = {"implicates": list(range(1, n_implicates + 1))}
     keep = draw(
         st.lists(
             st.integers(1, n_implicates), min_size=1, max_size=n_implicates, unique=True
@@ -518,6 +522,14 @@ def test_join_refuses_frames_from_two_waves(synthetic_waves):
     assert fedscf.read.data_waves(joined) == {2025}
 
 
+def test_load_refuses_a_wave_asked_for_twice(synthetic_waves):
+    """The reviewer's case: load([2025, 2025]) doubled every total."""
+    with pytest.raises(ValueError, match="more than once"):
+        fedscf.load([2025, 2025], "income")
+    with pytest.raises(ValueError, match="more than once"):
+        fedscf.load([2022, 2025, 2022], "income")
+
+
 def test_load_takes_year_as_a_column_it_adds(synthetic_waves):
     expected = fedscf.load(2025, "income")
     for columns in (["year", "income"], ["income", "year"], ("year", "income")):
@@ -543,6 +555,20 @@ def test_fractional_identifiers_are_refused(tmp_path, families, name, fraction):
     replicates = replicate_table(families).astype({name: "float64"})
     replicates[name] += fraction
     with pytest.raises(ValueError, match="whole numbers"):
+        fedscf.read_replicate_weights(write(tmp_path, replicates, "rw.dta"))
+
+
+@pytest.mark.parametrize("name", ["yy1", "y1"])
+def test_identifiers_stored_as_text_are_refused(tmp_path, families, name):
+    """The reviewer's case: "1.0000000000000001" would parse as the whole number 1."""
+    summary = summary_table(families)
+    summary[name] = summary[name].astype(str)
+    summary.loc[0, name] = f"{summary.loc[0, name]}.0000000000000001"
+    with pytest.raises(ValueError, match="not as numbers"):
+        fedscf.read_summary(write(tmp_path, summary))
+    replicates = replicate_table(families)
+    replicates[name] = replicates[name].astype(str)
+    with pytest.raises(ValueError, match="not as numbers"):
         fedscf.read_replicate_weights(write(tmp_path, replicates, "rw.dta"))
 
 

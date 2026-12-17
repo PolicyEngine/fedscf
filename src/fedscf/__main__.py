@@ -20,7 +20,13 @@ from pathlib import Path, PurePosixPath
 import pandas as pd
 import pooch
 
-from fedscf.fetch import USER_AGENT, HashMismatchError, fetch, fetch_artifact
+from fedscf.fetch import (
+    USER_AGENT,
+    HashMismatchError,
+    _check_member_name,
+    fetch,
+    fetch_artifact,
+)
 from fedscf.registry import FILES, WAVES, Artifact, artifact, artifacts
 
 _BASE_URL = "https://www.federalreserve.gov/econres/files/"
@@ -75,6 +81,10 @@ def _pin(arguments: argparse.Namespace) -> int:
             members = [m for m in archive.namelist() if m.lower().endswith(".dta")]
             if len(members) != 1:
                 raise SystemExit(f"expected one .dta in {name}, found {members}")
+            try:
+                _check_member_name(members[0])
+            except ValueError as error:
+                raise SystemExit(f"{name}: {error}; fetch would refuse it") from error
             member_path = Path(archive.extract(members[0], scratch))
         member_bytes = member_path.read_bytes()
         with pd.read_stata(member_path, iterator=True) as reader:

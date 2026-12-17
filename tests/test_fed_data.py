@@ -21,6 +21,7 @@ Published values are transcribed from the workbooks the Fed released with the
 
 from __future__ import annotations
 
+import itertools
 import math
 import warnings
 from functools import cache, lru_cache
@@ -141,29 +142,26 @@ def test_registry_pins_reach_every_current_file():
 
 
 @pytest.mark.parametrize("wave", WAVES)
-def test_the_quantile_tolerance_changes_no_real_median(wave):
-    """No share of net worth or income comes within the tolerance of one half.
+def test_selecting_implicates_moves_no_real_median(wave):
+    """Keeping any two, three or four implicates leaves each one's quartiles.
 
-    Shares are checked in every implicate and in every replicate of the first,
-    as estimate and MEANIT compute them; the closest, on 2026-12-17, was 4.4e-9
-    below one half (2010 income, in a replicate).
+    ``select_implicates`` multiplies ``wgt`` by 5/k, which can move a weight by
+    a rounding error, and quantiles compare cumulative shares with q exactly,
+    as MEANIT does, so a share that is exactly q could land either side. On
+    the Fed's files none does: every implicate's quartiles of net worth and
+    income are the same in every selection as in all five.
     """
     data = summary(wave)
-    weights = replicate_weights(wave)
     for column in ("networth", "income"):
-        gaps = []
-        for implicate in range(1, 6):
-            rows = data.loc[data["implicate"] == implicate]
-            order = np.argsort(rows[column].to_numpy(), kind="stable")
-            w = rows["wgt"].to_numpy()[order]
-            gaps.append(0.5 - np.cumsum(w) / w.sum())
-        first = data.loc[data["implicate"] == 1]
-        order = np.argsort(first[column].to_numpy(), kind="stable")
-        matrix = weights.loc[first["yy1"].to_numpy()[order]].to_numpy()
-        gaps.append((0.5 - np.cumsum(matrix, axis=0) / matrix.sum(axis=0)).ravel())
-        below = np.concatenate(gaps)
-        below = below[below > 0]
-        assert below.min() > 1000 * fedscf.SHARE_TOLERANCE, (wave, column)
+        for q in (0.25, 0.5, 0.75):
+            statistic = fedscf.quantile(column, q)
+            everyone = fedscf.estimate(data, statistic).implicate_estimates
+            for k in (2, 3, 4):
+                for kept in itertools.combinations(range(1, 6), k):
+                    selected = fedscf.select_implicates(data, list(kept))
+                    result = fedscf.estimate(selected, statistic)
+                    expected = tuple(everyone[i - 1] for i in kept)
+                    assert result.implicate_estimates == expected, (column, q, kept)
 
 
 @pytest.mark.parametrize("wave", WAVES)
@@ -343,19 +341,34 @@ def test_load_marks_its_provenance():
     assert record["dollar_year"] == 2025 and record["implicates"] == [1, 2, 3, 4, 5]
 
 
+#: Families whose nhnfin misses nfin - houses by more than a cent in the
+#: current release, by wave: each has houses of -1, a value the restatement in
+#: 2025 dollars left as it was, and misses by $0.35 to $0.83.
+NHNFIN_OFF_BY_CENTS = {
+    2001: [3633],
+    2010: [1130, 3833, 4823],
+    2013: [1307],
+    2016: [2961],
+}
+
+
 @pytest.mark.parametrize("wave", WAVES)
 def test_nhnfin_is_nfin_minus_houses_in_the_current_release(wave):
     """The Fed defines NHNFIN = NFIN - HOUSES (bulletin.macro.txt).
 
     Its 2026-11-18 reissue restored that for every wave, after earlier releases
-    had converted nhnfin to newer dollars twice (see the archive test below).
-    One 2001 family has houses = -1 and is off by under a dollar.
+    had converted nhnfin to newer dollars twice (see the archive test below):
+    to the cent for all but six families in four waves, each with houses of -1,
+    and to within a dollar for those.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("error", fedscf.FedDataWarning)
         data = fedscf.load_summary(wave, ["nhnfin", "nfin", "houses"])
     definition = data["nfin"] - data["houses"]
     assert np.isclose(data["nhnfin"], definition, rtol=1e-9, atol=1.0).all()
+    off = data.loc[(data["nhnfin"] - definition).abs() > 0.01]
+    assert sorted(off["yy1"].unique()) == NHNFIN_OFF_BY_CENTS.get(wave, [])
+    assert (off["houses"] == -1).all()
 
 
 @pytest.mark.archive
@@ -381,7 +394,7 @@ def test_nhnfin_defect_in_superseded_releases(wave):
 
 
 #: Values of exactly -1 or -2 that the restatement in 2025 dollars left as they
-#: were: rows of the 2024-04-03 extract, by wave and variable.
+#: were, counted by wave and variable: 4 to 43 values a wave.
 KEPT_AS_THEY_WERE = {
     1989: {"kgbus": 4},
     1992: {"kgbus": 4, "kgstmf": 6, "kgtotal": 4},
@@ -397,6 +410,22 @@ KEPT_AS_THEY_WERE = {
     2022: {"kgstmf": 10, "kgtotal": 5},
 }
 
+#: The rows holding those values: 4 to 31 a wave, as some rows hold several.
+ROWS_KEPT_AS_THEY_WERE = {
+    1989: 4,
+    1992: 14,
+    1995: 6,
+    1998: 13,
+    2001: 31,
+    2004: 17,
+    2007: 7,
+    2010: 16,
+    2013: 20,
+    2016: 6,
+    2019: 23,
+    2022: 10,
+}
+
 #: Variables the 2026 releases added to every earlier wave's extract.
 ADDED_IN_2026 = ["mpdebt", "mpsave", "mpspend", "totspendnh", "vacation"]
 
@@ -409,7 +438,8 @@ def test_restatement_in_2025_dollars_value_for_value(wave):
     Every shared variable is unchanged (to within 1e-15, the rounding of the
     payment-to-income ratios) or multiplied by 4789/4376, the September
     CPI-U-RS ratio from 2022 to 2025, except: values of exactly -1 or -2 that
-    the restatement left as they were (``KEPT_AS_THEY_WERE``), and ``nhnfin``
+    the restatement left as they were (``KEPT_AS_THEY_WERE``, in the rows
+    ``ROWS_KEPT_AS_THEY_WERE`` counts), and ``nhnfin``
     before 2022, which the 2024 release had converted twice (test above).
     """
     with warnings.catch_warnings():
@@ -421,6 +451,7 @@ def test_restatement_in_2025_dollars_value_for_value(wave):
     assert set(old.columns) <= set(new.columns)
     factor = CPI_SEPTEMBER[2025] / CPI_SEPTEMBER[2022]
     kept, unexplained = {}, []
+    rows_kept = np.zeros(len(old), dtype=bool)
     for column in old.columns:
         before = old[column].to_numpy(dtype="float64")
         after = new[column].to_numpy(dtype="float64")
@@ -434,10 +465,12 @@ def test_restatement_in_2025_dollars_value_for_value(wave):
         ):
             if codes.any():
                 kept[column] = int(codes.sum())
+                rows_kept |= codes
             continue
         unexplained.append(column)
     assert unexplained == []
     assert kept == KEPT_AS_THEY_WERE[wave]
+    assert int(rows_kept.sum()) == ROWS_KEPT_AS_THEY_WERE[wave]
 
 
 @pytest.mark.archive

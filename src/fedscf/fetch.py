@@ -5,18 +5,22 @@ pin is the first 16 hex digits of the zip's SHA-256 (``member-`` and those of
 the Stata member's when only the member is pinned). The directory name only
 files the copy: it is never taken as proof of the full pin. A file is moved
 into a pin's directory only after it has matched that pin, and nothing there
-is deleted or overwritten before its replacement has matched. A failed
-download or a hash mismatch therefore leaves the cache as it was.
+is deleted or overwritten before its replacement has matched. A cached copy
+that no longer matches is passed over and replaced by a fresh download once
+that matches; a download that fails its check raises
+:class:`HashMismatchError` and leaves the cache as it was.
 
 Every path :func:`fetch` returns points at a Stata file checked in that call
 against every hash the pin has: the cached zip against ``sha256``, and the
 member against ``member_sha256`` or, without one, by extracting it in that
-call from the checked zip. A mismatch raises :class:`HashMismatchError`.
+call from the checked zip. A pin of the member alone checks the member alone,
+except where the registry files that member's vintage under its zip hash.
 
-A pin the registry knows is fetched from where the registry says that
-vintage now lives, however the artifact was built: from its archive, or for
-a superseded vintage no archive holds, from the cache alone with no network
-request.
+A pin or release date the registry knows, at the registry's URL, is fetched
+from where the registry says that vintage now lives, however the artifact was
+built: from its archive, or for a superseded vintage no archive holds, from
+the cache alone with no network request. Hashes the registry knows to belong
+to different files raise before any request.
 
 `pooch <https://www.fatiando.org/pooch/>`_ downloads into a staging
 directory next to the cache and checks the zip's hash there.
@@ -121,12 +125,14 @@ def resolve(
     * a zip hash of a registry vintage with any other member hash raises
       :class:`ValueError`: no file can match both;
     * otherwise the Fed's current URL is checked against the caller's hashes
-      alone, which is how to pin a reissue this package does not know yet.
+      alone, which is how to pin a reissue this package does not know yet,
+      or a re-zipped copy of a member the registry knows.
     """
     if sha256 is None and member_sha256 is None:
         return artifact(wave, file, released)
     wanted_zip = _digest(sha256, "sha256")
     wanted_member = _digest(member_sha256, "member_sha256")
+    _check_consistent(wave, file, wanted_zip, wanted_member)
     matches = [
         item
         for item in artifacts(wave, file)
@@ -142,15 +148,6 @@ def resolve(
             f"the {wave} {file!r} file released {released} is not pinned to "
             "the hashes given"
         )
-    for item in artifacts(wave, file):
-        # A zip hash the registry knows names one vintage, so a member hash
-        # that differs from that vintage's cannot be satisfied by any file.
-        if wanted_zip is not None and item.sha256 == wanted_zip:
-            raise ValueError(
-                f"the hashes given contradict each other: sha256 is the {wave} "
-                f"{file!r} zip released {item.released}, whose member hashes to "
-                f"{item.member_sha256}, not {wanted_member}"
-            )
     return dataclasses.replace(
         artifact(wave, file),
         released=None,
@@ -217,15 +214,18 @@ def fetch_artifact(
 ) -> Path:
     """Fetch and verify one :class:`~fedscf.registry.Artifact`; see :func:`fetch`.
 
-    An artifact whose pin and URL are a registry vintage's is routed as the
-    registry routes that vintage, so one rebuilt from a manifest entry, which
-    does not record where a superseded vintage now lives, is still fetched
-    from its archive, or from the cache alone.
+    An artifact at a registry URL whose pin names a registry vintage, or
+    which has no pin but names a registry release date, is routed as the
+    registry routes that vintage. So one rebuilt from a manifest entry,
+    which does not record where a superseded vintage now lives, is still
+    fetched from its archive, or from the cache alone, with or without
+    ``allow_unverified``. Hashes or a release date that contradict the
+    registry raise :class:`ValueError` before any request.
     """
     if item.format != "stata_in_zip":
         raise ValueError(f"cannot fetch format {item.format!r}")
     _check_member_name(item.member)
-    item = _routed(item)
+    item, known = _routed(item)
     pinned = item.sha256 is not None or item.member_sha256 is not None
     if allow_unverified:
         item = dataclasses.replace(item, sha256=None, member_sha256=None)
@@ -234,37 +234,88 @@ def fetch_artifact(
             f"no hash to check the {item.wave} {item.file!r} file against; pass "
             "sha256= or member_sha256=, or allow_unverified=True"
         )
-    directory = _directory(item, cache_dir)
+    places = [(item, _directory(item, cache_dir))]
+    if (
+        known is not None
+        and item.sha256 is None
+        and item.member_sha256 is not None
+        and known.sha256 is not None
+    ):
+        # A member pin of a registry vintage: fetch files that vintage under
+        # its zip hash, where both hashes are checked.
+        filed = dataclasses.replace(item, sha256=known.sha256)
+        places.append((filed, _directory(filed, cache_dir)))
     if item.superseded and item.archive is None:
         # The Fed's URL now serves a later vintage and no archive holds this
         # one: only the cache can satisfy the pin, and nothing in it may go.
-        return _from_cache_only(item, directory, refresh)
+        return _from_cache_only(places, refresh)
     if not refresh:
-        cached = _cached(item, directory)
-        if cached is not None:
-            return cached
-    return _download(item, directory, timeout)
+        for candidate, directory in places:
+            cached = _cached(candidate, directory)
+            if cached is not None:
+                return cached
+    return _download(item, places[0][1], timeout)
 
 
-def _routed(item: Artifact) -> Artifact:
-    """``item`` with the registry's routing, when its pin is a registry vintage's.
+def _check_consistent(
+    wave: int, file: str, sha256: str | None, member_sha256: str | None
+) -> None:
+    """Raise if ``sha256`` is a registry zip whose member is not ``member_sha256``.
 
-    The pin must name the vintage (a hash the registry has for it, and no
-    hash it does not) and the URL must be the registry's: a caller's own
-    mirror of the same bytes is fetched from the mirror.
+    A zip hash the registry knows names one file, so a member hash that
+    differs from that file's member cannot be satisfied by anything.
     """
-    if item.sha256 is None and item.member_sha256 is None:
-        return item
-    for known in artifacts(item.wave, item.file):
-        if (
-            known.locator == item.locator
-            and item.sha256 in (None, known.sha256)
-            and item.member_sha256 in (None, known.member_sha256)
-        ):
-            return dataclasses.replace(
-                item, superseded=known.superseded, archive=known.archive
+    if sha256 is None or member_sha256 is None:
+        return
+    for known in artifacts(wave, file):
+        if known.sha256 == sha256 and known.member_sha256 != member_sha256:
+            raise ValueError(
+                f"the hashes given contradict each other: sha256 is the {wave} "
+                f"{file!r} zip released {known.released}, whose member hashes to "
+                f"{known.member_sha256}, not {member_sha256}"
             )
-    return item
+
+
+def _routed(item: Artifact) -> tuple[Artifact, Artifact | None]:
+    """``item`` with the registry's routing, and the registry vintage it names.
+
+    The vintage is named at the registry's URL (a caller's mirror of the same
+    bytes is fetched from the mirror) by the pin, every hash of which must be
+    the vintage's, or, with no pin, by the release date. A release date the
+    pin's vintage does not have raises.
+    """
+    _check_consistent(item.wave, item.file, item.sha256, item.member_sha256)
+    here = [
+        known
+        for known in artifacts(item.wave, item.file)
+        if known.locator == item.locator
+    ]
+    if item.sha256 is None and item.member_sha256 is None:
+        # Every registry vintage has a release date, so None names none.
+        named = [known for known in here if known.released == item.released]
+    else:
+        named = [
+            known
+            for known in here
+            if item.sha256 in (None, known.sha256)
+            and item.member_sha256 in (None, known.member_sha256)
+        ]
+        if item.released is not None and named:
+            dated = [known for known in named if known.released == item.released]
+            if not dated:
+                raise ValueError(
+                    f"the hashes given are the {item.wave} {item.file!r} file "
+                    f"released {named[-1].released}, not {item.released}"
+                )
+            named = dated
+    if not named:
+        return item, None
+    current = [known for known in named if not known.superseded]
+    known = (current or named)[-1]
+    routed = dataclasses.replace(
+        item, superseded=known.superseded, archive=known.archive
+    )
+    return routed, known
 
 
 def _check_member_name(name: str) -> None:
@@ -302,7 +353,8 @@ def _cached(item: Artifact, directory: Path) -> Path | None:
         return None
 
 
-def _from_cache_only(item: Artifact, directory: Path, refresh: bool) -> Path:
+def _from_cache_only(places: list[tuple[Artifact, Path]], refresh: bool) -> Path:
+    item, directory = places[0]
     what = f"the {item.wave} {item.file} file released {item.released}"
     if refresh:
         raise VintageUnavailableError(
@@ -310,14 +362,15 @@ def _from_cache_only(item: Artifact, directory: Path, refresh: bool) -> Path:
             "archive holds it. Any cached copy is kept; load it without "
             "refresh=True."
         )
-    cached = _cached(item, directory)
-    if cached is None:
-        raise VintageUnavailableError(
-            f"{what} is no longer served by the Fed and has no archived copy, "
-            f"and no copy in {directory} matches its pin; load the current "
-            "vintage instead"
-        )
-    return cached
+    for candidate, place in places:
+        cached = _cached(candidate, place)
+        if cached is not None:
+            return cached
+    raise VintageUnavailableError(
+        f"{what} is no longer served by the Fed and has no archived copy, "
+        f"and no copy in {directory} matches its pin; load the current "
+        "vintage instead"
+    )
 
 
 def _download(item: Artifact, directory: Path, timeout: float) -> Path:

@@ -41,13 +41,16 @@ import pandas as pd
 from fedscf.read import (
     FAMILY_ID,
     N_IMPLICATES,
+    N_REPLICATES,
+    RECORD_ID,
     data_waves,
+    implicates_present,
+    recorded_files,
     recorded_implicates,
     recorded_waves,
 )
 
 __all__ = [
-    "SHARE_TOLERANCE",
     "Estimate",
     "MeanitResult",
     "Statistic",
@@ -92,22 +95,6 @@ def _arrays(values: ArrayLike, weights: ArrayLike) -> tuple[np.ndarray, np.ndarr
     return x, _check_weights(w)
 
 
-#: A cumulative weight share within this of ``q`` counts as reaching it. Shares
-#: are computed in floating point, so a tie at exactly ``q`` (common with
-#: whole-number weights) can come out a rounding error either side of it,
-#: depending on how the weights were scaled. On the Fed's files (checked
-#: 2026-12-17), keeping three implicates moves no share by more than 4e-16,
-#: and no share of net worth or income in any wave, implicate or replicate
-#: lies within 4e-9 below one half, so the allowance changes none of their
-#: medians.
-SHARE_TOLERANCE = 1e-12
-
-
-def _first_reaching(share: np.ndarray, q: float) -> np.ndarray:
-    """Whether each cumulative share reaches ``q``, allowing for rounding."""
-    return share >= q - SHARE_TOLERANCE
-
-
 def weighted_total(values: ArrayLike, weights: ArrayLike) -> float:
     """``sum(values * weights)``."""
     x, w = _arrays(values, weights)
@@ -126,10 +113,12 @@ def weighted_quantile(values: ArrayLike, weights: ArrayLike, q: float) -> float:
 
     This is the median rule in the codebook's ``MEANIT`` macro
     (``IMP[MIN(LOC(IMP[,2]>=.5)),1]``), extended to any ``q`` in ``(0, 1]``,
-    with a share within :data:`SHARE_TOLERANCE` of ``q`` counted as reaching
-    it, so that an exact tie does not depend on rounding. The result is
-    always one of ``values``. Rows with zero weight are ignored; the result is
-    NaN when no row has positive weight or a value is missing.
+    and compares as exactly as the macro does: shares are floating-point
+    numbers, so a share that is ``q`` in exact arithmetic may come out a
+    rounding error below it, and then the next value is returned. ``q = 1``
+    returns the largest value. The result is always one of ``values``. Rows
+    with zero weight are ignored; the result is NaN when no row has positive
+    weight or a value is missing.
     """
     if not 0 < q <= 1:
         raise ValueError("q must be in (0, 1]")
@@ -140,10 +129,14 @@ def weighted_quantile(values: ArrayLike, weights: ArrayLike, q: float) -> float:
         return math.nan
     if np.isnan(x).any():
         return math.nan
+    if q == 1:
+        # Every share reaches one only at the end, but a sum can absorb a
+        # small last weight and reach one early.
+        return float(x.max())
     order = np.argsort(x, kind="stable")
     cumulative = np.cumsum(w[order])
     share = cumulative / cumulative[-1]
-    return float(x[order][int(np.argmax(_first_reaching(share, q)))])
+    return float(x[order][int(np.argmax(share >= q))])
 
 
 def total(column: str) -> Statistic:
@@ -305,8 +298,13 @@ def _implicate_weights(
 
 
 def _implicate_set(data: pd.DataFrame, implicates: Iterable[int] | None) -> list[int]:
-    """The implicates ``data`` stands for, whatever rows a filter left."""
-    present = {int(i) for i in data["implicate"].unique()}
+    """The implicates ``data`` stands for, whatever rows a filter left.
+
+    Those named, or those the frame records, or all five when all five have
+    rows. Anything else is ambiguous: a filter may have removed an implicate
+    from a frame whose record a merge dropped.
+    """
+    present = set(implicates_present(data))
     recorded = recorded_implicates(data)
     if implicates is not None:
         chosen = sorted({int(i) for i in implicates})
@@ -315,8 +313,17 @@ def _implicate_set(data: pd.DataFrame, implicates: Iterable[int] | None) -> list
                 f"implicates={chosen} contradicts the implicates {recorded} the "
                 "frame records; use select_implicates to change them"
             )
+    elif recorded is not None:
+        chosen = recorded
+    elif present == set(range(1, N_IMPLICATES + 1)):
+        chosen = sorted(present)
     else:
-        chosen = recorded if recorded is not None else sorted(present)
+        raise ValueError(
+            f"data hold rows of implicates {sorted(present)} and record none "
+            "(pandas merges and concatenations drop fedscf's record in "
+            "DataFrame.attrs); pass implicates= to name the implicates the "
+            "data stand for"
+        )
     stray = sorted(present - set(chosen))
     if stray:
         raise ValueError(
@@ -346,9 +353,44 @@ def _check_waves(waves: set[int], replicate_weights: pd.DataFrame) -> None:
         )
 
 
+_REPLICATE_COLUMNS = [f"rw{i}" for i in range(1, N_REPLICATES + 1)]
+
+
+def _check_replicate_frame(replicate_weights: pd.DataFrame) -> None:
+    """Refuse replicate weights whose rows or columns cannot be trusted.
+
+    Rows are matched to families by an index named ``yy1``, and every column
+    is taken for a replicate; a frame from the Fed's file must have its
+    ``rw1``-``rw999`` and no other column.
+    """
+    index = replicate_weights.index
+    if index.name != FAMILY_ID or not index.is_unique:
+        raise ValueError(
+            "replicate weights must have one row per family, indexed by family "
+            f"in an index named {FAMILY_ID!r}, as load_replicate_weights returns "
+            "them"
+        )
+    ids = [name for name in (FAMILY_ID, RECORD_ID) if name in replicate_weights]
+    if ids:
+        raise ValueError(
+            f"replicate weights have identifier column(s) {ids}: every column "
+            "is taken for a replicate"
+        )
+    fed = any(
+        record.get("file") == "replicate_weights"
+        for record in recorded_files(replicate_weights)
+    )
+    if fed and list(replicate_weights.columns) != _REPLICATE_COLUMNS:
+        raise ValueError(
+            "replicate weights from the Fed's file must have the columns rw1 to "
+            f"rw{N_REPLICATES} and no other (load them without raw=True)"
+        )
+
+
 def _replicate_matrix(
     families: np.ndarray, replicate_weights: pd.DataFrame
 ) -> np.ndarray:
+    _check_replicate_frame(replicate_weights)
     positions = replicate_weights.index.get_indexer(families)
     if (positions < 0).any():
         raise KeyError(
@@ -376,10 +418,10 @@ def estimate(
             :func:`fedscf.select_implicates`, which rescales ``wgt``.
         statistic: What to estimate, for example ``fedscf.mean("networth")``,
             or any function of ``(frame, weights)``.
-        replicate_weights: The wave's :func:`fedscf.load_replicate_weights`.
-            Without it the sampling variance, and so the standard error, is
-            NaN: an imputation-only standard error would understate the
-            uncertainty.
+        replicate_weights: The wave's :func:`fedscf.load_replicate_weights`,
+            indexed by ``yy1`` with one column per replicate. Without it the
+            sampling variance, and so the standard error, is NaN: an
+            imputation-only standard error would understate the uncertainty.
         weight: The weight column.
         weight_scale: ``"stacked"`` (default) for a weight that sums to the
             population over all the frame's implicates together, as ``wgt``
@@ -389,9 +431,11 @@ def estimate(
             as it is.
         implicates: The implicates the data stand for. By default those
             recorded in ``data.attrs["fedscf"]`` by fedscf's readers, which a
-            row filter does not change, or else those present. An implicate
-            with no rows left is still counted: its total is zero, and a mean
-            or quantile over it is undefined and raises.
+            row filter does not change. A frame with no record (pandas merges
+            and concatenations drop it) must hold rows of all five, or name
+            them here. An implicate with no rows left is still counted: its
+            total is zero, and a mean or quantile over it is undefined and
+            raises.
 
     The statistic is evaluated once per implicate with that implicate's
     weights scaled to the population, and once per replicate on the first
@@ -399,9 +443,11 @@ def estimate(
     subpopulation with no drawn family) raises, as ``MEANIT`` does.
 
     Rows of more than one wave raise: filter a :func:`fedscf.load` frame to
-    one ``year`` first. Replicate weights that record another wave than the
-    data's raise too. Weights, main and replicate, must be finite and
-    non-negative.
+    one ``year`` first. The wave is read from a ``year`` column when the data
+    have one, and otherwise from the record fedscf's readers keep in
+    ``attrs``; replicate weights that record another wave raise. A frame with
+    neither, such as :func:`fedscf.load_summary` rows after a merge, cannot
+    be checked. Weights, main and replicate, must be finite and non-negative.
     """
     for column in (FAMILY_ID, "implicate", weight):
         if column not in data.columns:
@@ -474,13 +520,12 @@ def meanit(
       rows where it holds are kept and each implicate and each replicate is
       divided by its own weight total. This equals :func:`estimate` on
       ``data[where]``. A Series is matched to the rows by label and must
-      cover every row; an array, by position.
+      cover every row, with ``data``'s index holding no label twice; an
+      array, by position.
 
     Rows where ``column`` is missing are left out, as the macro's note says.
-    The median counts a cumulative share within :data:`SHARE_TOLERANCE` of
-    one half as reaching it, as :func:`weighted_quantile` does; the macro
-    compares exactly, which differs only at a tie lost to rounding.
-    For a subpopulation pass ``where`` rather than filtered rows: the macro
+    The median compares cumulative shares with one half exactly, as the
+    macro does. For a subpopulation pass ``where`` rather than filtered rows: the macro
     warns that without ``WHERE=`` it assumes every implicate covers the whole
     population. The macro is written for the SCF's five implicates, and so is
     this.
@@ -489,7 +534,8 @@ def meanit(
         if name not in data.columns:
             raise ValueError(f"data lacks column {name!r}")
     waves = _one_wave(data)
-    chosen = _implicate_set(data, None)
+    recorded = recorded_implicates(data)
+    chosen = recorded if recorded is not None else implicates_present(data)
     if chosen != list(range(1, N_IMPLICATES + 1)):
         raise ValueError(
             f"meanit needs all five implicates, as the macro does; have {chosen}"
@@ -525,7 +571,7 @@ def meanit(
         raise ValueError("some replicate has no weight to average over")
     replicate_means = (x @ matrix) / population
     shares = np.cumsum(matrix, axis=0) / population
-    reached = _first_reaching(shares, 0.5)
+    reached = shares >= 0.5
     if not reached.any(axis=0).all():
         raise ValueError("a replicate's weights never reach half the population")
     replicate_medians = x[reached.argmax(axis=0)]
@@ -539,12 +585,18 @@ def _mask(where: np.ndarray | pd.Series, data: pd.DataFrame) -> np.ndarray:
     """``where`` as one boolean per row of ``data``, or raise.
 
     A Series is matched to ``data`` by label: it must hold every row's label
-    once and no other, in any order. Anything else is matched by position.
-    Either way the values must be booleans with none missing.
+    once and no other, in any order, and ``data``'s labels must be unique.
+    Anything else is matched by position. Either way the values must be
+    booleans with none missing.
     """
     if isinstance(where, pd.Series):
         if not pd.api.types.is_bool_dtype(where.dtype) or where.isna().any():
             raise ValueError("where must hold booleans, none missing")
+        if not data.index.is_unique:
+            raise ValueError(
+                "data's index repeats labels, so where cannot be matched to rows "
+                "by label; pass a boolean array in data's row order instead"
+            )
         if where.index.equals(data.index):
             return where.to_numpy(dtype=bool)
         if not (
@@ -567,8 +619,8 @@ def _mask(where: np.ndarray | pd.Series, data: pd.DataFrame) -> np.ndarray:
 
 
 def _first_at_half(x: np.ndarray, share: np.ndarray, implicate: int) -> float:
-    """``IMP[MIN(LOC(IMP[,2]>=.5)),1]``, allowing for rounding at one half."""
-    reached = np.flatnonzero(_first_reaching(share, 0.5))
+    """``IMP[MIN(LOC(IMP[,2]>=.5)),1]``."""
+    reached = np.flatnonzero(share >= 0.5)
     if reached.size == 0:
         raise ValueError(
             f"implicate {implicate}'s weights never reach half the population"

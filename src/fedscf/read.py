@@ -25,7 +25,9 @@ Every reader returns lower-case column names, ``yy1``, ``y1`` and
 of families over the rows returned. It records the implicates the frame holds
 in ``frame.attrs["fedscf"]["implicates"]``, which row filters keep, so that
 :func:`select_implicates` and :func:`fedscf.estimate` still count an implicate
-whose rows a filter removed.
+whose rows a filter removed. pandas merges and concatenations drop ``attrs``;
+fedscf then reads the wave from a ``year`` column if there is one, and refuses
+to guess which implicates a frame stands for unless it holds all five.
 """
 
 from __future__ import annotations
@@ -147,8 +149,15 @@ def _identifiers(column: pd.Series) -> pd.Series:
     """An identifier column as 64-bit integers, refusing anything but whole numbers.
 
     The Fed stores identifiers as integers, but a value stored as a float must
-    be whole: truncating 1.9 to 1 would make up a family.
+    be whole: truncating 1.9 to 1 would make up a family. Text is refused
+    rather than parsed.
     """
+    if pd.api.types.is_bool_dtype(column.dtype) or not (
+        pd.api.types.is_numeric_dtype(column.dtype)
+    ):
+        raise ValueError(
+            f"identifier {column.name!r} is stored as {column.dtype}, not as numbers"
+        )
     if pd.api.types.is_integer_dtype(column.dtype):
         return column.astype("int64")
     values = column.to_numpy(dtype="float64", na_value=np.nan)
@@ -231,22 +240,56 @@ def recorded_waves(frame: pd.DataFrame) -> set[int]:
     }
 
 
+def recorded_files(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    """``frame``'s provenance records, one per source file; empty when none."""
+    return _records(frame)
+
+
+def implicates_present(frame: pd.DataFrame) -> list[int]:
+    """The implicates ``frame`` has rows of, in order."""
+    return sorted(int(i) for i in pd.unique(frame["implicate"]))
+
+
+def _years(frame: pd.DataFrame) -> set[int] | None:
+    """The survey years in ``frame``'s ``year`` column; ``None`` if it has none.
+
+    A column with no value at all is not :func:`load`'s ``year`` but a
+    variable a file lacked (``on_missing="nan"``), and is ignored.
+    """
+    if "year" not in frame.columns or frame.empty:
+        return None
+    column = frame["year"]
+    if pd.api.types.is_bool_dtype(column.dtype) or not (
+        pd.api.types.is_numeric_dtype(column.dtype)
+    ):
+        raise ValueError(f"year is stored as {column.dtype}, not as numbers")
+    values = column.to_numpy(dtype="float64", na_value=np.nan)
+    missing = np.isnan(values)
+    if missing.all():
+        return None
+    if missing.any() or not (np.floor(values) == values).all():
+        raise ValueError("year must hold a whole survey year in every row, or be empty")
+    return {int(year) for year in np.unique(values)}
+
+
 def data_waves(frame: pd.DataFrame) -> set[int]:
     """The waves ``frame``'s rows come from, as far as fedscf can tell.
 
-    Row filters keep the provenance of every wave :func:`load` stacked, so
-    when the frame has :func:`load`'s ``year`` column, the years its rows
-    hold are the answer; they must be among the recorded waves. Otherwise
-    the recorded waves; empty when none is recorded.
+    The years in a ``year`` column, as :func:`load` adds, when the frame has
+    one: they must be among the waves its provenance records, if it records
+    any. Otherwise the recorded waves. Empty when the frame has neither, as
+    :func:`load_summary` rows have after a pandas merge or concatenation, which
+    drop ``attrs``: nothing then tells their wave.
 
     Raises:
-        ValueError: If ``year`` holds a wave the provenance does not record.
+        ValueError: If ``year`` holds anything but whole numbers, or a wave the
+            provenance does not record.
     """
     recorded = recorded_waves(frame)
-    if not recorded or "year" not in frame.columns or frame.empty:
+    present = _years(frame)
+    if present is None:
         return recorded
-    present = {int(year) for year in pd.unique(frame["year"])}
-    stray = sorted(present - recorded)
+    stray = sorted(present - recorded) if recorded else []
     if stray:
         raise ValueError(
             f"rows of year(s) {stray} are not among the waves {sorted(recorded)} "
@@ -284,9 +327,10 @@ def select_implicates(
     ``x42001``, up to floating-point rounding.
 
     ``n`` is the number of implicates the frame's provenance records (see
-    :func:`recorded_implicates`), or failing that the number present, so a
-    row filter applied first does not change the rescaling. The result
-    records the implicates kept.
+    :func:`recorded_implicates`), so a row filter applied first does not
+    change the rescaling. A frame with no record must hold all five
+    implicates: one that holds fewer may have lost the others to a filter,
+    and ``n`` cannot be told. The result records the implicates kept.
 
     ``None`` keeps every implicate and returns the frame unchanged.
     """
@@ -296,11 +340,14 @@ def select_implicates(
         {int(i) for i in ([implicates] if np.isscalar(implicates) else implicates)}
     )
     recorded = recorded_implicates(frame)
-    present = (
-        recorded
-        if recorded is not None
-        else sorted(int(i) for i in frame["implicate"].unique())
-    )
+    present = recorded if recorded is not None else implicates_present(frame)
+    if recorded is None and present != list(range(1, N_IMPLICATES + 1)):
+        raise ValueError(
+            f"the frame holds rows of implicates {present} and records none "
+            "(pandas merges and concatenations drop fedscf's record in "
+            "DataFrame.attrs), so the number to rescale from is unknown; "
+            "select from the frame fedscf returned"
+        )
     if not keep:
         raise ValueError("implicates is empty")
     unknown = [i for i in keep if i not in present]
@@ -601,7 +648,8 @@ def load(
     returns ``year``, ``yy1``, ``y1``, ``implicate``, ``wgt`` and the requested
     variables, for every wave by default; asking for ``year`` is harmless.
     All waves come from the Fed's current release, so their dollar variables
-    share one dollar year.
+    share one dollar year. A wave asked for twice raises: its families would
+    count twice.
     """
     if years is None:
         waves = list(WAVES)
@@ -609,6 +657,9 @@ def load(
         waves = [int(years)]
     else:
         waves = [int(year) for year in years]
+    repeated = sorted({wave for wave in waves if waves.count(wave) > 1})
+    if repeated:
+        raise ValueError(f"wave(s) {repeated} asked for more than once")
     # Read iterables once: every wave needs the same columns and implicates.
     # "year" is the column added here, not a variable of the files.
     if columns is not None:
