@@ -115,7 +115,8 @@ def test_manifest_entry_round_trips(item: Artifact):
     json.dumps(entry)  # plain JSON types only
     rebuilt = Artifact.from_manifest(entry)
     # The manifest carries what Microcosm needs; the three fedscf-only fields
-    # about dollars and supersession are not part of it.
+    # about dollars and supersession are not part of it. fetch_artifact looks
+    # the routing up in the registry instead (test_fetch.py checks the URL).
     assert rebuilt == dataclasses.replace(
         item, dollar_year=None, superseded=False, archive=None
     )

@@ -13,6 +13,7 @@ import functools
 import hashlib
 import http.server
 import io
+import os
 import threading
 import zipfile
 from collections.abc import Iterator
@@ -21,8 +22,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import HealthCheck, settings
 
+import fedscf
 from fedscf.read import N_IMPLICATES, N_REPLICATES
+
+# Property tests read files and run estimates, so their speed depends on how
+# busy the machine is: no deadline, and no health check on generation speed.
+# In CI the examples are also fixed, as in Hypothesis's own "ci" profile.
+_IN_CI = {"derandomize": True, "database": None} if os.environ.get("CI") else {}
+settings.register_profile(
+    "fedscf", deadline=None, suppress_health_check=[HealthCheck.too_slow], **_IN_CI
+)
+settings.load_profile("fedscf")
 
 
 def synthetic_families(n_families: int = 40, seed: int = 0) -> pd.DataFrame:
@@ -168,3 +180,43 @@ def file_server(tmp_path_factory: pytest.TempPathFactory) -> Iterator[FileServer
     finally:
         server.shutdown()
         server.server_close()
+
+
+@pytest.fixture
+def synthetic_waves(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict:
+    """Make the loaders read synthetic 2022 and 2025 files.
+
+    Everything else is real: the registry entries, so the provenance records
+    their waves and releases, and the readers. The two waves share family
+    identifiers, as the Fed's waves do, so another wave's replicate weights
+    match a family by identifier alone.
+    """
+    base = synthetic_families(n_families=30, seed=11)
+    waves = {
+        2022: base,
+        2025: base.assign(
+            networth=base["networth"] * 1.3 + 5_000.0,
+            income=(base["income"] * 1.2).round(2),
+        ),
+    }
+    paths = {}
+    for wave, families in waves.items():
+        tables = {
+            "summary": summary_table(families),
+            "full": full_table(families),
+            "replicate_weights": replicate_table(families, seed=wave),
+        }
+        for file, table in tables.items():
+            path = tmp_path / f"{wave}-{file}.dta"
+            path.write_bytes(to_dta_bytes(table))
+            paths[(wave, file)] = path
+
+    def resolve(wave, file, **_):
+        # The synthetic files are smaller than the registry's.
+        return dataclasses.replace(fedscf.artifact(wave, file), expected_rows=None)
+
+    monkeypatch.setattr(fedscf.read, "resolve", resolve)
+    monkeypatch.setattr(
+        fedscf.read, "fetch_artifact", lambda item, **_: paths[(item.wave, item.file)]
+    )
+    return waves

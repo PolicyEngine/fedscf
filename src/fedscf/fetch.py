@@ -2,16 +2,21 @@
 
 The cache holds one directory per pin, ``<cache>/<zip name>/<pin>``, where the
 pin is the first 16 hex digits of the zip's SHA-256 (``member-`` and those of
-the Stata member's when only the member is pinned). A file is moved into a
-pin's directory only after it has matched that pin, and nothing there is
-deleted or overwritten before its replacement has matched. A failed download
-or a hash mismatch therefore leaves the cache as it was.
+the Stata member's when only the member is pinned). The directory name only
+files the copy: it is never taken as proof of the full pin. A file is moved
+into a pin's directory only after it has matched that pin, and nothing there
+is deleted or overwritten before its replacement has matched. A failed
+download or a hash mismatch therefore leaves the cache as it was.
 
-Every path :func:`fetch` returns points at a Stata file checked in that call:
-against ``member_sha256`` when the pin has one, and otherwise by extracting it
-in that call from a zip whose ``sha256`` was checked in that call. A mismatch
-raises :class:`HashMismatchError`. A superseded vintage that no archive holds
-is served only from the cache, with no network request.
+Every path :func:`fetch` returns points at a Stata file checked in that call
+against every hash the pin has: the cached zip against ``sha256``, and the
+member against ``member_sha256`` or, without one, by extracting it in that
+call from the checked zip. A mismatch raises :class:`HashMismatchError`.
+
+A pin the registry knows is fetched from where the registry says that
+vintage now lives, however the artifact was built: from its archive, or for
+a superseded vintage no archive holds, from the cache alone with no network
+request.
 
 `pooch <https://www.fatiando.org/pooch/>`_ downloads into a staging
 directory next to the cache and checks the zip's hash there.
@@ -113,6 +118,8 @@ def resolve(
 
     * if they match a registry vintage, that vintage is used, so an earlier
       pin keeps resolving after the Fed reissues the file;
+    * a zip hash of a registry vintage with any other member hash raises
+      :class:`ValueError`: no file can match both;
     * otherwise the Fed's current URL is checked against the caller's hashes
       alone, which is how to pin a reissue this package does not know yet.
     """
@@ -135,6 +142,15 @@ def resolve(
             f"the {wave} {file!r} file released {released} is not pinned to "
             "the hashes given"
         )
+    for item in artifacts(wave, file):
+        # A zip hash the registry knows names one vintage, so a member hash
+        # that differs from that vintage's cannot be satisfied by any file.
+        if wanted_zip is not None and item.sha256 == wanted_zip:
+            raise ValueError(
+                f"the hashes given contradict each other: sha256 is the {wave} "
+                f"{file!r} zip released {item.released}, whose member hashes to "
+                f"{item.member_sha256}, not {wanted_member}"
+            )
     return dataclasses.replace(
         artifact(wave, file),
         released=None,
@@ -199,10 +215,17 @@ def fetch_artifact(
     refresh: bool = False,
     timeout: float = 120.0,
 ) -> Path:
-    """Fetch and verify one :class:`~fedscf.registry.Artifact`; see :func:`fetch`."""
+    """Fetch and verify one :class:`~fedscf.registry.Artifact`; see :func:`fetch`.
+
+    An artifact whose pin and URL are a registry vintage's is routed as the
+    registry routes that vintage, so one rebuilt from a manifest entry, which
+    does not record where a superseded vintage now lives, is still fetched
+    from its archive, or from the cache alone.
+    """
     if item.format != "stata_in_zip":
         raise ValueError(f"cannot fetch format {item.format!r}")
     _check_member_name(item.member)
+    item = _routed(item)
     pinned = item.sha256 is not None or item.member_sha256 is not None
     if allow_unverified:
         item = dataclasses.replace(item, sha256=None, member_sha256=None)
@@ -223,6 +246,27 @@ def fetch_artifact(
     return _download(item, directory, timeout)
 
 
+def _routed(item: Artifact) -> Artifact:
+    """``item`` with the registry's routing, when its pin is a registry vintage's.
+
+    The pin must name the vintage (a hash the registry has for it, and no
+    hash it does not) and the URL must be the registry's: a caller's own
+    mirror of the same bytes is fetched from the mirror.
+    """
+    if item.sha256 is None and item.member_sha256 is None:
+        return item
+    for known in artifacts(item.wave, item.file):
+        if (
+            known.locator == item.locator
+            and item.sha256 in (None, known.sha256)
+            and item.member_sha256 in (None, known.member_sha256)
+        ):
+            return dataclasses.replace(
+                item, superseded=known.superseded, archive=known.archive
+            )
+    return item
+
+
 def _check_member_name(name: str) -> None:
     if PurePosixPath(name).name != name or name in ("", ".", ".."):
         raise ValueError(f"unsafe member name {name!r}")
@@ -233,20 +277,24 @@ def _zip_name(item: Artifact) -> str:
 
 
 def _cached(item: Artifact, directory: Path) -> Path | None:
-    """The cached member if it can be checked in this call, else ``None``.
+    """The cached member if every hash of the pin checks in this call, else ``None``.
 
+    The directory is named by only part of the zip's hash, so with a zip pin
+    the cached zip is checked against all of it before the member is used.
     Reads and adds files but never deletes one.
     """
     member = directory / item.member
     archive = directory / _zip_name(item)
+    if item.sha256 is not None and (
+        not archive.is_file() or sha256_of(archive) != item.sha256
+    ):
+        return None
     if item.member_sha256 is not None:
         if member.is_file() and sha256_of(member) == item.member_sha256:
             return member
     elif item.sha256 is None and member.is_file():
         return member  # unverified: whatever was stored here
     if not archive.is_file():
-        return None
-    if item.sha256 is not None and sha256_of(archive) != item.sha256:
         return None
     try:
         return _extract(archive, item, directory)

@@ -7,7 +7,9 @@ Invariants:
 * selecting ``k`` of ``n`` implicates multiplies ``wgt`` by ``n / k``, which
   keeps the weight total when implicates carry equal totals, and selections
   compose;
-* the join is a bijection on ``(yy1, y1)`` or it raises;
+* identifiers are whole numbers, or the reader raises;
+* the join is a bijection on ``(yy1, y1)`` or it raises, keeps one provenance
+  record per input, and refuses frames of two waves;
 * reading the same file twice gives equal frames.
 """
 
@@ -486,3 +488,70 @@ def test_an_unverified_load_asserts_nothing_about_the_pinned_file(
     # A verified load of the same bytes checks the registry's row count.
     with pytest.raises(ValueError, match="rows"):
         fedscf.load_summary(2022)
+
+
+# --- review of f8af338 -------------------------------------------------------
+
+
+def test_join_of_loaded_frames_keeps_each_input_record(synthetic_waves):
+    summary = fedscf.load(2025, "income")
+    full = fedscf.read_full(fedscf.read.fetch_artifact(fedscf.artifact(2025, "full")))
+    joined = fedscf.join(summary, full)
+    records = joined.attrs["fedscf"]
+    # One flat record per input, whatever shape each input's provenance had.
+    assert isinstance(records, list) and all(isinstance(r, dict) for r in records)
+    assert fedscf.read.recorded_waves(joined) == {2025}
+    selected = fedscf.select_implicates(joined, [1, 2])
+    assert fedscf.read.recorded_implicates(selected) == [1, 2]
+    assert all(r["implicates"] == [1, 2] for r in selected.attrs["fedscf"])
+
+
+def test_join_refuses_frames_from_two_waves(synthetic_waves):
+    summary = fedscf.load_summary(2025, "income")
+    with pytest.raises(ValueError, match="wave"):
+        fedscf.join(summary, fedscf.load_full(2022, ["x5729"]))
+    stacked = fedscf.load([2022, 2025], "income")
+    joined = fedscf.join(
+        stacked.loc[stacked["year"] == 2025].reset_index(drop=True),
+        fedscf.load_full(2025, ["x5729"]),
+    )
+    assert fedscf.read.data_waves(joined) == {2025}
+
+
+def test_load_takes_year_as_a_column_it_adds(synthetic_waves):
+    expected = fedscf.load(2025, "income")
+    for columns in (["year", "income"], ["income", "year"], ("year", "income")):
+        pd.testing.assert_frame_equal(fedscf.load(2025, columns), expected)
+        pd.testing.assert_frame_equal(
+            fedscf.load(2025, columns, on_missing="nan"), expected
+        )
+    assert list(fedscf.load(2025, "year").columns) == ["year", *STANDARD]
+
+
+@pytest.mark.parametrize("name", ["yy1", "y1"])
+@pytest.mark.parametrize("fraction", [0.1, 0.9])
+def test_fractional_identifiers_are_refused(tmp_path, families, name, fraction):
+    """Truncating 1.9 to 1 would join and count families that do not exist."""
+    summary = summary_table(families).astype({name: "float64"})
+    summary[name] += fraction
+    with pytest.raises(ValueError, match="whole numbers"):
+        fedscf.read_summary(write(tmp_path, summary))
+    full = full_table(families).astype({name: "float64"})
+    full[name] += fraction
+    with pytest.raises(ValueError, match="whole numbers"):
+        fedscf.read_full(write(tmp_path, full, "full.dta"))
+    replicates = replicate_table(families).astype({name: "float64"})
+    replicates[name] += fraction
+    with pytest.raises(ValueError, match="whole numbers"):
+        fedscf.read_replicate_weights(write(tmp_path, replicates, "rw.dta"))
+
+
+def test_whole_identifiers_stored_as_floats_are_read(tmp_path, families):
+    table = summary_table(families).astype({"yy1": "float64", "y1": "float64"})
+    as_floats = fedscf.read_summary(write(tmp_path, table))
+    as_integers = fedscf.read_summary(write(tmp_path, summary_table(families), "i.dta"))
+    pd.testing.assert_frame_equal(as_floats, as_integers)
+    missing = table.astype({"yy1": "float64"})
+    missing.loc[0, "yy1"] = np.nan
+    with pytest.raises(ValueError, match="whole numbers"):
+        fedscf.read_summary(write(tmp_path, missing, "m.dta"))

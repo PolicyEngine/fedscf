@@ -150,6 +150,11 @@ class Artifact:
         Keys this class has no field for are ignored. ``wave``, ``file`` and
         ``released`` are read from the entry when it has them, as entries
         written by :meth:`manifest_entry` do; otherwise pass them.
+
+        A manifest entry does not say whether a vintage is superseded or
+        where it is archived. :func:`fedscf.fetch_artifact` looks that up in
+        the registry by the entry's hashes and URL, so an artifact built from
+        an entry for a registry vintage is fetched as the registry's is.
         """
         names = {field.name for field in dataclasses.fields(cls)}
         values = {name: entry[name] for name in names if name in entry}

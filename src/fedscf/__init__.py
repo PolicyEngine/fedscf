@@ -45,6 +45,7 @@ from fedscf.registry import (
     artifacts,
 )
 from fedscf.stats import (
+    SHARE_TOLERANCE,
     Estimate,
     MeanitResult,
     Statistic,
@@ -73,6 +74,7 @@ __all__ = [
     "MANIFEST_FIELDS",
     "N_IMPLICATES",
     "N_REPLICATES",
+    "SHARE_TOLERANCE",
     "WAVES",
     "Artifact",
     "Estimate",

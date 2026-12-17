@@ -3,12 +3,17 @@
 Invariants:
 
 * a path :func:`fedscf.fetch_artifact` returns holds bytes with the expected
-  SHA-256, whether they were downloaded or found in the cache;
+  SHA-256, whether they were downloaded or found in the cache, and with a zip
+  pin the cached zip matched all of it, not just the digits naming the
+  directory;
 * a hash mismatch always raises :class:`fedscf.HashMismatchError` and leaves
   the cache as it was: a pin's directory only ever receives files that matched
   it, and a refresh replaces a cached copy only once the new one has matched;
 * a superseded vintage with no archived copy is served from the cache alone,
   with no request, and nothing of it is ever deleted;
+* a registry pin at the registry's URL is routed as the registry routes it,
+  however the artifact was built, and pins from two vintages raise before any
+  request;
 * a fetch with no hash to check raises unless the caller opts out, and
   unverified fetches from different sources never share a cache path.
 """
@@ -20,6 +25,7 @@ import itertools
 import tempfile
 from pathlib import Path
 
+import pooch
 import pytest
 import requests
 from hypothesis import given, settings
@@ -454,3 +460,123 @@ def test_unsafe_member_names_are_refused_before_the_cache_is_touched(
             )
     assert cached_files(tmp_path) == before
     assert len(file_server.requests) == requests_before
+
+
+# --- review of f8af338: a pin is checked in full, and routed by the registry --
+
+
+@settings(max_examples=40)
+@given(payload=st.binary(max_size=256), position=st.integers(0, 63))
+def test_a_cached_member_is_never_returned_for_a_wrong_zip_pin(
+    file_server, payload, position
+):
+    """The cache directory is named by part of the zip's hash; the rest counts.
+
+    With the cache populated and the member's hash right, a zip hash wrong in
+    any one digit still raises, and leaves the cache as it was.
+    """
+    item = serve(file_server, payload)
+    bad = dataclasses.replace(item, sha256=flip_one_character(item.sha256, position))
+    with tempfile.TemporaryDirectory() as cache:
+        fedscf.fetch_artifact(item, cache_dir=cache)
+        before = {p: p.read_bytes() for p in Path(cache).rglob("*") if p.is_file()}
+        with pytest.raises(fedscf.HashMismatchError):
+            fedscf.fetch_artifact(bad, cache_dir=cache)
+        requests_before = len(file_server.requests)
+        # An unarchived vintage is served from the cache alone, so the cached
+        # copy is all there is, and it does not match the zip pin.
+        with pytest.raises(fedscf.VintageUnavailableError):
+            fedscf.fetch_artifact(unarchived(bad), cache_dir=cache)
+        assert len(file_server.requests) == requests_before
+        after = {p: p.read_bytes() for p in Path(cache).rglob("*") if p.is_file()}
+        assert after == before
+
+
+def test_a_zip_pin_needs_the_cached_zip(file_server, tmp_path):
+    item = serve(file_server, b"payload")
+    member = fedscf.fetch_artifact(item, cache_dir=tmp_path)
+    (member.parent / Path(item.locator).name).unlink()
+    # The member alone cannot show which zip it came from, so it is fetched
+    # again, or for an unarchived vintage refused.
+    with pytest.raises(fedscf.VintageUnavailableError):
+        fedscf.fetch_artifact(unarchived(item), cache_dir=tmp_path)
+    assert fedscf.fetch_artifact(item, cache_dir=tmp_path).read_bytes() == b"payload"
+
+
+class Intercepted(Exception):
+    """Raised in place of a download, so a test can see where it would go."""
+
+
+@pytest.fixture
+def downloads(monkeypatch) -> list[str]:
+    """URLs fetch tried to download; each attempt raises :class:`Intercepted`."""
+    urls: list[str] = []
+
+    def retrieve(url, **_):
+        urls.append(url)
+        raise Intercepted(url)
+
+    monkeypatch.setattr(pooch, "retrieve", retrieve)
+    return urls
+
+
+def test_a_manifest_round_trip_keeps_a_vintage_off_the_feds_url(downloads, tmp_path):
+    october = fedscf.artifact(2022, "summary", "2026-10-09")
+    rebuilt = Artifact.from_manifest(october.manifest_entry())
+    with pytest.raises(fedscf.VintageUnavailableError):
+        fedscf.fetch_artifact(rebuilt, cache_dir=tmp_path)
+    assert downloads == []
+    april = fedscf.artifact(2022, "summary", "2024-04-03")
+    with pytest.raises(Intercepted):
+        fedscf.fetch_artifact(
+            Artifact.from_manifest(april.manifest_entry()), cache_dir=tmp_path
+        )
+    assert downloads == [april.archive]
+
+
+def test_a_microcosm_entry_is_routed_to_its_archive(downloads, tmp_path):
+    april = fedscf.artifact(2022, "summary", "2024-04-03")
+    # The shape of Microcosm's entry: no wave, file or release date.
+    entry = {name: getattr(april, name) for name in fedscf.MANIFEST_FIELDS}
+    rebuilt = Artifact.from_manifest(entry, wave=2022, file="summary")
+    with pytest.raises(Intercepted):
+        fedscf.fetch_artifact(rebuilt, cache_dir=tmp_path)
+    assert downloads == [april.archive]
+
+
+def test_registry_routing_needs_the_registry_url(downloads, tmp_path):
+    april = fedscf.artifact(2022, "summary", "2024-04-03")
+    mirror = dataclasses.replace(
+        april, locator="https://mirror.example/scf2022s.zip", superseded=False
+    )
+    with pytest.raises(Intercepted):
+        fedscf.fetch_artifact(mirror, cache_dir=tmp_path)
+    # A caller's own copy of the bytes is fetched from where the caller says.
+    assert downloads == ["https://mirror.example/scf2022s.zip"]
+
+
+def test_resolve_refuses_pins_from_two_vintages(downloads, tmp_path):
+    october = fedscf.artifact(2022, "summary", "2026-10-09")
+    november = fedscf.artifact(2022, "summary")
+    for zip_pin, member_pin in (
+        (october.sha256, november.member_sha256),
+        (november.sha256, october.member_sha256),
+        (october.sha256, "c" * 64),
+    ):
+        with pytest.raises(ValueError, match="contradict"):
+            fedscf.resolve(2022, "summary", sha256=zip_pin, member_sha256=member_pin)
+        with pytest.raises(ValueError, match="contradict"):
+            fedscf.fetch(
+                2022,
+                "summary",
+                sha256=zip_pin,
+                member_sha256=member_pin,
+                cache_dir=tmp_path,
+            )
+    assert downloads == []
+    # A zip the registry does not know may still hold a known member, as a
+    # re-zipped reissue would: the caller's pins are checked as given.
+    rezipped = fedscf.resolve(
+        2022, "summary", sha256="a" * 64, member_sha256=november.member_sha256
+    )
+    assert rezipped.released is None and rezipped.sha256 == "a" * 64

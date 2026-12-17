@@ -8,7 +8,11 @@ Invariants:
 * ``weighted_quantile``: the result is one of the values, is non-decreasing in
   ``q``, and ignores the scale of the weights and the order of the rows;
 * ``estimate``: variances are non-negative, the result does not depend on row
-  order, and a second call returns the same numbers.
+  order, and a second call returns the same numbers; for identical implicates
+  a quantile does not depend on which implicates are kept; rows of two waves,
+  and another wave's replicate weights, raise;
+* weights, main and replicate, are finite and non-negative or raise, and
+  ``meanit``'s ``where`` is a boolean per row.
 
 Differential tests check :func:`fedscf.estimate` against a line-by-line
 transcription of the codebook's ``MEANIT`` macro, :func:`fedscf.pool` against
@@ -18,12 +22,13 @@ microdf's.
 
 from __future__ import annotations
 
+import itertools
 import math
 
 import numpy as np
 import pandas as pd
 import pytest
-from hypothesis import assume, given, settings
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 import fedscf
@@ -701,3 +706,213 @@ def test_meanit_needs_all_five_implicates(scf):
     data, replicates = scf
     with pytest.raises(ValueError, match="five implicates"):
         fedscf.meanit(fedscf.select_implicates(data, [1, 2]), "income", replicates)
+
+
+# --- review of f8af338 -------------------------------------------------------
+
+
+def test_one_wave_of_a_stacked_load_takes_that_waves_replicates(synthetic_waves):
+    stacked = fedscf.load([2022, 2025], "income")
+    sample = stacked.loc[stacked["year"] == 2025]
+    alone = fedscf.load(2025, "income")
+    rw25 = fedscf.load_replicate_weights(2025)
+    mean = fedscf.mean("income")
+    expected = fedscf.estimate(alone, mean, rw25)
+    assert fedscf.estimate(sample, mean, rw25) == expected
+    # Thirty families are too few for MEANIT's single-population branch, in
+    # which a replicate may not reach half the population; WHERE= is used.
+    everyone = np.ones(len(alone), bool)
+    assert fedscf.meanit(sample, "income", rw25, where=everyone) == fedscf.meanit(
+        alone, "income", rw25, where=everyone
+    )
+    rw22 = fedscf.load_replicate_weights(2022)
+    with pytest.raises(ValueError, match="wave"):
+        fedscf.estimate(sample, mean, rw22)
+    with pytest.raises(ValueError, match="wave"):
+        fedscf.meanit(sample, "income", rw22, where=everyone)
+    # Rows of two waves are never pooled, with replicate weights or without.
+    for replicates in (None, rw22, rw25):
+        with pytest.raises(ValueError, match="one wave"):
+            fedscf.estimate(stacked, mean, replicates)
+
+
+def test_a_joined_load_takes_only_its_waves_replicates(synthetic_waves):
+    """The reviewer's case: 2025 rows with 2022 replicate weights."""
+    joined = fedscf.join(
+        fedscf.load(2025, "income"),
+        fedscf.read_full(fedscf.read.fetch_artifact(fedscf.artifact(2025, "full"))),
+    )
+    mean = fedscf.mean("income")
+    with pytest.raises(ValueError, match="wave"):
+        fedscf.estimate(joined, mean, fedscf.load_replicate_weights(2022))
+    fedscf.estimate(joined, mean, fedscf.load_replicate_weights(2025))
+
+
+def two_families() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Values 10 and 100, equal weights, five identical implicates."""
+    data = pd.DataFrame(
+        {
+            "yy1": np.repeat([1, 2], 5),
+            "y1": np.concatenate([np.arange(11, 16), np.arange(21, 26)]),
+            "implicate": np.tile(np.arange(1, 6), 2),
+            "wgt": [1.0] * 10,
+            "value": np.repeat([10.0, 100.0], 5),
+        }
+    )
+    replicates = pd.DataFrame(
+        np.ones((2, fedscf.N_REPLICATES)) * 5,
+        index=pd.Index([1, 2], name="yy1"),
+        columns=[f"rw{i}" for i in range(1, fedscf.N_REPLICATES + 1)],
+    )
+    return data, replicates
+
+
+def test_meanit_needs_a_where_that_covers_every_row():
+    data, replicates = two_families()
+    everyone = fedscf.meanit(data, "value", replicates)
+    assert everyone.mean.estimate == 55.0
+    with pytest.raises(ValueError, match="label"):
+        fedscf.meanit(
+            data, "value", replicates, where=pd.Series(True, index=data.index[:5])
+        )
+    with pytest.raises(ValueError, match="label"):
+        fedscf.meanit(
+            data, "value", replicates, where=pd.Series(True, index=data.index + 100)
+        )
+    # The same labels in another order are aligned to the data's.
+    shuffled = pd.Series(data["yy1"] == 1, index=data.index)[::-1]
+    by_label = fedscf.meanit(data, "value", replicates, where=shuffled)
+    by_position = fedscf.meanit(
+        data, "value", replicates, where=(data["yy1"] == 1).to_numpy()
+    )
+    assert by_label == by_position
+    assert by_label.mean.estimate == 10.0
+
+
+@pytest.mark.parametrize(
+    "where",
+    [
+        np.ones(10),
+        np.array([1.0] * 9 + [np.nan]),
+        pd.Series([True] * 9 + [None], dtype="boolean"),
+        pd.Series(np.ones(10)),
+        np.ones(9, bool),
+    ],
+    ids=["ones", "nan", "nullable", "float-series", "short"],
+)
+def test_meanit_needs_a_boolean_where(where):
+    data, replicates = two_families()
+    with pytest.raises(ValueError, match="where"):
+        fedscf.meanit(data, "value", replicates, where=where)
+
+
+def three_families() -> pd.DataFrame:
+    """The reviewer's case: a median that sits exactly at half the weight."""
+    families = pd.DataFrame(
+        {"yy1": [11, 12, 13], "x42001": [28.0, 1.0, 27.0], "value": [0, 100, 200]}
+    )
+    rows = families.loc[families.index.repeat(5)].reset_index(drop=True)
+    rows["implicate"] = np.tile(np.arange(1, 6), 3)
+    rows["y1"] = rows["yy1"] * 10 + rows["implicate"]
+    rows["wgt"] = rows["x42001"] / 5
+    rows.attrs["fedscf"] = {"implicates": [1, 2, 3, 4, 5]}
+    return rows
+
+
+def test_selecting_implicates_does_not_move_a_median_at_half():
+    data = three_families()
+    median = fedscf.median("value")
+    assert fedscf.weighted_quantile([0, 100, 200], [28, 1, 27], 0.5) == 0
+    for k in range(2, 6):
+        for kept in itertools.combinations(range(1, 6), k):
+            selected = fedscf.select_implicates(data, list(kept))
+            assert fedscf.estimate(selected, median).estimate == 0, kept
+            by_x42001 = fedscf.estimate(
+                selected, median, weight="x42001", weight_scale="implicate"
+            )
+            assert by_x42001.estimate == 0, kept
+
+
+identical_families = st.integers(1, 6).flatmap(
+    lambda n: st.tuples(
+        st.lists(st.integers(1, 40), min_size=n, max_size=n),
+        st.lists(finite, min_size=n, max_size=n),
+    )
+)
+
+
+@settings(max_examples=200)
+@given(
+    identical_families,
+    st.lists(st.integers(1, 5), min_size=2, max_size=5, unique=True),
+)
+@example(([28, 1, 27], [0.0, 100.0, 200.0]), [1, 2, 3])
+def test_the_median_of_identical_implicates_does_not_depend_on_the_selection(
+    drawn, kept
+):
+    """Whole-number x42001 makes exact ties at a quantile common."""
+    weights, values = drawn
+    n = len(weights)
+    families = pd.DataFrame(
+        {"yy1": np.arange(1, n + 1), "x42001": weights, "value": values}
+    )
+    rows = families.loc[families.index.repeat(5)].reset_index(drop=True)
+    rows["implicate"] = np.tile(np.arange(1, 6), n)
+    rows["wgt"] = rows["x42001"].astype(float) / 5
+    rows.attrs["fedscf"] = {"implicates": [1, 2, 3, 4, 5]}
+    selected = fedscf.select_implicates(rows, kept)
+    for q in (0.25, 0.5, 0.75):
+        expected = fedscf.weighted_quantile(values, weights, q)
+        result = fedscf.estimate(selected, fedscf.quantile("value", q))
+        assert result.estimate == expected
+
+
+def test_weighted_quantile_treats_a_rounding_error_from_q_as_reaching_it():
+    # 0.1 + 0.2 is 0.30000000000000004, so these shares straddle one half by
+    # a rounding error that a strict comparison would count.
+    assert fedscf.weighted_quantile([1.0, 2.0], [0.1 + 0.2, 0.3], 0.5) == 1.0
+    assert fedscf.weighted_quantile([1.0, 2.0], [0.3, 0.1 + 0.2], 0.5) == 1.0
+    # A real shortfall, however small in dollars, still counts.
+    assert fedscf.weighted_quantile([1.0, 2.0], [1.0, 1.0 + 1e-9], 0.5) == 2.0
+
+
+def test_missing_values_in_nullable_columns_are_left_out_by_meanit():
+    data, replicates = two_families()
+    data["value"] = data["value"].astype("Int64")
+    with_na = data.copy()
+    with_na.loc[0, "value"] = pd.NA
+    with_nan = with_na.astype({"value": "float64"})
+    assert fedscf.meanit(with_na, "value", replicates) == fedscf.meanit(
+        with_nan, "value", replicates
+    )
+    # estimate keeps missing values, so a mean over them is undefined.
+    with pytest.raises(ValueError, match="not finite"):
+        fedscf.estimate(with_na, fedscf.mean("value"), replicates)
+    assert fedscf.estimate(data, fedscf.mean("value"), replicates).estimate == 55.0
+    assert (
+        fedscf.estimate(
+            data.astype({"wgt": "Float64"}), fedscf.mean("value"), replicates
+        ).estimate
+        == 55.0
+    )
+    series = pd.Series([1, pd.NA], dtype="Int64")
+    assert math.isnan(fedscf.weighted_mean(series, [1.0, 1.0]))
+    assert math.isnan(fedscf.weighted_quantile(series, [1.0, 1.0], 0.5))
+
+
+@pytest.mark.parametrize("bad", [-1.0, math.nan, math.inf])
+def test_weights_must_be_finite_and_non_negative_everywhere(bad):
+    data, replicates = two_families()
+    negative = data.assign(wgt=[2.0] * 5 + [bad] * 5)
+    with pytest.raises(ValueError, match="non-negative"):
+        fedscf.meanit(negative, "value", replicates)
+    with pytest.raises(ValueError, match="non-negative"):
+        fedscf.estimate(negative, fedscf.mean("value"), replicates)
+    damaged = replicates.copy()
+    damaged.iloc[1, 3] = bad
+    with pytest.raises(ValueError, match="non-negative"):
+        fedscf.meanit(data, "value", damaged)
+    # A statistic that does not check its weights is protected too.
+    total_weight = lambda frame, weights: float(np.sum(weights))  # noqa: E731
+    with pytest.raises(ValueError, match="non-negative"):
+        fedscf.estimate(data, total_weight, damaged)

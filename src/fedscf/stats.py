@@ -38,9 +38,16 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from fedscf.read import FAMILY_ID, N_IMPLICATES, recorded_implicates, recorded_waves
+from fedscf.read import (
+    FAMILY_ID,
+    N_IMPLICATES,
+    data_waves,
+    recorded_implicates,
+    recorded_waves,
+)
 
 __all__ = [
+    "SHARE_TOLERANCE",
     "Estimate",
     "MeanitResult",
     "Statistic",
@@ -64,14 +71,41 @@ Statistic = Callable[[pd.DataFrame, np.ndarray], float]
 ArrayLike = Sequence[float] | np.ndarray | pd.Series
 
 
+def _floats(values: ArrayLike) -> np.ndarray:
+    """``values`` as float64, with pandas' missing values (``pd.NA``) as NaN."""
+    if isinstance(values, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)):
+        return values.to_numpy(dtype="float64", na_value=np.nan)
+    return np.asarray(values, dtype="float64")
+
+
+def _check_weights(weights: np.ndarray, what: str = "weights") -> np.ndarray:
+    if not (np.isfinite(weights).all() and (weights >= 0).all()):
+        raise ValueError(f"{what} must be finite, non-negative numbers")
+    return weights
+
+
 def _arrays(values: ArrayLike, weights: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
-    x = np.asarray(values, dtype="float64")
-    w = np.asarray(weights, dtype="float64")
+    x = _floats(values)
+    w = _floats(weights)
     if x.ndim != 1 or x.shape != w.shape:
         raise ValueError("values and weights must be one-dimensional and aligned")
-    if np.isnan(w).any() or (w < 0).any():
-        raise ValueError("weights must be non-negative numbers")
-    return x, w
+    return x, _check_weights(w)
+
+
+#: A cumulative weight share within this of ``q`` counts as reaching it. Shares
+#: are computed in floating point, so a tie at exactly ``q`` (common with
+#: whole-number weights) can come out a rounding error either side of it,
+#: depending on how the weights were scaled. On the Fed's files (checked
+#: 2026-12-17), keeping three implicates moves no share by more than 4e-16,
+#: and no share of net worth or income in any wave, implicate or replicate
+#: lies within 4e-9 below one half, so the allowance changes none of their
+#: medians.
+SHARE_TOLERANCE = 1e-12
+
+
+def _first_reaching(share: np.ndarray, q: float) -> np.ndarray:
+    """Whether each cumulative share reaches ``q``, allowing for rounding."""
+    return share >= q - SHARE_TOLERANCE
 
 
 def weighted_total(values: ArrayLike, weights: ArrayLike) -> float:
@@ -91,9 +125,11 @@ def weighted_quantile(values: ArrayLike, weights: ArrayLike, q: float) -> float:
     """The smallest value whose cumulative weight share reaches ``q``.
 
     This is the median rule in the codebook's ``MEANIT`` macro
-    (``IMP[MIN(LOC(IMP[,2]>=.5)),1]``), extended to any ``q`` in ``(0, 1]``.
-    The result is always one of ``values``. Rows with zero weight are ignored;
-    the result is NaN when no row has positive weight.
+    (``IMP[MIN(LOC(IMP[,2]>=.5)),1]``), extended to any ``q`` in ``(0, 1]``,
+    with a share within :data:`SHARE_TOLERANCE` of ``q`` counted as reaching
+    it, so that an exact tie does not depend on rounding. The result is
+    always one of ``values``. Rows with zero weight are ignored; the result is
+    NaN when no row has positive weight or a value is missing.
     """
     if not 0 < q <= 1:
         raise ValueError("q must be in (0, 1]")
@@ -107,7 +143,7 @@ def weighted_quantile(values: ArrayLike, weights: ArrayLike, q: float) -> float:
     order = np.argsort(x, kind="stable")
     cumulative = np.cumsum(w[order])
     share = cumulative / cumulative[-1]
-    return float(x[order][int(np.searchsorted(share, q, side="left"))])
+    return float(x[order][int(np.argmax(_first_reaching(share, q)))])
 
 
 def total(column: str) -> Statistic:
@@ -264,7 +300,7 @@ def _implicate_weights(
             "x42001 sums to the population within each implicate: pass "
             "weight_scale='implicate', or use wgt (x42001 / 5)"
         )
-    weights = data[weight].to_numpy(dtype="float64")
+    weights = _check_weights(_floats(data[weight]), f"weights in {weight!r}")
     return weights * n_implicates if weight_scale == "stacked" else weights
 
 
@@ -290,11 +326,22 @@ def _implicate_set(data: pd.DataFrame, implicates: Iterable[int] | None) -> list
     return chosen
 
 
-def _check_waves(data: pd.DataFrame, replicate_weights: pd.DataFrame) -> None:
-    ours, theirs = recorded_waves(data), recorded_waves(replicate_weights)
-    if ours and theirs and ours != theirs:
+def _one_wave(data: pd.DataFrame) -> set[int]:
+    """The wave ``data`` come from, as :func:`fedscf.read.data_waves` tells it."""
+    waves = data_waves(data)
+    if len(waves) > 1:
         raise ValueError(
-            f"data are from wave(s) {sorted(ours)} and the replicate weights "
+            f"data hold rows of waves {sorted(waves)}; estimate one wave at a "
+            f"time, for example data[data.year == {max(waves)}]"
+        )
+    return waves
+
+
+def _check_waves(waves: set[int], replicate_weights: pd.DataFrame) -> None:
+    theirs = recorded_waves(replicate_weights)
+    if waves and theirs and waves != theirs:
+        raise ValueError(
+            f"data are from wave {sorted(waves)} and the replicate weights "
             f"from {sorted(theirs)}"
         )
 
@@ -307,7 +354,8 @@ def _replicate_matrix(
         raise KeyError(
             f"{int((positions < 0).sum())} families have no replicate weights"
         )
-    return replicate_weights.to_numpy(dtype="float64")[positions]
+    matrix = replicate_weights.to_numpy(dtype="float64", na_value=np.nan)
+    return _check_weights(matrix[positions], "replicate weights")
 
 
 def estimate(
@@ -349,10 +397,16 @@ def estimate(
     weights scaled to the population, and once per replicate on the first
     implicate's rows. A statistic that is undefined in some replicate (a
     subpopulation with no drawn family) raises, as ``MEANIT`` does.
+
+    Rows of more than one wave raise: filter a :func:`fedscf.load` frame to
+    one ``year`` first. Replicate weights that record another wave than the
+    data's raise too. Weights, main and replicate, must be finite and
+    non-negative.
     """
     for column in (FAMILY_ID, "implicate", weight):
         if column not in data.columns:
             raise ValueError(f"data lacks column {column!r}")
+    waves = _one_wave(data)
     chosen = _implicate_set(data, implicates)
     if len(chosen) < 2:
         raise ValueError("estimate needs two or more implicates to pool")
@@ -377,7 +431,7 @@ def estimate(
         raise ValueError(
             "replicate weights belong to the first implicate, which data lacks"
         )
-    _check_waves(data, replicate_weights)
+    _check_waves(waves, replicate_weights)
     first = data.loc[membership == 1]
     matrix = _replicate_matrix(first[FAMILY_ID].to_numpy(), replicate_weights)
     replicates = np.array(
@@ -419,9 +473,13 @@ def meanit(
     * ``where=`` a boolean mask over ``data``'s rows, as with ``WHERE=``: the
       rows where it holds are kept and each implicate and each replicate is
       divided by its own weight total. This equals :func:`estimate` on
-      ``data[where]``.
+      ``data[where]``. A Series is matched to the rows by label and must
+      cover every row; an array, by position.
 
     Rows where ``column`` is missing are left out, as the macro's note says.
+    The median counts a cumulative share within :data:`SHARE_TOLERANCE` of
+    one half as reaching it, as :func:`weighted_quantile` does; the macro
+    compares exactly, which differs only at a tie lost to rounding.
     For a subpopulation pass ``where`` rather than filtered rows: the macro
     warns that without ``WHERE=`` it assumes every implicate covers the whole
     population. The macro is written for the SCF's five implicates, and so is
@@ -430,23 +488,18 @@ def meanit(
     for name in (FAMILY_ID, "implicate", weight, column):
         if name not in data.columns:
             raise ValueError(f"data lacks column {name!r}")
+    waves = _one_wave(data)
     chosen = _implicate_set(data, None)
     if chosen != list(range(1, N_IMPLICATES + 1)):
         raise ValueError(
             f"meanit needs all five implicates, as the macro does; have {chosen}"
         )
-    _check_waves(data, replicate_weights)
+    _check_waves(waves, replicate_weights)
     wgt0 = _implicate_weights(data, weight, weight_scale, N_IMPLICATES)
-    values = data[column].to_numpy(dtype="float64")
+    values = _floats(data[column])
     keep = ~np.isnan(values)
     if where is not None:
-        if isinstance(where, pd.Series):
-            mask = where.reindex(data.index, fill_value=False).to_numpy(dtype=bool)
-        else:
-            mask = np.asarray(where, dtype=bool)
-        if mask.shape != keep.shape:
-            raise ValueError("where must hold one boolean per row of data")
-        keep &= mask
+        keep &= _mask(where, data)
     values, wgt0 = values[keep], wgt0[keep]
     implic = data["implicate"].to_numpy()[keep]
     families = data[FAMILY_ID].to_numpy()[keep]
@@ -472,7 +525,7 @@ def meanit(
         raise ValueError("some replicate has no weight to average over")
     replicate_means = (x @ matrix) / population
     shares = np.cumsum(matrix, axis=0) / population
-    reached = shares >= 0.5
+    reached = _first_reaching(shares, 0.5)
     if not reached.any(axis=0).all():
         raise ValueError("a replicate's weights never reach half the population")
     replicate_medians = x[reached.argmax(axis=0)]
@@ -482,9 +535,40 @@ def meanit(
     )
 
 
+def _mask(where: np.ndarray | pd.Series, data: pd.DataFrame) -> np.ndarray:
+    """``where`` as one boolean per row of ``data``, or raise.
+
+    A Series is matched to ``data`` by label: it must hold every row's label
+    once and no other, in any order. Anything else is matched by position.
+    Either way the values must be booleans with none missing.
+    """
+    if isinstance(where, pd.Series):
+        if not pd.api.types.is_bool_dtype(where.dtype) or where.isna().any():
+            raise ValueError("where must hold booleans, none missing")
+        if where.index.equals(data.index):
+            return where.to_numpy(dtype=bool)
+        if not (
+            where.index.is_unique
+            and data.index.is_unique
+            and len(where) == len(data)
+            and where.index.isin(data.index).all()
+        ):
+            raise ValueError(
+                "where's index must hold each label of data's index once, and "
+                "no other label"
+            )
+        return where.reindex(data.index).to_numpy(dtype=bool)
+    mask = np.asarray(where)
+    if mask.dtype != bool:
+        raise ValueError("where must hold booleans")
+    if mask.shape != (len(data),):
+        raise ValueError("where must hold one boolean per row of data")
+    return mask
+
+
 def _first_at_half(x: np.ndarray, share: np.ndarray, implicate: int) -> float:
-    """``IMP[MIN(LOC(IMP[,2]>=.5)),1]``."""
-    reached = np.flatnonzero(share >= 0.5)
+    """``IMP[MIN(LOC(IMP[,2]>=.5)),1]``, allowing for rounding at one half."""
+    reached = np.flatnonzero(_first_reaching(share, 0.5))
     if reached.size == 0:
         raise ValueError(
             f"implicate {implicate}'s weights never reach half the population"

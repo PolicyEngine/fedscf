@@ -48,10 +48,24 @@ def served_summary(file_server):
 def test_pin_prints_a_registry_entry(capsys, served_summary):
     url, zipped, payload = served_summary
     code = cli.main(
-        ["pin", "2025", "summary", "--released", "2099-01-01", "--url", url]
+        [
+            "pin",
+            "2025",
+            "summary",
+            "--released",
+            "2099-01-01",
+            "--dollar-year",
+            "2025",
+            "--url",
+            url,
+        ]
     )
     assert code == 0
     entry = json.loads(capsys.readouterr().out)
+    # The registry's own layout, ready to paste into registry.json.
+    assert list(entry)[:3] == ["wave", "file", "released"]
+    assert entry["dollar_year"] == 2025
+    Artifact(**entry)
     assert entry["sha256"] == sha256(zipped)
     assert entry["member_sha256"] == sha256(payload)
     assert entry["member"] == "rscfp2099.dta"
@@ -63,6 +77,17 @@ def test_pin_prints_a_registry_entry(capsys, served_summary):
 def test_pin_requires_a_release_date():
     with pytest.raises(SystemExit):
         cli.main(["pin", "2025", "summary"])
+
+
+def test_pin_needs_the_dollar_year_of_a_summary_extract_only(capsys, served_summary):
+    url, _, _ = served_summary
+    pin = ["pin", "2025", "--released", "2099-01-01", "--url", url]
+    with pytest.raises(SystemExit, match="dollar-year"):
+        cli.main([*pin[:2], "summary", *pin[2:]])
+    with pytest.raises(SystemExit, match="dollar-year"):
+        cli.main([*pin[:2], "full", *pin[2:], "--dollar-year", "2025"])
+    assert cli.main([*pin[:2], "full", *pin[2:]]) == 0
+    assert "dollar_year" not in json.loads(capsys.readouterr().out)
 
 
 def test_verify_reports_matches_and_mismatches(capsys, monkeypatch, served_summary):

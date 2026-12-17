@@ -143,12 +143,29 @@ def _read(
     return raw, wanted
 
 
+def _identifiers(column: pd.Series) -> pd.Series:
+    """An identifier column as 64-bit integers, refusing anything but whole numbers.
+
+    The Fed stores identifiers as integers, but a value stored as a float must
+    be whole: truncating 1.9 to 1 would make up a family.
+    """
+    if pd.api.types.is_integer_dtype(column.dtype):
+        return column.astype("int64")
+    values = column.to_numpy(dtype="float64", na_value=np.nan)
+    whole = np.isfinite(values) & (np.floor(values) == values)
+    if not (whole.all() and (np.abs(values) < 2**53).all()):
+        raise ValueError(
+            f"identifier {column.name!r} holds values that are not whole numbers"
+        )
+    return pd.Series(values.astype("int64"), index=column.index, name=column.name)
+
+
 def _with_implicate(
     raw: pd.DataFrame, weight: pd.Series, wanted: list[str]
 ) -> pd.DataFrame:
     """Standard columns first, then the requested ones."""
-    family = raw[FAMILY_ID].astype("int64")
-    record = raw[RECORD_ID].astype("int64")
+    family = _identifiers(raw[FAMILY_ID])
+    record = _identifiers(raw[RECORD_ID])
     # Widen before multiplying: yy1 is int16 on disk and yy1 * 10 overflows.
     implicate = record - family * 10
     if not implicate.between(1, N_IMPLICATES).all():
@@ -172,11 +189,18 @@ def _with_implicate(
     return pd.concat([frame, raw[extra]], axis=1)
 
 
+def _flat(recorded: Any) -> list[dict[str, Any]]:
+    """Provenance records, however nested: a record, or lists of records."""
+    if isinstance(recorded, dict):
+        return [recorded]
+    if isinstance(recorded, (list, tuple)):
+        return [record for item in recorded for record in _flat(item)]
+    return []
+
+
 def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:
-    """The provenance records in ``frame.attrs["fedscf"]``: one, or one per input."""
-    recorded = frame.attrs.get("fedscf")
-    records = recorded if isinstance(recorded, list) else [recorded]
-    return [record for record in records if isinstance(record, dict)]
+    """The provenance records in ``frame.attrs["fedscf"]``: one per source file."""
+    return _flat(frame.attrs.get("fedscf"))
 
 
 def recorded_implicates(frame: pd.DataFrame) -> list[int] | None:
@@ -207,17 +231,42 @@ def recorded_waves(frame: pd.DataFrame) -> set[int]:
     }
 
 
+def data_waves(frame: pd.DataFrame) -> set[int]:
+    """The waves ``frame``'s rows come from, as far as fedscf can tell.
+
+    Row filters keep the provenance of every wave :func:`load` stacked, so
+    when the frame has :func:`load`'s ``year`` column, the years its rows
+    hold are the answer; they must be among the recorded waves. Otherwise
+    the recorded waves; empty when none is recorded.
+
+    Raises:
+        ValueError: If ``year`` holds a wave the provenance does not record.
+    """
+    recorded = recorded_waves(frame)
+    if not recorded or "year" not in frame.columns or frame.empty:
+        return recorded
+    present = {int(year) for year in pd.unique(frame["year"])}
+    stray = sorted(present - recorded)
+    if stray:
+        raise ValueError(
+            f"rows of year(s) {stray} are not among the waves {sorted(recorded)} "
+            "the frame records"
+        )
+    return present
+
+
 def _with_implicates(attrs: dict[str, Any], implicates: list[int]) -> dict[str, Any]:
     """A copy of ``attrs`` whose provenance records ``implicates``."""
     updated = copy.deepcopy(attrs)
     recorded = updated.get("fedscf")
-    records = recorded if isinstance(recorded, list) else [recorded]
-    if not any(isinstance(record, dict) for record in records):
+    records = _flat(recorded)
+    if not records:
         updated["fedscf"] = {"implicates": list(implicates)}
         return updated
     for record in records:
-        if isinstance(record, dict):
-            record["implicates"] = list(implicates)
+        record["implicates"] = list(implicates)
+    # One record stays a record; anything else becomes a flat list.
+    updated["fedscf"] = recorded if isinstance(recorded, dict) else records
     return updated
 
 
@@ -258,7 +307,9 @@ def select_implicates(
     if unknown:
         raise ValueError(f"implicate(s) {unknown} not in the data; have {present}")
     kept = frame.loc[frame["implicate"].isin(keep)].reset_index(drop=True)
-    kept["wgt"] = kept["wgt"] * (len(present) / len(keep))
+    # Multiply first, then divide: rounding (n / k) once and applying it to
+    # every weight would perturb weights that estimate multiplies by k again.
+    kept["wgt"] = (kept["wgt"] * len(present)) / len(keep)
     kept.attrs = _with_implicates(frame.attrs, keep)
     return kept
 
@@ -332,8 +383,8 @@ def read_replicate_weights(path: PathLike, *, raw: bool = False) -> pd.DataFrame
         raise ValueError(f"{path} lacks required variable(s) {absent}")
     table = pd.read_stata(path, convert_categoricals=False)
     table.columns = [_canonical(name) for name in table.columns]
-    family = table[FAMILY_ID].astype("int64")
-    record = table[RECORD_ID].astype("int64")
+    family = _identifiers(table[FAMILY_ID])
+    record = _identifiers(table[RECORD_ID])
     if not (record == family * 10 + 1).all():
         raise ValueError(f"{path}: rows are not the first implicate of each family")
     if not family.is_unique:
@@ -361,9 +412,11 @@ def read_replicate_weights(path: PathLike, *, raw: bool = False) -> pd.DataFrame
 def join(summary: pd.DataFrame, full: pd.DataFrame) -> pd.DataFrame:
     """Join summary-extract rows to full-file rows, one to one on ``(yy1, y1)``.
 
-    Every row of each frame must match exactly one row of the other, and the
-    two weights must agree. Rows keep the order of ``summary``; the full
-    file's variables follow the summary's.
+    Every row of each frame must match exactly one row of the other, the two
+    weights must agree, and the frames must not record different waves. Rows
+    keep the order of ``summary``; the full file's variables follow the
+    summary's. The result's provenance is a flat list of both inputs'
+    records.
     """
     for name, frame in (("summary", summary), ("full", full)):
         absent = [column for column in _STANDARD if column not in frame.columns]
@@ -371,6 +424,12 @@ def join(summary: pd.DataFrame, full: pd.DataFrame) -> pd.DataFrame:
             raise ValueError(f"{name} frame lacks column(s) {absent}")
         if frame.duplicated(_KEYS).any():
             raise ValueError(f"{name} frame repeats a (yy1, y1) key")
+    waves = {"summary": data_waves(summary), "full": data_waves(full)}
+    if waves["summary"] and waves["full"] and waves["summary"] != waves["full"]:
+        raise ValueError(
+            f"the summary rows are from wave(s) {sorted(waves['summary'])} and the "
+            f"full-file rows from {sorted(waves['full'])}"
+        )
     clash = (set(summary.columns) & set(full.columns)) - set(_STANDARD)
     if clash:
         raise ValueError(f"both frames have column(s) {sorted(clash)}")
@@ -390,7 +449,7 @@ def join(summary: pd.DataFrame, full: pd.DataFrame) -> pd.DataFrame:
     if not np.allclose(merged["wgt"], merged["_full_wgt"], rtol=1e-9, atol=0.0):
         raise ValueError("summary wgt and full-file x42001 / 5 disagree")
     merged = merged.drop(columns=["_merge", "_full_wgt"])
-    merged.attrs = {"fedscf": [summary.attrs.get("fedscf"), full.attrs.get("fedscf")]}
+    merged.attrs = {"fedscf": [*_records(summary), *_records(full)]}
     return merged
 
 
@@ -540,8 +599,9 @@ def load(
 
     This is ``scf.load`` from this repository's earlier package, rebuilt. It
     returns ``year``, ``yy1``, ``y1``, ``implicate``, ``wgt`` and the requested
-    variables, for every wave by default. All waves come from the Fed's
-    current release, so their dollar variables share one dollar year.
+    variables, for every wave by default; asking for ``year`` is harmless.
+    All waves come from the Fed's current release, so their dollar variables
+    share one dollar year.
     """
     if years is None:
         waves = list(WAVES)
@@ -550,8 +610,9 @@ def load(
     else:
         waves = [int(year) for year in years]
     # Read iterables once: every wave needs the same columns and implicates.
-    if columns is not None and not isinstance(columns, str):
-        columns = list(columns)
+    # "year" is the column added here, not a variable of the files.
+    if columns is not None:
+        columns = [name for name in _as_list(columns) if _canonical(name) != "year"]
     if implicates is not None and not np.isscalar(implicates):
         implicates = list(implicates)
     frames = []

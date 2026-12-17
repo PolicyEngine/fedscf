@@ -1,9 +1,12 @@
 """Differential tests against the Federal Reserve's files and published tables.
 
 These download the Fed's files on first use (about 520 MB of zips for all
-waves) and are deselected by default. Run them with ``pytest -m fed``, and
-the one test that fetches a superseded file from the Internet Archive with
-``pytest -m archive``. Set ``FEDSCF_CACHE`` to reuse a cache between runs.
+waves) and are deselected by default. Run them with
+``pytest -m "fed and not archive"``, and the tests that compare superseded
+extracts, fetched from the Internet Archive, with ``pytest -m archive`` (15
+cases: the nhnfin defect in two waves, the restatement in 2025 dollars for
+the twelve earlier waves, and the 2022 extract in 2022 dollars). Set
+``FEDSCF_CACHE`` to reuse a cache between runs.
 
 Published values are transcribed from the workbooks the Fed released with the
 2025 survey on 2026-10-09, all in thousands of 2025 dollars:
@@ -21,6 +24,7 @@ from __future__ import annotations
 import math
 import warnings
 from functools import cache, lru_cache
+from pathlib import PurePosixPath
 
 import numpy as np
 import pandas as pd
@@ -28,6 +32,7 @@ import pytest
 from pandas.io.stata import StataReader
 
 import fedscf
+from fedscf.fetch import sha256_of
 
 pytestmark = pytest.mark.fed
 
@@ -117,13 +122,48 @@ def thousands(value: float) -> float:
 
 
 def test_registry_pins_reach_every_current_file():
-    """Every current file downloads, matches both hashes and has its rows."""
+    """Every current file downloads, matches both hashes and sizes, and has its rows.
+
+    The hashes and sizes are checked here as well as in the fetch, so that
+    this test does not rest on the fetch's own checks.
+    """
     for item in fedscf.artifacts(include_superseded=False):
         path = fedscf.fetch_artifact(item)  # raises on any hash mismatch
+        archive = path.parent / PurePosixPath(item.locator).name
+        assert sha256_of(archive) == item.sha256, item.key
+        assert archive.stat().st_size == item.size_bytes, item.key
+        assert sha256_of(path) == item.member_sha256, item.key
+        assert path.stat().st_size == item.member_size_bytes, item.key
         with StataReader(path) as reader:
             first = next(iter(reader.variable_labels()))
         rows = len(pd.read_stata(path, columns=[first]))
         assert rows == item.expected_rows, item.key
+
+
+@pytest.mark.parametrize("wave", WAVES)
+def test_the_quantile_tolerance_changes_no_real_median(wave):
+    """No share of net worth or income comes within the tolerance of one half.
+
+    Shares are checked in every implicate and in every replicate of the first,
+    as estimate and MEANIT compute them; the closest, on 2026-12-17, was 4.4e-9
+    below one half (2010 income, in a replicate).
+    """
+    data = summary(wave)
+    weights = replicate_weights(wave)
+    for column in ("networth", "income"):
+        gaps = []
+        for implicate in range(1, 6):
+            rows = data.loc[data["implicate"] == implicate]
+            order = np.argsort(rows[column].to_numpy(), kind="stable")
+            w = rows["wgt"].to_numpy()[order]
+            gaps.append(0.5 - np.cumsum(w) / w.sum())
+        first = data.loc[data["implicate"] == 1]
+        order = np.argsort(first[column].to_numpy(), kind="stable")
+        matrix = weights.loc[first["yy1"].to_numpy()[order]].to_numpy()
+        gaps.append((0.5 - np.cumsum(matrix, axis=0) / matrix.sum(axis=0)).ravel())
+        below = np.concatenate(gaps)
+        below = below[below > 0]
+        assert below.min() > 1000 * fedscf.SHARE_TOLERANCE, (wave, column)
 
 
 @pytest.mark.parametrize("wave", WAVES)
@@ -404,7 +444,9 @@ def test_restatement_in_2025_dollars_value_for_value(wave):
 def test_superseded_2022_extract_from_the_internet_archive():
     """The 2024-04-03 extract: Microcosm's pin, in 2022 dollars.
 
-    It is the current extract divided by the CPI ratio, value for value.
+    Its net worth and income are the current extract's divided by the CPI
+    ratio, value for value; the restatement test above covers every other
+    variable, with its exceptions.
     """
     earlier = fedscf.artifact(2022, "summary", "2024-04-03")
     # The pins in Microcosm's source_stages.json, stage scf_wealth.

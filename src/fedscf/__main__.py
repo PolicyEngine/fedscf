@@ -2,7 +2,8 @@
 
 ``fedscf verify`` downloads each current file afresh and compares it with its
 pins, which is how to find out that the Fed has reissued one. ``fedscf pin``
-prints the registry entry for whatever a URL serves now.
+prints the registry entry for whatever a URL serves now, in the layout of
+``registry.json``; a summary extract's entry needs ``--dollar-year``.
 """
 
 from __future__ import annotations
@@ -90,9 +91,27 @@ def _pin(arguments: argparse.Namespace) -> int:
         expected_rows=rows,
         size_bytes=len(zip_bytes),
         member_size_bytes=len(member_bytes),
+        dollar_year=arguments.dollar_year,
     )
-    print(json.dumps(entry.manifest_entry(), indent=2))
+    print(json.dumps(_registry_entry(entry), indent=2))
     return 0
+
+
+def _registry_entry(item: Artifact) -> dict[str, object]:
+    """``item`` as ``registry.json`` lays out an entry: key first, then the pins."""
+    manifest = item.manifest_entry()
+    entry: dict[str, object] = {
+        "wave": item.wave,
+        "file": item.file,
+        "released": item.released,
+    }
+    entry.update(
+        (name, value)
+        for name, value in manifest.items()
+        if name not in ("wave", "file", "released")
+    )
+    entry["dollar_year"] = item.dollar_year
+    return {name: value for name, value in entry.items() if value is not None}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -123,10 +142,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     pinning.add_argument("wave", type=int)
     pinning.add_argument("file", choices=FILES)
     pinning.add_argument("--released", required=True, help="Fed 'Last updated' date")
+    pinning.add_argument(
+        "--dollar-year",
+        type=int,
+        help="summary extracts only, and required for them: the year whose "
+        "dollars the release states every wave in",
+    )
     pinning.add_argument("--url", help=f"defaults to the registry's, under {_BASE_URL}")
     pinning.set_defaults(run=_pin)
 
     arguments = parser.parse_args(argv)
+    if arguments.command == "pin":
+        summary = arguments.file == "summary"
+        if summary and arguments.dollar_year is None:
+            raise SystemExit(
+                "fedscf pin: a summary extract needs --dollar-year, the year whose "
+                "dollars the release states every wave in"
+            )
+        if not summary and arguments.dollar_year is not None:
+            raise SystemExit("fedscf pin: --dollar-year is for summary extracts only")
     if arguments.command == "pin" and arguments.url is None:
         arguments.url = artifact(arguments.wave, arguments.file).locator
     return int(arguments.run(arguments))
