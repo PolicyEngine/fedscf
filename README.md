@@ -40,13 +40,14 @@ both = fedscf.join(scf, full)
 
 **Implicates.** Each family appears five times, once per implicate of the multiple imputation. `implicates=` keeps a subset and rescales `wgt` so the population stays the same; `implicates=1` gives each row its full-file weight `x42001`.
 
-**Verified downloads.** `registry.json` lists the zip and Stata member SHA-256 of all 39 current files (summary extract, full data set and replicate weights for 13 waves) plus 27 earlier summary extracts. Every load checks both hashes, on download and on every cache hit, and raises `fedscf.HashMismatchError` on a mismatch. Files are cached under `~/.cache/fedscf` (macOS: `~/Library/Caches/fedscf`), or under `$FEDSCF_CACHE`.
+**Verified downloads.** `registry.json` lists the zip and Stata member SHA-256 of all 39 current files (summary extract, full data set and replicate weights for 13 waves) plus 27 earlier summary extracts. Every load checks the Stata file's hash, whether it was just downloaded or found in the cache, and a download's zip hash too; a mismatch raises `fedscf.HashMismatchError` and leaves the cache as it was. Files are cached under `~/.cache/fedscf` (macOS: `~/Library/Caches/fedscf`), or under `$FEDSCF_CACHE`.
 
-**Standard errors.** `fedscf.estimate` follows the codebook's `MEANIT` macro and the Fed's [standard error note](https://www.federalreserve.gov/econres/files/Standard_Error_Documentation.pdf): the estimate is the mean of the five per-implicate estimates, the sampling variance comes from the 999 bootstrap replicate weights applied to the first implicate, and the total variance is the sampling variance plus 6/5 of the variance across implicates. `fedscf.pool` is the combining step on its own, for regressions or anything else estimated once per implicate.
+**Standard errors.** `fedscf.estimate` follows the codebook's `MEANIT` macro and the Fed's [standard error note](https://www.federalreserve.gov/econres/files/Standard_Error_Documentation.pdf): the estimate is the mean of the five per-implicate estimates, the sampling variance comes from the 999 bootstrap replicate weights applied to the first implicate, and the total variance is the sampling variance plus 6/5 of the variance across implicates. Filter the rows to estimate for a subpopulation, as `MEANIT` does with `WHERE=`; an implicate the filter empties still counts. `fedscf.meanit` reproduces the macro itself, including its branch without `WHERE=`, which divides by one population throughout: for median net worth in 2025 it gives a standard error of $6,590.62 where `estimate` gives $6,589.12. `fedscf.pool` is the combining step on its own, for regressions or anything else estimated once per implicate.
 
 ```python
 fedscf.estimate(scf, fedscf.mean("income"), weights)
 fedscf.estimate(scf[scf["networth"] > 0], fedscf.median("income"), weights)
+fedscf.meanit(scf, "networth", weights).median.standard_error  # 6590.62
 fedscf.pool(per_implicate_coefficients, per_implicate_variances)
 ```
 
@@ -56,10 +57,14 @@ The Fed reissues files under the same names. Each time it publishes a wave, it r
 
 ```python
 fedscf.load_summary(2022, ["networth"], released="2024-04-03")  # 2022 dollars
-fedscf.load_summary(2022, ["networth"], sha256="3bb4d890...")  # the same file
+fedscf.load_summary(  # the same file, by its hash
+    2022,
+    ["networth"],
+    sha256="3bb4d890ae2463ff6039ec7692e375f544dd98a55a37ca2cb2340354b9cc9d80",
+)
 ```
 
-In the releases from 2023-10-18 to 2026-10-09, `nhnfin` was converted to newer dollars twice for every wave but the newest. The Fed's 2026-11-18 reissue corrects it and changes nothing else. `load_summary` warns when it returns `nhnfin` from an affected release; [methods](https://policyengine.github.io/fedscf/methods.html) has the details.
+The restatement multiplies every dollar value by the CPI ratio except values of exactly -1 or -2, which a few variables hold in a few rows and which stay as they were. In the releases from 2023-10-18 to 2026-10-09, `nhnfin` was converted to newer dollars twice for every wave but the newest. The Fed's 2026-11-18 reissue corrects it and changes nothing else. `load_summary` warns when it returns `nhnfin` from an affected release; [methods](https://policyengine.github.io/fedscf/methods.html) has the details.
 
 Superseded vintages download from the Internet Archive's copy of the Fed's URL. The Archive holds no copy of the 2026-10-09 extracts, so that vintage loads only from a cache that already has it, and otherwise raises `fedscf.VintageUnavailableError`. A hash this package does not know is checked against the Fed's current file, so a new reissue can be pinned before `fedscf` is updated. `fedscf verify` compares the Fed's current files with the pins, and a weekly CI job runs it.
 
@@ -81,7 +86,7 @@ Registry entries use the field names of the artifact entries in Microcosm's sour
 fedscf list --wave 2025          # pinned files
 fedscf fetch 2025 full           # download, verify, print the Stata path
 fedscf verify                    # re-download current files and compare with the pins
-fedscf pin 2022 summary --released 2026-10-09  # registry entry for what the Fed serves now
+fedscf pin 2025 summary --released 2026-11-18  # registry entry for what the Fed serves now
 ```
 
 ## Moving from `scf` 0.1
@@ -92,9 +97,9 @@ This repository's earlier package (in `PSLmodels/scf` until 2026-10-09), importe
 
 ```bash
 uv sync
-uv run pytest            # offline tests, about a minute
-uv run pytest -m fed     # against the Fed's files (downloads about 520 MB)
-uv run pytest -m archive # a superseded file from the Internet Archive
+uv run pytest                           # offline tests, about a minute
+uv run pytest -m "fed and not archive"  # against the Fed's files (downloads about 520 MB)
+uv run pytest -m archive                # superseded extracts from the Internet Archive
 ```
 
 The SCF is produced by the Board of Governors of the Federal Reserve System. This package is not affiliated with the Fed.

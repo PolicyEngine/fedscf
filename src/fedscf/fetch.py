@@ -1,14 +1,20 @@
 """Download a Fed SCF file, check it against its pinned hashes and cache it.
 
-Every path :func:`fetch` returns points at a Stata file whose SHA-256 was
-checked in that call, on the download path and on the cache path alike. The
-zip is checked against ``sha256`` and the Stata member against
-``member_sha256``. A mismatch raises :class:`HashMismatchError` and leaves
-nothing in the cache under that pin.
+The cache holds one directory per pin, ``<cache>/<zip name>/<pin>``, where the
+pin is the first 16 hex digits of the zip's SHA-256 (``member-`` and those of
+the Stata member's when only the member is pinned). A file is moved into a
+pin's directory only after it has matched that pin, and nothing there is
+deleted or overwritten before its replacement has matched. A failed download
+or a hash mismatch therefore leaves the cache as it was.
 
-`pooch <https://www.fatiando.org/pooch/>`_ does the download, the zip hash
-check and the cache lookup. It writes to a temporary file and moves it into
-place only once the hash matches.
+Every path :func:`fetch` returns points at a Stata file checked in that call:
+against ``member_sha256`` when the pin has one, and otherwise by extracting it
+in that call from a zip whose ``sha256`` was checked in that call. A mismatch
+raises :class:`HashMismatchError`. A superseded vintage that no archive holds
+is served only from the cache, with no network request.
+
+`pooch <https://www.fatiando.org/pooch/>`_ downloads into a staging
+directory next to the cache and checks the zip's hash there.
 """
 
 from __future__ import annotations
@@ -16,6 +22,7 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import os
+import shutil
 import tempfile
 import zipfile
 from importlib import metadata
@@ -78,6 +85,19 @@ def sha256_of(path: str | os.PathLike[str]) -> str:
     return digest.hexdigest()
 
 
+_HEX = frozenset("0123456789abcdef")
+
+
+def _digest(value: str | None, name: str) -> str | None:
+    """A caller's hash in lower case, or ``None`` when not given."""
+    if value is None:
+        return None
+    text = str(value).lower()
+    if len(text) != 64 or not set(text) <= _HEX:
+        raise ValueError(f"{name} must be 64 hexadecimal digits; got {value!r}")
+    return text
+
+
 def resolve(
     wave: int,
     file: str = "summary",
@@ -98,8 +118,8 @@ def resolve(
     """
     if sha256 is None and member_sha256 is None:
         return artifact(wave, file, released)
-    wanted_zip = sha256.lower() if sha256 else None
-    wanted_member = member_sha256.lower() if member_sha256 else None
+    wanted_zip = _digest(sha256, "sha256")
+    wanted_member = _digest(member_sha256, "member_sha256")
     matches = [
         item
         for item in artifacts(wave, file)
@@ -150,12 +170,18 @@ def fetch(
         sha256: Expected SHA-256 of the zip, in place of the registry's.
         member_sha256: Expected SHA-256 of the Stata file inside the zip.
         cache_dir: Cache directory; see :func:`cache_dir` for the default.
-        allow_unverified: Skip hash checks. The file is whatever the Fed
-            serves at that moment.
-        refresh: Download again even if a cached copy exists.
+        allow_unverified: Skip hash checks. The file is whatever the source
+            served when it was first fetched into this cache, which for a
+            current vintage is the Fed's file at that moment and may be a
+            later reissue than the registry knows. Each source URL and
+            release date has its own cache entry.
+        refresh: Download again even if a cached copy exists. The cached
+            copy is replaced only once the new download has matched.
 
     Raises:
         HashMismatchError: If the zip or the Stata file does not match.
+        VintageUnavailableError: For a superseded vintage that no archive
+            holds, when it is not cached or ``refresh`` is asked for.
     """
     chosen = resolve(
         wave, file, released=released, sha256=sha256, member_sha256=member_sha256
@@ -176,6 +202,7 @@ def fetch_artifact(
     """Fetch and verify one :class:`~fedscf.registry.Artifact`; see :func:`fetch`."""
     if item.format != "stata_in_zip":
         raise ValueError(f"cannot fetch format {item.format!r}")
+    _check_member_name(item.member)
     pinned = item.sha256 is not None or item.member_sha256 is not None
     if allow_unverified:
         item = dataclasses.replace(item, sha256=None, member_sha256=None)
@@ -185,37 +212,94 @@ def fetch_artifact(
             "sha256= or member_sha256=, or allow_unverified=True"
         )
     directory = _directory(item, cache_dir)
-    zip_name = PurePosixPath(item.locator).name
-    if refresh:
-        for stale in (directory / zip_name, directory / item.member):
-            stale.unlink(missing_ok=True)
     if item.superseded and item.archive is None:
         # The Fed's URL now serves a later vintage and no archive holds this
-        # one, so only a copy already in the cache can satisfy the pin.
-        member = directory / item.member
-        if member.exists() and sha256_of(member) == item.member_sha256:
+        # one: only the cache can satisfy the pin, and nothing in it may go.
+        return _from_cache_only(item, directory, refresh)
+    if not refresh:
+        cached = _cached(item, directory)
+        if cached is not None:
+            return cached
+    return _download(item, directory, timeout)
+
+
+def _check_member_name(name: str) -> None:
+    if PurePosixPath(name).name != name or name in ("", ".", ".."):
+        raise ValueError(f"unsafe member name {name!r}")
+
+
+def _zip_name(item: Artifact) -> str:
+    return PurePosixPath(item.locator).name
+
+
+def _cached(item: Artifact, directory: Path) -> Path | None:
+    """The cached member if it can be checked in this call, else ``None``.
+
+    Reads and adds files but never deletes one.
+    """
+    member = directory / item.member
+    archive = directory / _zip_name(item)
+    if item.member_sha256 is not None:
+        if member.is_file() and sha256_of(member) == item.member_sha256:
             return member
-        if not (directory / zip_name).exists():
-            raise VintageUnavailableError(
-                f"the {item.wave} {item.file} file released {item.released} is "
-                "no longer served by the Fed and has no archived copy; load the "
-                "current vintage instead"
-            )
+    elif item.sha256 is None and member.is_file():
+        return member  # unverified: whatever was stored here
+    if not archive.is_file():
+        return None
+    if item.sha256 is not None and sha256_of(archive) != item.sha256:
+        return None
     try:
-        zip_path = pooch.retrieve(
-            url=item.url,
-            known_hash=f"sha256:{item.sha256}" if item.sha256 else None,
-            fname=zip_name,
-            path=directory,
-            downloader=pooch.HTTPDownloader(
-                headers={"User-Agent": USER_AGENT}, timeout=timeout
-            ),
+        return _extract(archive, item, directory)
+    except (HashMismatchError, zipfile.BadZipFile):
+        return None
+
+
+def _from_cache_only(item: Artifact, directory: Path, refresh: bool) -> Path:
+    what = f"the {item.wave} {item.file} file released {item.released}"
+    if refresh:
+        raise VintageUnavailableError(
+            f"cannot download {what} again: the Fed no longer serves it and no "
+            "archive holds it. Any cached copy is kept; load it without "
+            "refresh=True."
         )
-    except ValueError as error:
-        if "does not match the known hash" not in str(error):
-            raise
-        raise HashMismatchError(f"{_describe(item)}: {error}{_HINT}") from error
-    return _extract_member(Path(zip_path), item, directory)
+    cached = _cached(item, directory)
+    if cached is None:
+        raise VintageUnavailableError(
+            f"{what} is no longer served by the Fed and has no archived copy, "
+            f"and no copy in {directory} matches its pin; load the current "
+            "vintage instead"
+        )
+    return cached
+
+
+def _download(item: Artifact, directory: Path, timeout: float) -> Path:
+    """Download into a staging directory; move into the cache once verified."""
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=directory.parent))
+    try:
+        try:
+            downloaded = Path(
+                pooch.retrieve(
+                    url=item.url,
+                    known_hash=f"sha256:{item.sha256}" if item.sha256 else None,
+                    fname=_zip_name(item),
+                    path=staging,
+                    downloader=pooch.HTTPDownloader(
+                        headers={"User-Agent": USER_AGENT}, timeout=timeout
+                    ),
+                )
+            )
+        except ValueError as error:
+            if "does not match the known hash" not in str(error):
+                raise
+            raise HashMismatchError(f"{_describe(item)}: {error}{_HINT}") from error
+        member = _extract(downloaded, item, staging)
+        directory.mkdir(parents=True, exist_ok=True)
+        os.replace(member, directory / item.member)
+        os.replace(downloaded, directory / _zip_name(item))
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    return directory / item.member
 
 
 _HINT = (
@@ -229,27 +313,30 @@ def _describe(item: Artifact) -> str:
 
 
 def _directory(item: Artifact, root: str | os.PathLike[str] | None) -> Path:
-    """One directory per pinned content, so vintages never share a cache path."""
+    """One directory per pin, so vintages never share a cache path."""
     base = Path(root).expanduser() if root is not None else cache_dir()
-    stem = PurePosixPath(item.locator).name.removesuffix(".zip")
+    stem = _zip_name(item).removesuffix(".zip")
     if item.sha256:
         pin = item.sha256[:16]
     elif item.member_sha256:
         pin = f"member-{item.member_sha256[:16]}"
     else:
-        pin = "unverified"
+        # Nothing to check, so keep each source and release apart.
+        source = f"{item.url}\n{item.released}".encode()
+        pin = f"unverified-{hashlib.sha256(source).hexdigest()[:16]}"
     return base / stem / pin
 
 
-def _extract_member(zip_path: Path, item: Artifact, directory: Path) -> Path:
-    """Write the zip's Stata member to ``directory`` once its hash is confirmed."""
+def _extract(zip_path: Path, item: Artifact, directory: Path) -> Path:
+    """Write the zip's Stata member to ``directory`` once its hash is confirmed.
+
+    The member is written to a temporary file and moved into place only if it
+    matches ``member_sha256``; a mismatch leaves ``directory`` as it was.
+    """
     name = item.member
-    if PurePosixPath(name).name != name or name in ("", ".", ".."):
-        raise ValueError(f"unsafe member name {name!r}")
+    _check_member_name(name)
     target = directory / name
     expected = item.member_sha256
-    if target.exists() and expected is not None and sha256_of(target) == expected:
-        return target
     with zipfile.ZipFile(zip_path) as archive:
         if name not in archive.namelist():
             raise ValueError(

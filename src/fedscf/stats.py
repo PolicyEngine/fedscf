@@ -15,6 +15,16 @@ Fed's `standard error note
   which is the codebook's ``SQRT((6/5)*imputation variance + sampling
   variance)`` for the SCF's five implicates.
 
+Each implicate's statistic is computed with weights that sum to that
+implicate's population, and each replicate's with that replicate's weights, so
+a mean or a quantile is normalised by the weight total of the rows it is
+computed on. That is what ``MEANIT`` does when called with ``WHERE=``. Called
+without it, ``MEANIT`` divides every implicate's and every replicate's sums by
+one population, the main weight's total over the five implicates divided by
+five. :func:`meanit` implements both branches for the mean and the median; on
+the 2025 extract they put the standard error of median net worth $1.50 apart
+(about 0.02 percent).
+
 :func:`pool` is the combining step on its own, for estimates and variances
 computed any other way (a regression run once per implicate, say).
 """
@@ -22,19 +32,21 @@ computed any other way (a regression run once per implicate, say).
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 
-from fedscf.read import FAMILY_ID
+from fedscf.read import FAMILY_ID, N_IMPLICATES, recorded_implicates, recorded_waves
 
 __all__ = [
     "Estimate",
+    "MeanitResult",
     "Statistic",
     "estimate",
     "mean",
+    "meanit",
     "median",
     "pool",
     "quantile",
@@ -121,8 +133,11 @@ def median(column: str) -> Statistic:
 def ratio(numerator: str, denominator: str) -> Statistic:
     """Statistic: one column's weighted total over another's.
 
-    With a 0/1 ``denominator`` this is the mean of ``numerator`` among the
-    flagged rows; with a 0/1 ``numerator`` as well it is a share.
+    The totals run over every row, so for the mean of a variable within a
+    group, flagged by a 0/1 ``denominator``, the ``numerator`` must already be
+    zero outside the group: ``ratio("owner_income", "owner")`` with
+    ``owner_income = income * owner``. With a 0/1 ``numerator`` that lies
+    within the group it is a share.
     """
 
     def statistic(frame: pd.DataFrame, weights: np.ndarray) -> float:
@@ -209,8 +224,11 @@ def pool(
 
 
 def _combine(values: np.ndarray, sampling_variance: float) -> Estimate:
+    # As in _between: identical estimates pool to that value, not to the
+    # rounding error of their mean.
+    identical = bool((values == values[0]).all())
     return Estimate(
-        estimate=float(values.mean()),
+        estimate=float(values[0] if identical else values.mean()),
         sampling_variance=sampling_variance,
         imputation_variance=_between(values),
         implicate_estimates=tuple(float(value) for value in values),
@@ -232,22 +250,82 @@ def replicate_variance(replicate_estimates: Sequence[float] | np.ndarray) -> flo
     return float(np.var(values, ddof=1))
 
 
+_WEIGHT_SCALES = ("stacked", "implicate")
+
+
+def _implicate_weights(
+    data: pd.DataFrame, weight: str, weight_scale: str, n_implicates: int
+) -> np.ndarray:
+    """Weights that sum to the population within each implicate."""
+    if weight_scale not in _WEIGHT_SCALES:
+        raise ValueError(f"weight_scale must be one of {_WEIGHT_SCALES}")
+    if weight.lower() == "x42001" and weight_scale == "stacked":
+        raise ValueError(
+            "x42001 sums to the population within each implicate: pass "
+            "weight_scale='implicate', or use wgt (x42001 / 5)"
+        )
+    weights = data[weight].to_numpy(dtype="float64")
+    return weights * n_implicates if weight_scale == "stacked" else weights
+
+
+def _implicate_set(data: pd.DataFrame, implicates: Iterable[int] | None) -> list[int]:
+    """The implicates ``data`` stands for, whatever rows a filter left."""
+    present = {int(i) for i in data["implicate"].unique()}
+    recorded = recorded_implicates(data)
+    if implicates is not None:
+        chosen = sorted({int(i) for i in implicates})
+        if recorded is not None and chosen != recorded:
+            raise ValueError(
+                f"implicates={chosen} contradicts the implicates {recorded} the "
+                "frame records; use select_implicates to change them"
+            )
+    else:
+        chosen = recorded if recorded is not None else sorted(present)
+    stray = sorted(present - set(chosen))
+    if stray:
+        raise ValueError(
+            f"data hold rows of implicate(s) {stray}, outside the implicates "
+            f"{chosen} they are taken to stand for"
+        )
+    return chosen
+
+
+def _check_waves(data: pd.DataFrame, replicate_weights: pd.DataFrame) -> None:
+    ours, theirs = recorded_waves(data), recorded_waves(replicate_weights)
+    if ours and theirs and ours != theirs:
+        raise ValueError(
+            f"data are from wave(s) {sorted(ours)} and the replicate weights "
+            f"from {sorted(theirs)}"
+        )
+
+
+def _replicate_matrix(
+    families: np.ndarray, replicate_weights: pd.DataFrame
+) -> np.ndarray:
+    positions = replicate_weights.index.get_indexer(families)
+    if (positions < 0).any():
+        raise KeyError(
+            f"{int((positions < 0).sum())} families have no replicate weights"
+        )
+    return replicate_weights.to_numpy(dtype="float64")[positions]
+
+
 def estimate(
     data: pd.DataFrame,
     statistic: Statistic,
     replicate_weights: pd.DataFrame | None = None,
     *,
     weight: str = "wgt",
+    weight_scale: str = "stacked",
+    implicates: Iterable[int] | None = None,
 ) -> Estimate:
     """Estimate a statistic from SCF data with its standard error.
 
     Args:
         data: Rows from :func:`fedscf.load_summary`, :func:`fedscf.load_full`
             or :func:`fedscf.join`, holding two or more implicates. Filter the
-            rows first to estimate for a subpopulation, but drop implicates
-            only with :func:`fedscf.select_implicates`, which rescales ``wgt``:
-            each implicate's weights are taken as ``wgt`` times the number of
-            implicates present.
+            rows to estimate for a subpopulation; drop implicates only with
+            :func:`fedscf.select_implicates`, which rescales ``wgt``.
         statistic: What to estimate, for example ``fedscf.mean("networth")``,
             or any function of ``(frame, weights)``.
         replicate_weights: The wave's :func:`fedscf.load_replicate_weights`.
@@ -255,6 +333,17 @@ def estimate(
             NaN: an imputation-only standard error would understate the
             uncertainty.
         weight: The weight column.
+        weight_scale: ``"stacked"`` (default) for a weight that sums to the
+            population over all the frame's implicates together, as ``wgt``
+            does: each implicate's weights are multiplied by the number of
+            implicates. ``"implicate"`` for one that sums to the population
+            within each implicate, as the full file's ``x42001`` does: used
+            as it is.
+        implicates: The implicates the data stand for. By default those
+            recorded in ``data.attrs["fedscf"]`` by fedscf's readers, which a
+            row filter does not change, or else those present. An implicate
+            with no rows left is still counted: its total is zero, and a mean
+            or quantile over it is undefined and raises.
 
     The statistic is evaluated once per implicate with that implicate's
     weights scaled to the population, and once per replicate on the first
@@ -264,32 +353,33 @@ def estimate(
     for column in (FAMILY_ID, "implicate", weight):
         if column not in data.columns:
             raise ValueError(f"data lacks column {column!r}")
-    implicates = sorted(int(i) for i in data["implicate"].unique())
-    if len(implicates) < 2:
+    chosen = _implicate_set(data, implicates)
+    if len(chosen) < 2:
         raise ValueError("estimate needs two or more implicates to pool")
     membership = data["implicate"].to_numpy()
-    weights = data[weight].to_numpy(dtype="float64") * len(implicates)
+    weights = _implicate_weights(data, weight, weight_scale, len(chosen))
     per_implicate = []
-    for implicate in implicates:
+    for implicate in chosen:
         rows = membership == implicate
         value = float(statistic(data.loc[rows], weights[rows]))
         if not math.isfinite(value):
-            raise ValueError(f"statistic is not finite for implicate {implicate}")
+            if rows.any():
+                raise ValueError(f"statistic is not finite for implicate {implicate}")
+            raise ValueError(
+                f"statistic is not finite for implicate {implicate}, which has no "
+                "rows: a row filter removed them all (drop implicates with "
+                "select_implicates)"
+            )
         per_implicate.append(value)
     if replicate_weights is None:
         return _combine(np.array(per_implicate), math.nan)
-    if 1 not in implicates:
+    if 1 not in chosen:
         raise ValueError(
             "replicate weights belong to the first implicate, which data lacks"
         )
+    _check_waves(data, replicate_weights)
     first = data.loc[membership == 1]
-    families = first[FAMILY_ID].to_numpy()
-    positions = replicate_weights.index.get_indexer(families)
-    if (positions < 0).any():
-        raise KeyError(
-            f"{int((positions < 0).sum())} families have no replicate weights"
-        )
-    matrix = replicate_weights.to_numpy(dtype="float64")[positions]
+    matrix = _replicate_matrix(first[FAMILY_ID].to_numpy(), replicate_weights)
     replicates = np.array(
         [float(statistic(first, matrix[:, i])) for i in range(matrix.shape[1])]
     )
@@ -299,3 +389,104 @@ def estimate(
             f"statistic is undefined in {undefined} of {replicates.size} replicates"
         )
     return pool(per_implicate, replicate_variance(replicates))
+
+
+@dataclass(frozen=True)
+class MeanitResult:
+    """What ``MEANIT`` prints: the mean and the median, each with its error."""
+
+    mean: Estimate
+    median: Estimate
+
+
+def meanit(
+    data: pd.DataFrame,
+    column: str,
+    replicate_weights: pd.DataFrame,
+    *,
+    where: np.ndarray | pd.Series | None = None,
+    weight: str = "wgt",
+    weight_scale: str = "stacked",
+) -> MeanitResult:
+    """The codebook's ``MEANIT`` macro: a variable's mean and median, with errors.
+
+    The macro takes one of two branches:
+
+    * ``where=None``, as without ``WHERE=``: one population, the main
+      weight's total over the five implicates divided by five, divides the
+      sums of every implicate and of every replicate, for the mean and for
+      the cumulative weight share that locates the median;
+    * ``where=`` a boolean mask over ``data``'s rows, as with ``WHERE=``: the
+      rows where it holds are kept and each implicate and each replicate is
+      divided by its own weight total. This equals :func:`estimate` on
+      ``data[where]``.
+
+    Rows where ``column`` is missing are left out, as the macro's note says.
+    For a subpopulation pass ``where`` rather than filtered rows: the macro
+    warns that without ``WHERE=`` it assumes every implicate covers the whole
+    population. The macro is written for the SCF's five implicates, and so is
+    this.
+    """
+    for name in (FAMILY_ID, "implicate", weight, column):
+        if name not in data.columns:
+            raise ValueError(f"data lacks column {name!r}")
+    chosen = _implicate_set(data, None)
+    if chosen != list(range(1, N_IMPLICATES + 1)):
+        raise ValueError(
+            f"meanit needs all five implicates, as the macro does; have {chosen}"
+        )
+    _check_waves(data, replicate_weights)
+    wgt0 = _implicate_weights(data, weight, weight_scale, N_IMPLICATES)
+    values = data[column].to_numpy(dtype="float64")
+    keep = ~np.isnan(values)
+    if where is not None:
+        if isinstance(where, pd.Series):
+            mask = where.reindex(data.index, fill_value=False).to_numpy(dtype=bool)
+        else:
+            mask = np.asarray(where, dtype=bool)
+        if mask.shape != keep.shape:
+            raise ValueError("where must hold one boolean per row of data")
+        keep &= mask
+    values, wgt0 = values[keep], wgt0[keep]
+    implic = data["implicate"].to_numpy()[keep]
+    families = data[FAMILY_ID].to_numpy()[keep]
+    common = wgt0.sum() / N_IMPLICATES if where is None else None
+
+    means, medians = [], []
+    for implicate in range(1, N_IMPLICATES + 1):
+        rows = implic == implicate
+        order = np.argsort(values[rows], kind="stable")
+        x, w = values[rows][order], wgt0[rows][order]
+        population = common if common is not None else w.sum()
+        if not population > 0:
+            raise ValueError(f"implicate {implicate} has no weight to average over")
+        means.append(float(np.dot(x, w) / population))
+        medians.append(_first_at_half(x, np.cumsum(w) / population, implicate))
+
+    rows = implic == 1
+    order = np.argsort(values[rows], kind="stable")
+    x = values[rows][order]
+    matrix = _replicate_matrix(families[rows][order], replicate_weights)
+    population = common if common is not None else matrix.sum(axis=0)
+    if not (np.asarray(population) > 0).all():
+        raise ValueError("some replicate has no weight to average over")
+    replicate_means = (x @ matrix) / population
+    shares = np.cumsum(matrix, axis=0) / population
+    reached = shares >= 0.5
+    if not reached.any(axis=0).all():
+        raise ValueError("a replicate's weights never reach half the population")
+    replicate_medians = x[reached.argmax(axis=0)]
+    return MeanitResult(
+        mean=_combine(np.array(means), replicate_variance(replicate_means)),
+        median=_combine(np.array(medians), replicate_variance(replicate_medians)),
+    )
+
+
+def _first_at_half(x: np.ndarray, share: np.ndarray, implicate: int) -> float:
+    """``IMP[MIN(LOC(IMP[,2]>=.5)),1]``."""
+    reached = np.flatnonzero(share >= 0.5)
+    if reached.size == 0:
+        raise ValueError(
+            f"implicate {implicate}'s weights never reach half the population"
+        )
+    return float(x[reached[0]])

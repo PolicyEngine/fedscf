@@ -22,11 +22,15 @@ NUMBERS", "ANALYSIS WEIGHTS" and "SAMPLING ERROR"):
 
 Every reader returns lower-case column names, ``yy1``, ``y1`` and
 ``implicate`` as 64-bit integers, and a weight ``wgt`` that sums to the number
-of families over the rows returned.
+of families over the rows returned. It records the implicates the frame holds
+in ``frame.attrs["fedscf"]["implicates"]``, which row filters keep, so that
+:func:`select_implicates` and :func:`fedscf.estimate` still count an implicate
+whose rows a filter removed.
 """
 
 from __future__ import annotations
 
+import copy
 import os
 import warnings
 from collections.abc import Iterable, Sequence
@@ -69,6 +73,7 @@ RECORD_ID = "y1"
 _ID_ALIASES = {"x1": RECORD_ID, "xx1": FAMILY_ID}
 _KEYS = [FAMILY_ID, RECORD_ID]
 _STANDARD = [FAMILY_ID, RECORD_ID, "implicate", "wgt"]
+_DERIVED = frozenset({"implicate", "wgt"})
 
 PathLike = str | os.PathLike[str]
 
@@ -119,8 +124,9 @@ def _read(
         wanted = list(stored)
     else:
         wanted = list(dict.fromkeys(_canonical(name) for name in _as_list(columns)))
-    # "implicate" is derived, not stored; asking for it by name is harmless.
-    missing = [name for name in wanted if name not in stored and name != "implicate"]
+    # "implicate" is derived, and so is "wgt" in the full file; asking for
+    # either by name is harmless.
+    missing = [name for name in wanted if name not in stored and name not in _DERIVED]
     if missing and on_missing == "raise":
         raise KeyError(f"{path} has no variable(s) {missing}")
     to_read = list(
@@ -166,18 +172,72 @@ def _with_implicate(
     return pd.concat([frame, raw[extra]], axis=1)
 
 
+def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    """The provenance records in ``frame.attrs["fedscf"]``: one, or one per input."""
+    recorded = frame.attrs.get("fedscf")
+    records = recorded if isinstance(recorded, list) else [recorded]
+    return [record for record in records if isinstance(record, dict)]
+
+
+def recorded_implicates(frame: pd.DataFrame) -> list[int] | None:
+    """The implicates ``frame`` stands for, as its provenance records them.
+
+    Row filters keep ``attrs``, so this still lists an implicate whose rows a
+    filter removed. ``None`` when nothing is recorded.
+
+    Raises:
+        ValueError: If the frame's inputs record different implicates.
+    """
+    found = {
+        tuple(int(i) for i in record["implicates"])
+        for record in _records(frame)
+        if record.get("implicates") is not None
+    }
+    if len(found) > 1:
+        raise ValueError(f"the frame's inputs record different implicates: {found}")
+    return list(found.pop()) if found else None
+
+
+def recorded_waves(frame: pd.DataFrame) -> set[int]:
+    """The waves ``frame``'s provenance names; empty when none is recorded."""
+    return {
+        int(record["wave"])
+        for record in _records(frame)
+        if record.get("wave") is not None
+    }
+
+
+def _with_implicates(attrs: dict[str, Any], implicates: list[int]) -> dict[str, Any]:
+    """A copy of ``attrs`` whose provenance records ``implicates``."""
+    updated = copy.deepcopy(attrs)
+    recorded = updated.get("fedscf")
+    records = recorded if isinstance(recorded, list) else [recorded]
+    if not any(isinstance(record, dict) for record in records):
+        updated["fedscf"] = {"implicates": list(implicates)}
+        return updated
+    for record in records:
+        if isinstance(record, dict):
+            record["implicates"] = list(implicates)
+    return updated
+
+
 def select_implicates(
     frame: pd.DataFrame, implicates: int | Iterable[int] | None
 ) -> pd.DataFrame:
     """Keep some implicates and rescale ``wgt`` to the same population.
 
     Each implicate is a complete data set whose ``x42001`` sums to the number
-    of families, and ``wgt`` divides that by the number of implicates present.
-    Keeping ``k`` of ``n`` implicates multiplies ``wgt`` by ``n / k``, so the
-    weights still sum to the population (exactly so when the implicates carry
-    equal weight totals, which the Fed's files do to one part in a million).
-    With one implicate kept, ``wgt`` is that implicate's ``x42001``, up to
-    floating-point rounding.
+    of families, and ``wgt`` divides that by the number of implicates the
+    frame holds. Keeping ``k`` of ``n`` implicates multiplies ``wgt`` by
+    ``n / k``, so the weights still sum to the population (exactly so when the
+    implicates carry equal weight totals, which the Fed's files do to one part
+    in a million). With one implicate kept, ``wgt`` is that implicate's
+    ``x42001``, up to floating-point rounding.
+
+    ``n`` is the number of implicates the frame's provenance records (see
+    :func:`recorded_implicates`), or failing that the number present, so a
+    row filter applied first does not change the rescaling. The result
+    records the implicates kept.
 
     ``None`` keeps every implicate and returns the frame unchanged.
     """
@@ -186,7 +246,12 @@ def select_implicates(
     keep = sorted(
         {int(i) for i in ([implicates] if np.isscalar(implicates) else implicates)}
     )
-    present = sorted(int(i) for i in frame["implicate"].unique())
+    recorded = recorded_implicates(frame)
+    present = (
+        recorded
+        if recorded is not None
+        else sorted(int(i) for i in frame["implicate"].unique())
+    )
     if not keep:
         raise ValueError("implicates is empty")
     unknown = [i for i in keep if i not in present]
@@ -194,8 +259,16 @@ def select_implicates(
         raise ValueError(f"implicate(s) {unknown} not in the data; have {present}")
     kept = frame.loc[frame["implicate"].isin(keep)].reset_index(drop=True)
     kept["wgt"] = kept["wgt"] * (len(present) / len(keep))
-    kept.attrs = dict(frame.attrs)
+    kept.attrs = _with_implicates(frame.attrs, keep)
     return kept
+
+
+def _recorded(frame: pd.DataFrame) -> pd.DataFrame:
+    """Record the implicates a freshly read frame holds."""
+    frame.attrs["fedscf"] = {
+        "implicates": sorted(int(i) for i in frame["implicate"].unique())
+    }
+    return frame
 
 
 def read_summary(
@@ -218,7 +291,7 @@ def read_summary(
         ``yy1``, ``y1``, ``implicate``, ``wgt``, then the requested variables.
     """
     raw, wanted = _read(path, [*_KEYS, "wgt"], columns, on_missing)
-    frame = _with_implicate(raw, raw["wgt"], wanted)
+    frame = _recorded(_with_implicate(raw, raw["wgt"], wanted))
     return select_implicates(frame, implicates)
 
 
@@ -232,12 +305,12 @@ def read_full(
     """Read a full public data set (``pYYiN.dta``).
 
     The files hold about 5,000 variables, so pass ``columns``. ``wgt`` is
-    ``x42001 / 5``, the summary extract's weight. Arguments and return are as
-    for :func:`read_summary`.
+    ``x42001 / 5``, the summary extract's weight, and may be asked for by
+    name. Arguments and return are as for :func:`read_summary`.
     """
     raw, wanted = _read(path, [*_KEYS, "x42001"], columns, on_missing)
     weight = raw["x42001"].astype("float64") / N_IMPLICATES
-    frame = _with_implicate(raw, weight, wanted)
+    frame = _recorded(_with_implicate(raw, weight, wanted))
     return select_implicates(frame, implicates)
 
 
@@ -322,11 +395,21 @@ def join(summary: pd.DataFrame, full: pd.DataFrame) -> pd.DataFrame:
 
 
 def _provenance(item: Artifact, verified: bool, frame: pd.DataFrame) -> dict[str, Any]:
-    record = item.manifest_entry()
-    record["dollar_year"] = item.dollar_year
+    if verified:
+        record = item.manifest_entry()
+        record["dollar_year"] = item.dollar_year
+    else:
+        # The bytes were not checked, so nothing the registry says about the
+        # pinned file (its release, dollars, hashes, size) is asserted.
+        record = {
+            name: getattr(item, name)
+            for name in ("kind", "format", "locator", "member", "wave", "file")
+        }
+        record.update(url=item.url, released=None, dollar_year=None)
     record["verified"] = verified
-    if "implicate" in frame.columns:
-        record["implicates"] = sorted(int(i) for i in frame["implicate"].unique())
+    implicates = recorded_implicates(frame)
+    if implicates is not None:
+        record["implicates"] = implicates
     return record
 
 
@@ -353,12 +436,14 @@ def _load(
     item = resolve(wave, file, **selection)
     path = fetch_artifact(item, **fetch_options)
     frame = reader(path, **reader_options)
-    _check_rows(frame, item, len(frame))
     verified = not fetch_options.get("allow_unverified", False)
+    if verified:
+        _check_rows(frame, item, len(frame))
     if implicates is not None:
         frame = select_implicates(frame, implicates)
     frame.attrs["fedscf"] = _provenance(item, verified, frame)
-    _warn_known_issues(item, frame)
+    if verified:
+        _warn_known_issues(item, frame)
     return frame
 
 
@@ -464,6 +549,11 @@ def load(
         waves = [int(years)]
     else:
         waves = [int(year) for year in years]
+    # Read iterables once: every wave needs the same columns and implicates.
+    if columns is not None and not isinstance(columns, str):
+        columns = list(columns)
+    if implicates is not None and not np.isscalar(implicates):
+        implicates = list(implicates)
     frames = []
     for wave in waves:
         frame = load_summary(

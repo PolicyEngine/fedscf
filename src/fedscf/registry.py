@@ -7,7 +7,7 @@ An :class:`Artifact` is one downloadable file, identified by three things:
   full public data set) or ``"replicate_weights"``;
 * ``released``: the "Last updated" date the Fed's page for that wave shows for
   the file. The Fed reissues files under the same name, so the date is part of
-  the key. The 2022 summary extract, for example, has had three vintages.
+  the key. The 2022 summary extract, for example, has had four vintages.
 
 The remaining fields use the names and meanings of the artifact entries in
 Microcosm's source-stage manifest (``kind``, ``format``, ``vintage``,
@@ -15,9 +15,11 @@ Microcosm's source-stage manifest (``kind``, ``format``, ``vintage``,
 ``size_bytes``), so :meth:`Artifact.manifest_entry` can be dropped into that
 manifest as is.
 
-The pins ship in ``registry.json``. Every pinned file was downloaded and read
-on 2026-10-09; ``tests/test_fed_data.py`` re-checks the pins against the files
-and against the Fed's published tables.
+The pins ship in ``registry.json``. The current full and replicate-weight
+files were downloaded and read on 2026-10-09, the current (2026-11-18) summary
+extracts on 2026-12-16, and earlier extracts when they were current or from
+the Internet Archive; ``tests/test_fed_data.py`` re-checks the pins against
+the files and against the Fed's published tables.
 """
 
 from __future__ import annotations

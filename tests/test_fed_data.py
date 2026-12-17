@@ -232,6 +232,33 @@ def test_2025_median_net_worth_matches_the_report():
     assert round(thousands(result.standard_error), 1) == pytest.approx(6.4, abs=0.25)
 
 
+def test_meanits_two_branches_on_2025_net_worth():
+    """MEANIT without WHERE= divides by one population; estimate does not.
+
+    ``estimate`` normalises each implicate and each replicate by its own
+    weight total, which is the macro's WHERE branch, to rounding. Without
+    WHERE= the macro divides by the main weight's population throughout, and
+    the replicate weights each sum to it only within 0.1 percent.
+    """
+    data, replicates = summary(2025), replicate_weights(2025)
+    everyone = np.ones(len(data), dtype=bool)
+    for column, statistic, part in (
+        ("networth", fedscf.mean("networth"), "mean"),
+        ("networth", fedscf.median("networth"), "median"),
+        ("income", fedscf.mean("income"), "mean"),
+        ("income", fedscf.median("income"), "median"),
+    ):
+        own = fedscf.estimate(data, statistic, replicates)
+        where = getattr(fedscf.meanit(data, column, replicates, where=everyone), part)
+        assert where.estimate == pytest.approx(own.estimate, rel=1e-12)
+        assert where.standard_error == pytest.approx(own.standard_error, rel=1e-12)
+    common = fedscf.meanit(data, "networth", replicates)
+    median = fedscf.estimate(data, fedscf.median("networth"), replicates)
+    assert common.median.estimate == median.estimate == 215_916
+    assert round(common.median.standard_error, 2) == 6_590.62
+    assert round(median.standard_error, 2) == 6_589.12
+
+
 def test_sampling_variance_agrees_with_microdf_on_real_data():
     mdf = pytest.importorskip("microdf")
     data = summary(2025)
@@ -311,6 +338,66 @@ def test_nhnfin_defect_in_superseded_releases(wave):
     factor = CPI_SEPTEMBER[2022] / CPI_SEPTEMBER_BY_WAVE[wave]
     assert np.median(ratio) == pytest.approx(factor, rel=1e-6)
     assert (np.abs(ratio / factor - 1) < 1e-3).mean() > 0.999
+
+
+#: Values of exactly -1 or -2 that the restatement in 2025 dollars left as they
+#: were: rows of the 2024-04-03 extract, by wave and variable.
+KEPT_AS_THEY_WERE = {
+    1989: {"kgbus": 4},
+    1992: {"kgbus": 4, "kgstmf": 6, "kgtotal": 4},
+    1995: {"kgstmf": 6},
+    1998: {"kgstmf": 13, "kgtotal": 5},
+    2001: {"houses": 5, "homeeq": 5, "kgbus": 1, "kgstmf": 24, "kgtotal": 2},
+    2004: {"kgstmf": 11, "kgtotal": 6},
+    2007: {"kgbus": 5, "kgstmf": 1, "kgtotal": 1},
+    2010: {"houses": 15, "homeeq": 15, "kgstmf": 1},
+    2013: {"houses": 10, "homeeq": 10, "nfin": 5, "kgstmf": 10, "kgtotal": 5},
+    2016: {"houses": 5, "homeeq": 5, "kgbus": 1},
+    2019: {"kgstmf": 23, "kgtotal": 20},
+    2022: {"kgstmf": 10, "kgtotal": 5},
+}
+
+#: Variables the 2026 releases added to every earlier wave's extract.
+ADDED_IN_2026 = ["mpdebt", "mpsave", "mpspend", "totspendnh", "vacation"]
+
+
+@pytest.mark.archive
+@pytest.mark.parametrize("wave", WAVES[:-1])
+def test_restatement_in_2025_dollars_value_for_value(wave):
+    """Each variable of the 2024-04-03 extract, against the current one.
+
+    Every shared variable is unchanged (to within 1e-15, the rounding of the
+    payment-to-income ratios) or multiplied by 4789/4376, the September
+    CPI-U-RS ratio from 2022 to 2025, except: values of exactly -1 or -2 that
+    the restatement left as they were (``KEPT_AS_THEY_WERE``), and ``nhnfin``
+    before 2022, which the 2024 release had converted twice (test above).
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", fedscf.FedDataWarning)
+        old = fedscf.load_summary(wave, released="2024-04-03")
+    new = fedscf.load_summary(wave)
+    np.testing.assert_array_equal(old[["yy1", "y1", "wgt"]], new[["yy1", "y1", "wgt"]])
+    assert sorted(set(new.columns) - set(old.columns)) == ADDED_IN_2026
+    assert set(old.columns) <= set(new.columns)
+    factor = CPI_SEPTEMBER[2025] / CPI_SEPTEMBER[2022]
+    kept, unexplained = {}, []
+    for column in old.columns:
+        before = old[column].to_numpy(dtype="float64")
+        after = new[column].to_numpy(dtype="float64")
+        if np.allclose(after, before, rtol=1e-15, atol=0, equal_nan=True):
+            continue
+        if column == "nhnfin" and wave < 2022:
+            continue
+        codes = (after == before) & np.isin(before, [-1.0, -2.0])
+        if np.allclose(
+            after[~codes], before[~codes] * factor, rtol=1e-6, atol=0, equal_nan=True
+        ):
+            if codes.any():
+                kept[column] = int(codes.sum())
+            continue
+        unexplained.append(column)
+    assert unexplained == []
+    assert kept == KEPT_AS_THEY_WERE[wave]
 
 
 @pytest.mark.archive

@@ -4,9 +4,13 @@ Invariants:
 
 * a path :func:`fedscf.fetch_artifact` returns holds bytes with the expected
   SHA-256, whether they were downloaded or found in the cache;
-* a hash mismatch always raises :class:`fedscf.HashMismatchError`, and nothing
-  is left in the cache under that pin;
-* a fetch with no hash to check raises unless the caller opts out.
+* a hash mismatch always raises :class:`fedscf.HashMismatchError` and leaves
+  the cache as it was: a pin's directory only ever receives files that matched
+  it, and a refresh replaces a cached copy only once the new one has matched;
+* a superseded vintage with no archived copy is served from the cache alone,
+  with no request, and nothing of it is ever deleted;
+* a fetch with no hash to check raises unless the caller opts out, and
+  unverified fetches from different sources never share a cache path.
 """
 
 from __future__ import annotations
@@ -86,12 +90,13 @@ def test_zip_hash_mismatch_raises_and_caches_nothing(file_server, tmp_path):
     assert cached_files(tmp_path) == []
 
 
-def test_member_hash_mismatch_raises_and_caches_no_member(file_server, tmp_path):
+def test_member_hash_mismatch_raises_and_caches_nothing(file_server, tmp_path):
     item = dataclasses.replace(serve(file_server, b"payload"), member_sha256="0" * 64)
     with pytest.raises(fedscf.HashMismatchError, match="member"):
         fedscf.fetch_artifact(item, cache_dir=tmp_path)
-    # The zip matched its own pin and stays; the member was never written.
-    assert cached_files(tmp_path) == [Path(item.locator).name]
+    # The zip matched its own pin, but the pin as a whole did not: neither file
+    # reaches the cache.
+    assert cached_files(tmp_path) == []
 
 
 def test_hash_mismatch_error_is_a_value_error():
@@ -121,7 +126,7 @@ def test_unpinned_fetch_needs_an_explicit_opt_out(file_server, tmp_path):
         fedscf.fetch_artifact(item, cache_dir=tmp_path)
     path = fedscf.fetch_artifact(item, cache_dir=tmp_path, allow_unverified=True)
     assert path.read_bytes() == b"payload"
-    assert path.parent.name == "unverified"
+    assert path.parent.name.startswith("unverified-")
 
 
 def test_allow_unverified_skips_a_wrong_pin(file_server, tmp_path):
@@ -254,7 +259,7 @@ def test_any_wrong_member_hash_raises(file_server, payload, guess):
         with tempfile.TemporaryDirectory() as cache:
             with pytest.raises(fedscf.HashMismatchError):
                 fedscf.fetch_artifact(bad, cache_dir=cache)
-            assert "data.dta" not in cached_files(Path(cache))
+            assert cached_files(Path(cache)) == []
 
 
 @settings(max_examples=40, deadline=None)
@@ -326,3 +331,126 @@ def test_an_unarchived_superseded_vintage_is_served_only_from_the_cache(
 def test_registry_vintage_without_an_archive_raises_before_downloading(tmp_path):
     with pytest.raises(fedscf.VintageUnavailableError):
         fedscf.fetch(2022, "summary", released="2026-10-09", cache_dir=tmp_path)
+
+
+# --- review of 05ae5ee: the cache changes only after verification ------------
+
+
+def unarchived(item: Artifact) -> Artifact:
+    """The same pin, now superseded with no archived copy anywhere."""
+    return dataclasses.replace(item, superseded=True, archive=None)
+
+
+def test_refresh_of_an_unarchived_vintage_keeps_the_only_copy(file_server, tmp_path):
+    item = serve(file_server, b"only copy")
+    cached = fedscf.fetch_artifact(item, cache_dir=tmp_path)
+    before = cached_files(tmp_path)
+    requests_before = len(file_server.requests)
+    with pytest.raises(fedscf.VintageUnavailableError, match="kept"):
+        fedscf.fetch_artifact(unarchived(item), cache_dir=tmp_path, refresh=True)
+    assert cached_files(tmp_path) == before
+    assert len(file_server.requests) == requests_before
+    assert fedscf.fetch_artifact(unarchived(item), cache_dir=tmp_path) == cached
+
+
+def test_unarchived_vintage_with_a_corrupt_cache_makes_no_request(
+    file_server, tmp_path
+):
+    item = serve(file_server, b"old vintage")
+    member = fedscf.fetch_artifact(item, cache_dir=tmp_path)
+    zip_path = member.parent / Path(item.locator).name
+    requests_before = len(file_server.requests)
+    # A corrupt member is re-extracted from the verified zip, with no request.
+    member.write_bytes(b"corrupt")
+    path = fedscf.fetch_artifact(unarchived(item), cache_dir=tmp_path)
+    assert path.read_bytes() == b"old vintage"
+    # With the member gone and the zip corrupt, nothing can satisfy the pin.
+    member.unlink()
+    zip_path.write_bytes(b"not the zip")
+    with pytest.raises(fedscf.VintageUnavailableError):
+        fedscf.fetch_artifact(unarchived(item), cache_dir=tmp_path)
+    assert len(file_server.requests) == requests_before
+    # Nothing was deleted: the corrupt zip is still there to inspect.
+    assert zip_path.read_bytes() == b"not the zip"
+
+
+def test_a_failed_refresh_leaves_the_cached_copy(file_server, tmp_path):
+    item = serve(file_server, b"genuine")
+    cached = fedscf.fetch_artifact(item, cache_dir=tmp_path)
+    before = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+    # The server now sends something else: the refresh fails its hash check.
+    file_server.put(Path(item.locator).name, to_zip_bytes("data.dta", b"other"))
+    with pytest.raises(fedscf.HashMismatchError):
+        fedscf.fetch_artifact(item, cache_dir=tmp_path, refresh=True)
+    after = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+    assert after == before
+    assert fedscf.fetch_artifact(item, cache_dir=tmp_path) == cached
+
+
+def test_a_member_only_mismatch_caches_nothing_and_a_corrected_file_loads(
+    file_server, tmp_path
+):
+    name = f"file{next(_names)}.zip"
+    url = file_server.put(name, to_zip_bytes("data.dta", b"wrong"))
+    item = Artifact(
+        wave=2099,
+        file="summary",
+        locator=url,
+        member="data.dta",
+        member_sha256=sha256(b"right"),
+    )
+    with pytest.raises(fedscf.HashMismatchError, match="member"):
+        fedscf.fetch_artifact(item, cache_dir=tmp_path)
+    assert cached_files(tmp_path) == []
+    file_server.put(name, to_zip_bytes("data.dta", b"right"))
+    assert fedscf.fetch_artifact(item, cache_dir=tmp_path).read_bytes() == b"right"
+
+
+def test_unverified_fetches_of_different_sources_do_not_share_a_path(
+    file_server, tmp_path
+):
+    current = dataclasses.replace(
+        serve(file_server, b"current"), sha256=None, member_sha256=None
+    )
+    archived_url = file_server.put(
+        f"archived-{Path(current.locator).name}", to_zip_bytes("data.dta", b"old")
+    )
+    # The same file name, from an archive and with another release date.
+    older = dataclasses.replace(
+        current,
+        released="2098-01-01",
+        superseded=True,
+        archive=archived_url,
+    )
+    options = dict(cache_dir=tmp_path, allow_unverified=True)
+    old_path = fedscf.fetch_artifact(older, **options)
+    new_path = fedscf.fetch_artifact(current, **options)
+    assert old_path != new_path
+    assert old_path.read_bytes() == b"old"
+    assert new_path.read_bytes() == b"current"
+    assert old_path.parent.name.startswith("unverified-")
+
+
+@pytest.mark.parametrize("digest", ["", "abc", "g" * 64, "a" * 63, "a" * 65])
+@pytest.mark.parametrize("which", ["sha256", "member_sha256"])
+def test_resolve_refuses_a_malformed_hash(digest, which):
+    with pytest.raises(ValueError, match="64 hexadecimal"):
+        fedscf.resolve(2022, "summary", **{which: digest})
+
+
+def test_unsafe_member_names_are_refused_before_the_cache_is_touched(
+    file_server, tmp_path
+):
+    item = serve(file_server, b"x")
+    fedscf.fetch_artifact(item, cache_dir=tmp_path)
+    before = cached_files(tmp_path)
+    requests_before = len(file_server.requests)
+    for refresh in (False, True):
+        with pytest.raises(ValueError, match="unsafe"):
+            fedscf.fetch_artifact(
+                dataclasses.replace(item, member="../x.dta"),
+                cache_dir=tmp_path,
+                refresh=refresh,
+            )
+    assert cached_files(tmp_path) == before
+    assert len(file_server.requests) == requests_before

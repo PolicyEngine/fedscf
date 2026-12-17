@@ -239,17 +239,31 @@ def scf(tmp_path_factory):
     return data, fedscf.read_replicate_weights(directory / "rw.dta")
 
 
-def meanit(data: pd.DataFrame, replicates: pd.DataFrame, column: str):
-    """MACRO MEANIT from the SCF codebook, transcribed.
+def meanit(
+    data: pd.DataFrame,
+    replicates: pd.DataFrame,
+    column: str,
+    where: np.ndarray | None = None,
+):
+    """MACRO MEANIT from the SCF codebook, transcribed, both branches.
 
-    This is the branch the macro takes with a WHERE clause, in which each
-    replicate's mean and median are normalised by that replicate's own weight
-    total (``POP=MDATA[+,2:&LEN]``). Returns the mean and median over
-    implicates and their combined standard deviations (``TVM``, ``TVD``).
+    With ``where=None`` this is the macro called without ``WHERE=``: one
+    population, ``POP=SUM(MDATA[,3])/5``, divides every implicate's and every
+    replicate's sums. With a mask it is the macro's ``WHERE`` branch: each
+    implicate is divided by its own weight total (``POP=SUM(IMP[,2])``) and
+    each replicate by its own (``POP=MDATA[+,2:&LEN]``). Returns the mean and
+    median over implicates and their combined standard deviations (``TVM``,
+    ``TVD``).
     """
-    wgt0 = data["wgt"].to_numpy() * 5  # WGT0 = X42001
-    values = data[column].to_numpy()
-    implic = data["implicate"].to_numpy()
+    keep = data[column].notna().to_numpy()  # WHERE (&VAR>.Z)
+    if where is not None:
+        keep = np.asarray(where, dtype=bool)  # WHERE (&WHERE)
+    rows = data.loc[keep]
+    wgt0 = rows["wgt"].to_numpy() * 5  # WGT0 = X42001
+    values = rows[column].to_numpy()
+    implic = rows["implicate"].to_numpy()
+    if where is None:
+        pop = wgt0.sum() / 5
     im = np.zeros(5)
     id_ = np.zeros(5)
     for i in range(1, 6):
@@ -257,19 +271,20 @@ def meanit(data: pd.DataFrame, replicates: pd.DataFrame, column: str):
         imp_weights = wgt0[implic == i]
         order = np.argsort(imp_values, kind="stable")  # PROC SORT; BY &VAR
         imp_values, imp_weights = imp_values[order], imp_weights[order]
-        pop = imp_weights.sum()
+        if where is not None:
+            pop = imp_weights.sum()
         im[i - 1] = (imp_values * imp_weights).sum() / pop
         share = np.cumsum(imp_weights) / pop
         id_[i - 1] = imp_values[np.min(np.nonzero(share >= 0.5))]
-    first = data.loc[implic == 1].sort_values(column, kind="stable")
+    first = rows.loc[implic == 1].sort_values(column, kind="stable")
     mdata = replicates.loc[first["yy1"]].to_numpy()
     x = first[column].to_numpy()
     rm = np.zeros(mdata.shape[1])
     rd = np.zeros(mdata.shape[1])
     for r in range(mdata.shape[1]):
-        pop = mdata[:, r].sum()
-        rm[r] = (x * mdata[:, r]).sum() / pop
-        share = np.cumsum(mdata[:, r]) / pop
+        replicate_pop = mdata[:, r].sum() if where is not None else pop
+        rm[r] = (x * mdata[:, r]).sum() / replicate_pop
+        share = np.cumsum(mdata[:, r]) / replicate_pop
         rd[r] = x[np.min(np.nonzero(share >= 0.5))]
     ivm = ((im - im.sum() / 5) ** 2).sum() / 4
     ivd = ((id_ - id_.sum() / 5) ** 2).sum() / 4
@@ -282,11 +297,15 @@ def meanit(data: pd.DataFrame, replicates: pd.DataFrame, column: str):
 
 
 @pytest.mark.parametrize("column", ["networth", "income"])
-def test_estimate_agrees_with_meanit(scf, column):
+@pytest.mark.parametrize("subset", ["everyone", "owners"])
+def test_estimate_agrees_with_meanits_where_branch(scf, column, subset):
+    """``estimate`` on filtered rows is MEANIT called with WHERE=."""
     data, replicates = scf
-    imean, imedian, tvm, tvd = meanit(data, replicates, column)
-    mean = fedscf.estimate(data, fedscf.mean(column), replicates)
-    median = fedscf.estimate(data, fedscf.median(column), replicates)
+    where = np.ones(len(data), bool) if subset == "everyone" else data["owner"] == 1
+    imean, imedian, tvm, tvd = meanit(data, replicates, column, where=where)
+    rows = data.loc[np.asarray(where)]
+    mean = fedscf.estimate(rows, fedscf.mean(column), replicates)
+    median = fedscf.estimate(rows, fedscf.median(column), replicates)
     assert mean.estimate == pytest.approx(imean, rel=1e-12)
     assert mean.standard_error == pytest.approx(tvm, rel=1e-10)
     assert median.estimate == pytest.approx(imedian, rel=1e-12)
@@ -408,9 +427,12 @@ def test_estimate_refuses_what_it_cannot_do(scf):
     data, replicates = scf
     mean = fedscf.mean("networth")
     with pytest.raises(ValueError, match="two or more implicates"):
-        fedscf.estimate(data.loc[data["implicate"] == 1], mean, replicates)
+        fedscf.estimate(fedscf.select_implicates(data, 1), mean, replicates)
     with pytest.raises(ValueError, match="first implicate"):
-        fedscf.estimate(data.loc[data["implicate"] > 1], mean, replicates)
+        fedscf.estimate(fedscf.select_implicates(data, [2, 3]), mean, replicates)
+    # Filtering rows does not drop implicates; a mean over none is undefined.
+    with pytest.raises(ValueError, match="no rows"):
+        fedscf.estimate(data.loc[data["implicate"] == 1], mean, replicates)
     with pytest.raises(KeyError, match="no replicate weights"):
         fedscf.estimate(data, mean, replicates.iloc[1:])
     with pytest.raises(ValueError, match="lacks column"):
@@ -493,4 +515,189 @@ def test_estimate_invariants_on_arbitrary_small_waves(drawn):
     assume(max(values) - min(values) < 1e9)
     assert min(values) - 1e-3 <= mean.estimate <= max(values) + 1e-3
     median = fedscf.estimate(data, fedscf.median("x"), replicates)
-    assert min(values) <= median.estimate <= max(values)
+    # The median of each implicate is one of the values; their mean may round
+    # past the largest by an ulp.
+    spread = 1e-12 * max(abs(min(values)), abs(max(values)), 1.0)
+    assert min(values) - spread <= median.estimate <= max(values) + spread
+
+
+def test_identical_implicate_estimates_pool_to_that_value_exactly():
+    pooled = fedscf.pool([0.11] * 5, 0.0)
+    assert pooled.estimate == 0.11  # the mean of five 0.11s is 0.11000000000000001
+
+
+# --- review of 05ae5ee: implicates, weight scale and MEANIT's two branches ---
+
+
+def one_family() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """One family, five implicates, wgt 2, x = 1, 1, 0, 0, 0; replicate weights 10."""
+    data = pd.DataFrame(
+        {
+            "yy1": [7] * 5,
+            "y1": [71, 72, 73, 74, 75],
+            "implicate": [1, 2, 3, 4, 5],
+            "wgt": [2.0] * 5,
+            "x": [1.0, 1.0, 0.0, 0.0, 0.0],
+        }
+    )
+    data.attrs["fedscf"] = {"implicates": [1, 2, 3, 4, 5]}
+    replicates = pd.DataFrame(
+        np.full((1, fedscf.N_REPLICATES), 10.0),
+        index=pd.Index([7], name="yy1"),
+        columns=[f"rw{i}" for i in range(1, fedscf.N_REPLICATES + 1)],
+    )
+    return data, replicates
+
+
+def test_a_filter_that_empties_implicates_keeps_them_in_the_count():
+    data, replicates = one_family()
+    whole = fedscf.estimate(data, fedscf.total("x"), replicates)
+    # Implicate totals 10, 10, 0, 0, 0: imputation variance 30, sampling 0.
+    assert whole.estimate == 4.0
+    assert whole.standard_error == pytest.approx(6.0, rel=1e-12)
+    filtered = data.loc[data["x"] > 0]
+    assert fedscf.estimate(filtered, fedscf.total("x"), replicates) == whole
+    # A frame without provenance takes the implicates from the caller.
+    bare = filtered.copy()
+    bare.attrs = {}
+    explicit = fedscf.estimate(
+        bare, fedscf.total("x"), replicates, implicates=range(1, 6)
+    )
+    assert explicit == whole
+    # A mean over an implicate with no rows is undefined.
+    with pytest.raises(ValueError, match="no rows"):
+        fedscf.estimate(filtered, fedscf.mean("x"), replicates)
+
+
+@settings(max_examples=60, deadline=None)
+@given(st.data())
+def test_filtering_rows_equals_zeroing_them(scf, drawn):
+    """``estimate(data[mask], total(x)) == estimate(data, total(x * mask))``.
+
+    This holds for any mask, including one that removes whole implicates.
+    """
+    data, replicates = scf
+    emptied = drawn.draw(st.sets(st.integers(1, 5), max_size=4))
+    keep_share = drawn.draw(st.floats(0.0, 1.0))
+    seed = drawn.draw(st.integers(0, 2**32 - 1))
+    rng = np.random.default_rng(seed)
+    mask = rng.uniform(size=len(data)) < keep_share
+    mask &= ~data["implicate"].isin(emptied).to_numpy()
+    filtered = fedscf.estimate(data.loc[mask], fedscf.total("income"), replicates)
+    zeroed = fedscf.estimate(
+        data.assign(income=data["income"] * mask), fedscf.total("income"), replicates
+    )
+    assert filtered.n_implicates == zeroed.n_implicates == 5
+    assert filtered.implicate_estimates == pytest.approx(
+        zeroed.implicate_estimates, rel=1e-9, abs=1e-3
+    )
+    assert filtered.variance == pytest.approx(zeroed.variance, rel=1e-9, abs=1e-3)
+
+
+def test_estimate_refuses_implicates_the_data_do_not_belong_to(scf):
+    data, replicates = scf
+    total = fedscf.total("income")
+    # The frame records five implicates.
+    with pytest.raises(ValueError, match="contradicts"):
+        fedscf.estimate(data, total, replicates, implicates=[1, 2])
+    bare = data.copy()
+    bare.attrs = {}
+    with pytest.raises(ValueError, match="outside the implicates"):
+        fedscf.estimate(bare, total, replicates, implicates=[1, 2])
+    assert fedscf.estimate(bare, total, replicates, implicates=range(1, 6)) == (
+        fedscf.estimate(data, total, replicates)
+    )
+
+
+def test_a_per_implicate_weight_must_say_so(scf):
+    data, replicates = scf
+    data = data.assign(x42001=data["wgt"] * 5)
+    by_wgt = fedscf.estimate(data, fedscf.total("income"), replicates)
+    with pytest.raises(ValueError, match="weight_scale"):
+        fedscf.estimate(data, fedscf.total("income"), replicates, weight="x42001")
+    by_x42001 = fedscf.estimate(
+        data,
+        fedscf.total("income"),
+        replicates,
+        weight="x42001",
+        weight_scale="implicate",
+    )
+    assert by_x42001.estimate == pytest.approx(by_wgt.estimate, rel=1e-12)
+    assert by_x42001.standard_error == pytest.approx(by_wgt.standard_error, rel=1e-12)
+    with pytest.raises(ValueError, match="weight_scale"):
+        fedscf.estimate(data, fedscf.total("income"), replicates, weight_scale="x")
+
+
+def with_wave(frame: pd.DataFrame, provenance: object) -> pd.DataFrame:
+    tagged = frame.copy()
+    tagged.attrs = {"fedscf": provenance}
+    return tagged
+
+
+def test_replicate_weights_must_come_from_the_data_wave(scf):
+    data, replicates = scf
+    implicates = [1, 2, 3, 4, 5]
+    data_2025 = with_wave(data, {"wave": 2025, "implicates": implicates})
+    joined_2025 = with_wave(data, [{"wave": 2025, "implicates": implicates}] * 2)
+    mean = fedscf.mean("income")
+    for frame in (data_2025, joined_2025):
+        with pytest.raises(ValueError, match="wave"):
+            fedscf.estimate(frame, mean, with_wave(replicates, {"wave": 2022}))
+        fedscf.estimate(frame, mean, with_wave(replicates, {"wave": 2025}))
+    # Untagged inputs are taken as they are.
+    fedscf.estimate(data_2025, mean, with_wave(replicates, {}))
+
+
+def test_ratio_needs_a_masked_numerator_for_a_subgroup_mean():
+    data = pd.DataFrame(
+        {
+            "yy1": [1, 1, 2, 2],
+            "y1": [11, 12, 21, 22],
+            "implicate": [1, 2, 1, 2],
+            "wgt": [1.0] * 4,
+            "income": [10.0, 10.0, 90.0, 90.0],
+            "owner": [1.0, 1.0, 0.0, 0.0],
+        }
+    )
+    unmasked = fedscf.estimate(data, fedscf.ratio("income", "owner"))
+    assert unmasked.estimate == 100.0  # all income over owners' weight
+    masked = data.assign(owner_income=data["income"] * data["owner"])
+    within = fedscf.estimate(masked, fedscf.ratio("owner_income", "owner"))
+    assert within.estimate == 10.0
+
+
+@pytest.mark.parametrize("column", ["networth", "income"])
+@pytest.mark.parametrize("subset", [None, "owners"])
+def test_meanit_agrees_with_the_transcription(scf, column, subset):
+    data, replicates = scf
+    where = None if subset is None else (data["owner"] == 1).to_numpy()
+    imean, imedian, tvm, tvd = meanit(data, replicates, column, where=where)
+    result = fedscf.meanit(data, column, replicates, where=where)
+    assert result.mean.estimate == pytest.approx(imean, rel=1e-12)
+    assert result.median.estimate == pytest.approx(imedian, rel=1e-12)
+    assert result.mean.standard_error == pytest.approx(tvm, rel=1e-10)
+    assert result.median.standard_error == pytest.approx(tvd, rel=1e-10)
+
+
+def test_without_where_meanit_divides_by_one_population(scf):
+    """The branch MEANIT takes without WHERE= is not what ``estimate`` does."""
+    data, replicates = scf
+    common = fedscf.meanit(data, "networth", replicates)
+    own = fedscf.estimate(data, fedscf.mean("networth"), replicates)
+    assert common.mean.estimate == pytest.approx(own.estimate, rel=1e-12)
+    # The fixture's replicate weights do not sum to the population.
+    assert common.mean.sampling_variance != pytest.approx(
+        own.sampling_variance, rel=1e-3
+    )
+    with_where = fedscf.meanit(
+        data, "networth", replicates, where=np.ones(len(data), bool)
+    )
+    assert with_where.mean.standard_error == pytest.approx(
+        own.standard_error, rel=1e-10
+    )
+
+
+def test_meanit_needs_all_five_implicates(scf):
+    data, replicates = scf
+    with pytest.raises(ValueError, match="five implicates"):
+        fedscf.meanit(fedscf.select_implicates(data, [1, 2]), "income", replicates)

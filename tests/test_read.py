@@ -416,3 +416,73 @@ def test_known_fed_defect_warns_only_where_it_applies():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         _warn_known_issues(full, frame)
+
+
+# --- review of 05ae5ee -------------------------------------------------------
+
+
+def test_load_reads_every_wave_when_given_iterators(monkeypatch):
+    calls = []
+
+    def fake_load_summary(wave, columns, *, implicates, on_missing, cache_dir):
+        columns = list(columns)
+        implicates = None if implicates is None else list(implicates)
+        calls.append((wave, columns, implicates))
+        frame = pd.DataFrame(
+            {"yy1": [1], "y1": [11], "implicate": [1], "wgt": [1.0]}
+            | {name: [1.0] for name in columns}
+        )
+        frame.attrs["fedscf"] = {"wave": wave}
+        return frame
+
+    monkeypatch.setattr(fedscf.read, "load_summary", fake_load_summary)
+    stacked = fedscf.load(iter([2022, 2025]), iter(["income"]), implicates=iter([1, 2]))
+    assert calls == [(2022, ["income"], [1, 2]), (2025, ["income"], [1, 2])]
+    assert stacked["income"].notna().all()
+
+
+def test_the_full_file_weight_can_be_asked_for_by_name(full_path):
+    named = fedscf.read_full(full_path, ["wgt", "x5729"])
+    pd.testing.assert_frame_equal(named, fedscf.read_full(full_path, ["x5729"]))
+
+
+def test_readers_record_the_implicates_and_selection_updates_them(summary_path):
+    frame = fedscf.read_summary(summary_path)
+    assert frame.attrs["fedscf"]["implicates"] == [1, 2, 3, 4, 5]
+    two = fedscf.select_implicates(frame, [2, 4])
+    assert two.attrs["fedscf"]["implicates"] == [2, 4]
+    assert frame.attrs["fedscf"]["implicates"] == [1, 2, 3, 4, 5]
+    assert fedscf.read_summary(summary_path, implicates=3).attrs["fedscf"] == {
+        "implicates": [3]
+    }
+
+
+def test_selection_after_a_row_filter_rescales_by_the_recorded_implicates(
+    summary_path,
+):
+    frame = fedscf.read_summary(summary_path)
+    # A filter that happens to remove every row of implicate 5.
+    filtered = frame.loc[frame["implicate"] != 5]
+    expected = fedscf.select_implicates(frame, [1, 2])
+    pd.testing.assert_frame_equal(fedscf.select_implicates(filtered, [1, 2]), expected)
+    # Implicate 5 is still one of the data's implicates, with no rows.
+    assert fedscf.select_implicates(filtered, [5]).empty
+
+
+def test_an_unverified_load_asserts_nothing_about_the_pinned_file(
+    monkeypatch, summary_path
+):
+    """Unchecked bytes may be a reissue: no release, dollars or hashes claimed."""
+    monkeypatch.setattr(fedscf.read, "fetch_artifact", lambda item, **_: summary_path)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # no FedDataWarning either
+        frame = fedscf.load_summary(2022, allow_unverified=True)
+    record = frame.attrs["fedscf"]
+    assert record["verified"] is False
+    assert record["released"] is None and record["dollar_year"] is None
+    assert "sha256" not in record and "member_sha256" not in record
+    assert record["url"] == fedscf.artifact(2022, "summary").locator
+    assert record["implicates"] == [1, 2, 3, 4, 5]
+    # A verified load of the same bytes checks the registry's row count.
+    with pytest.raises(ValueError, match="rows"):
+        fedscf.load_summary(2022)

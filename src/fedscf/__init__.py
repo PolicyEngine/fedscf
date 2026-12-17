@@ -46,9 +46,11 @@ from fedscf.registry import (
 )
 from fedscf.stats import (
     Estimate,
+    MeanitResult,
     Statistic,
     estimate,
     mean,
+    meanit,
     median,
     pool,
     quantile,
@@ -74,6 +76,7 @@ __all__ = [
     "WAVES",
     "Artifact",
     "Estimate",
+    "MeanitResult",
     "FedDataWarning",
     "HashMismatchError",
     "Statistic",
@@ -83,6 +86,7 @@ __all__ = [
     "artifacts",
     "cache_dir",
     "estimate",
+    "meanit",
     "fetch",
     "fetch_artifact",
     "join",
