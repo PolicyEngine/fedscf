@@ -5,22 +5,28 @@ pin is the first 16 hex digits of the zip's SHA-256 (``member-`` and those of
 the Stata member's when only the member is pinned). The directory name only
 files the copy: it is never taken as proof of the full pin. A file is moved
 into a pin's directory only after it has matched that pin, and nothing there
-is deleted or overwritten before its replacement has matched. A cached copy
-that no longer matches is passed over and replaced by a fresh download once
-that matches; a download that fails its check raises
-:class:`HashMismatchError` and leaves the cache as it was.
+is deleted or overwritten before its replacement has matched. A cached
+member that no longer matches is extracted again from a cached zip that does;
+failing that, the file is downloaded again and replaces the cached copy once
+it matches. A download that fails its check raises :class:`HashMismatchError`
+and leaves the cache as it was.
 
 Every path :func:`fetch` returns points at a Stata file checked in that call
 against every hash the pin has: the cached zip against ``sha256``, and the
 member against ``member_sha256`` or, without one, by extracting it in that
-call from the checked zip. A pin of the member alone checks the member alone,
-except where the registry files that member's vintage under its zip hash.
+call from the checked zip. A hash given to :func:`fetch` that the registry
+knows resolves to that registry file, and both its hashes are checked. An
+artifact pinned by its member alone is checked on the member alone, and for
+a registry file is also looked for, with both hashes checked, where the
+cache files that file.
 
-A pin or release date the registry knows, at the registry's URL, is fetched
-from where the registry says that vintage now lives, however the artifact was
-built: from its archive, or for a superseded vintage no archive holds, from
-the cache alone with no network request. Hashes the registry knows to belong
-to different files raise before any request.
+A release date the registry knows, or without one a pin it knows, at the
+registry's URL, is fetched from where the registry says that vintage now
+lives, however the artifact was built: from its archive, or for a superseded
+vintage no archive holds, from the cache alone with no network request.
+Hashes that cannot be the file asked for (another wave's, another vintage's
+under a release date, or a zip and member of different files) raise before
+any request.
 
 `pooch <https://www.fatiando.org/pooch/>`_ downloads into a staging
 directory next to the cache and checks the zip's hash there.
@@ -214,13 +220,13 @@ def fetch_artifact(
 ) -> Path:
     """Fetch and verify one :class:`~fedscf.registry.Artifact`; see :func:`fetch`.
 
-    An artifact at a registry URL whose pin names a registry vintage, or
-    which has no pin but names a registry release date, is routed as the
-    registry routes that vintage. So one rebuilt from a manifest entry,
-    which does not record where a superseded vintage now lives, is still
-    fetched from its archive, or from the cache alone, with or without
-    ``allow_unverified``. Hashes or a release date that contradict the
-    registry raise :class:`ValueError` before any request.
+    An artifact at a registry URL whose release date is a registry
+    vintage's, or which has no such date but a pin naming a registry
+    vintage, is routed as the registry routes that vintage. So one rebuilt
+    from a manifest entry, which does not record where a superseded vintage
+    now lives, is still fetched from its archive, or from the cache alone,
+    with or without ``allow_unverified``. Hashes or a release date that
+    contradict the registry raise :class:`ValueError` before any request.
     """
     if item.format != "stata_in_zip":
         raise ValueError(f"cannot fetch format {item.format!r}")
@@ -260,11 +266,26 @@ def fetch_artifact(
 def _check_consistent(
     wave: int, file: str, sha256: str | None, member_sha256: str | None
 ) -> None:
-    """Raise if ``sha256`` is a registry zip whose member is not ``member_sha256``.
+    """Raise if the hashes given name a registry file they cannot be.
 
-    A zip hash the registry knows names one file, so a member hash that
-    differs from that file's member cannot be satisfied by anything.
+    A hash the registry knows names one wave's file, so it cannot be another
+    wave's or kind's; and a zip hash names one member, so a different member
+    hash cannot be satisfied by anything.
     """
+    for known in artifacts():
+        for name, given, theirs in (
+            ("sha256", sha256, known.sha256),
+            ("member_sha256", member_sha256, known.member_sha256),
+        ):
+            if (
+                given is not None
+                and given == theirs
+                and ((known.wave, known.file) != (wave, file))
+            ):
+                raise ValueError(
+                    f"{name} is that of the {known.wave} {known.file!r} file "
+                    f"released {known.released}, not of a {wave} {file!r} file"
+                )
     if sha256 is None or member_sha256 is None:
         return
     for known in artifacts(wave, file):
@@ -279,35 +300,65 @@ def _check_consistent(
 def _routed(item: Artifact) -> tuple[Artifact, Artifact | None]:
     """``item`` with the registry's routing, and the registry vintage it names.
 
-    The vintage is named at the registry's URL (a caller's mirror of the same
-    bytes is fetched from the mirror) by the pin, every hash of which must be
-    the vintage's, or, with no pin, by the release date. A release date the
-    pin's vintage does not have raises.
+    The vintage is named by its release date, or, with no date the registry
+    knows, by the pin, every hash of which must be the vintage's; it is
+    routed only at the registry's URL (a caller's mirror of the same bytes is
+    fetched from the mirror). Under a registry date, a member hash must be
+    that vintage's, and a zip hash either that vintage's or one the registry
+    does not know (a re-zipped copy); anything else raises, as do hashes of a
+    registry vintage given with a date it does not have, at any URL. Checked
+    before ``allow_unverified`` drops the hashes, so a contradiction never
+    reaches the network or the cache.
     """
     _check_consistent(item.wave, item.file, item.sha256, item.member_sha256)
-    here = [
+    every = artifacts(item.wave, item.file)
+    dated = [
         known
-        for known in artifacts(item.wave, item.file)
-        if known.locator == item.locator
+        for known in every
+        if item.released is not None and known.released == item.released
     ]
-    if item.sha256 is None and item.member_sha256 is None:
-        # Every registry vintage has a release date, so None names none.
-        named = [known for known in here if known.released == item.released]
+    if dated:
+        known = dated[-1]
+        zip_known = any(other.sha256 == item.sha256 for other in every)
+        if item.member_sha256 not in (None, known.member_sha256) or (
+            item.sha256 not in (None, known.sha256) and zip_known
+        ):
+            # Which vintage the hashes name, a zip hash the registry does
+            # not know aside.
+            others = [
+                other.released
+                for other in every
+                if item.member_sha256 in (None, other.member_sha256)
+                and (item.sha256 in (None, other.sha256) or not zip_known)
+            ]
+            whose = (
+                f"they are the file released {others[-1]}"
+                if others
+                else f"its zip hashes to {known.sha256} and its member to "
+                f"{known.member_sha256}"
+            )
+            raise ValueError(
+                f"the hashes given are not those of the {item.wave} "
+                f"{item.file!r} file released {item.released}: {whose}"
+            )
+        named = dated
+    elif item.sha256 is None and item.member_sha256 is None:
+        named = []
     else:
         named = [
             known
-            for known in here
+            for known in every
             if item.sha256 in (None, known.sha256)
             and item.member_sha256 in (None, known.member_sha256)
         ]
         if item.released is not None and named:
-            dated = [known for known in named if known.released == item.released]
-            if not dated:
-                raise ValueError(
-                    f"the hashes given are the {item.wave} {item.file!r} file "
-                    f"released {named[-1].released}, not {item.released}"
-                )
-            named = dated
+            raise ValueError(
+                f"the hashes given are the {item.wave} {item.file!r} file "
+                f"released {named[-1].released}, not {item.released}"
+            )
+    # Contradictions raise wherever the file comes from; routing applies only
+    # at the registry's URL.
+    named = [known for known in named if known.locator == item.locator]
     if not named:
         return item, None
     current = [known for known in named if not known.superseded]

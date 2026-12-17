@@ -115,10 +115,12 @@ def weighted_quantile(values: ArrayLike, weights: ArrayLike, q: float) -> float:
     (``IMP[MIN(LOC(IMP[,2]>=.5)),1]``), extended to any ``q`` in ``(0, 1]``,
     and compares as exactly as the macro does: shares are floating-point
     numbers, so a share that is ``q`` in exact arithmetic may come out a
-    rounding error below it, and then the next value is returned. ``q = 1``
-    returns the largest value. The result is always one of ``values``. Rows
-    with zero weight are ignored; the result is NaN when no row has positive
-    weight or a value is missing.
+    rounding error below it, and then the next value is returned. Rows of
+    equal value are summed in order of weight, so the result depends on the
+    rows and not on their order. ``q = 1`` returns the largest value. The
+    result is always one of ``values``. Rows with zero weight are ignored;
+    the result is NaN when no row has positive weight or a value is missing.
+    Weights whose total is too large for a float raise.
     """
     if not 0 < q <= 1:
         raise ValueError("q must be in (0, 1]")
@@ -133,10 +135,32 @@ def weighted_quantile(values: ArrayLike, weights: ArrayLike, q: float) -> float:
         # Every share reaches one only at the end, but a sum can absorb a
         # small last weight and reach one early.
         return float(x.max())
-    order = np.argsort(x, kind="stable")
-    cumulative = np.cumsum(w[order])
-    share = cumulative / cumulative[-1]
-    return float(x[order][int(np.argmax(share >= q))])
+    reached = _first_reaching(x, w, q)
+    # The last share is the total over itself, exactly one, so q is reached.
+    return math.nan if reached is None else reached
+
+
+def _first_reaching(
+    x: np.ndarray, w: np.ndarray, q: float, population: float | None = None
+) -> float | None:
+    """``x[MIN(LOC(share >= q))]`` with rows sorted by value; ``None`` if none.
+
+    The share is the cumulative weight over ``population``, by default the
+    rows' own total (the last cumulative sum). Rows of equal value are summed
+    in order of weight. Every quantile in this module goes through here, so
+    :func:`estimate` and :func:`meanit` locate a median identically.
+    """
+    order = np.lexsort((w, x))
+    with np.errstate(over="ignore"):  # an infinite total raises below
+        cumulative = np.cumsum(w[order])
+    if cumulative.size == 0:
+        return None
+    if population is None:
+        population = float(cumulative[-1])
+    if not math.isfinite(cumulative[-1]):
+        raise ValueError("the weights sum to more than a float can hold")
+    reached = np.flatnonzero(cumulative / population >= q)
+    return float(x[order][reached[0]]) if reached.size else None
 
 
 def total(column: str) -> Statistic:
@@ -324,13 +348,17 @@ def _implicate_set(data: pd.DataFrame, implicates: Iterable[int] | None) -> list
             "DataFrame.attrs); pass implicates= to name the implicates the "
             "data stand for"
         )
+    _check_no_stray(present, chosen)
+    return chosen
+
+
+def _check_no_stray(present: set[int], chosen: list[int]) -> None:
     stray = sorted(present - set(chosen))
     if stray:
         raise ValueError(
             f"data hold rows of implicate(s) {stray}, outside the implicates "
             f"{chosen} they are taken to stand for"
         )
-    return chosen
 
 
 def _one_wave(data: pd.DataFrame) -> set[int]:
@@ -360,8 +388,11 @@ def _check_replicate_frame(replicate_weights: pd.DataFrame) -> None:
     """Refuse replicate weights whose rows or columns cannot be trusted.
 
     Rows are matched to families by an index named ``yy1``, and every column
-    is taken for a replicate; a frame from the Fed's file must have its
-    ``rw1``-``rw999`` and no other column.
+    is taken for a replicate. A frame that records it was read from the Fed's
+    file, as :func:`fedscf.load_replicate_weights` and
+    :func:`fedscf.read_replicate_weights` record, must have ``rw1``-``rw999``
+    once each, in any order, and no other column. A frame without that
+    record (pandas merges and concatenations drop it) is taken as it is.
     """
     index = replicate_weights.index
     if index.name != FAMILY_ID or not index.is_unique:
@@ -380,10 +411,14 @@ def _check_replicate_frame(replicate_weights: pd.DataFrame) -> None:
         record.get("file") == "replicate_weights"
         for record in recorded_files(replicate_weights)
     )
-    if fed and list(replicate_weights.columns) != _REPLICATE_COLUMNS:
+    columns = replicate_weights.columns
+    if fed and not (
+        columns.is_unique and sorted(columns) == sorted(_REPLICATE_COLUMNS)
+    ):
         raise ValueError(
             "replicate weights from the Fed's file must have the columns rw1 to "
-            f"rw{N_REPLICATES} and no other (load them without raw=True)"
+            f"rw{N_REPLICATES}, once each in any order, and no other (load them "
+            "without raw=True)"
         )
 
 
@@ -518,28 +553,34 @@ def meanit(
       the cumulative weight share that locates the median;
     * ``where=`` a boolean mask over ``data``'s rows, as with ``WHERE=``: the
       rows where it holds are kept and each implicate and each replicate is
-      divided by its own weight total. This equals :func:`estimate` on
-      ``data[where]``. A Series is matched to the rows by label and must
+      divided by its own weight total. This is :func:`estimate` on
+      ``data[where]``: the same median, and the mean up to floating-point
+      rounding. A Series is matched to the rows by label and must
       cover every row, with ``data``'s index holding no label twice; an
       array, by position.
 
     Rows where ``column`` is missing are left out, as the macro's note says.
     The median compares cumulative shares with one half exactly, as the
-    macro does. For a subpopulation pass ``where`` rather than filtered rows: the macro
-    warns that without ``WHERE=`` it assumes every implicate covers the whole
-    population. The macro is written for the SCF's five implicates, and so is
-    this.
+    macro does, and sums rows of equal value in order of weight, as
+    :func:`weighted_quantile` does, where the macro takes them in data order;
+    the two can differ only where a share at a tie lands within a rounding
+    error of one half. For a subpopulation pass ``where`` rather than
+    filtered rows: the macro warns that without ``WHERE=`` it assumes every
+    implicate covers the whole population. The macro is written for the
+    SCF's five implicates, and so is this.
     """
     for name in (FAMILY_ID, "implicate", weight, column):
         if name not in data.columns:
             raise ValueError(f"data lacks column {name!r}")
     waves = _one_wave(data)
     recorded = recorded_implicates(data)
-    chosen = recorded if recorded is not None else implicates_present(data)
+    present = implicates_present(data)
+    chosen = recorded if recorded is not None else present
     if chosen != list(range(1, N_IMPLICATES + 1)):
         raise ValueError(
             f"meanit needs all five implicates, as the macro does; have {chosen}"
         )
+    _check_no_stray(set(present), chosen)
     _check_waves(waves, replicate_weights)
     wgt0 = _implicate_weights(data, weight, weight_scale, N_IMPLICATES)
     values = _floats(data[column])
@@ -554,13 +595,15 @@ def meanit(
     means, medians = [], []
     for implicate in range(1, N_IMPLICATES + 1):
         rows = implic == implicate
+        # Sorted by value, as PROC SORT leaves them, so the mean is summed in
+        # the macro's order; the median sorts for itself.
         order = np.argsort(values[rows], kind="stable")
         x, w = values[rows][order], wgt0[rows][order]
         population = common if common is not None else w.sum()
         if not population > 0:
             raise ValueError(f"implicate {implicate} has no weight to average over")
         means.append(float(np.dot(x, w) / population))
-        medians.append(_first_at_half(x, np.cumsum(w) / population, implicate))
+        medians.append(_median(x, w, common, f"implicate {implicate}'s weights"))
 
     rows = implic == 1
     order = np.argsort(values[rows], kind="stable")
@@ -570,11 +613,12 @@ def meanit(
     if not (np.asarray(population) > 0).all():
         raise ValueError("some replicate has no weight to average over")
     replicate_means = (x @ matrix) / population
-    shares = np.cumsum(matrix, axis=0) / population
-    reached = shares >= 0.5
-    if not reached.any(axis=0).all():
-        raise ValueError("a replicate's weights never reach half the population")
-    replicate_medians = x[reached.argmax(axis=0)]
+    replicate_medians = np.array(
+        [
+            _median(x, matrix[:, i], common, "a replicate's weights")
+            for i in range(matrix.shape[1])
+        ]
+    )
     return MeanitResult(
         mean=_combine(np.array(means), replicate_variance(replicate_means)),
         median=_combine(np.array(medians), replicate_variance(replicate_medians)),
@@ -618,11 +662,10 @@ def _mask(where: np.ndarray | pd.Series, data: pd.DataFrame) -> np.ndarray:
     return mask
 
 
-def _first_at_half(x: np.ndarray, share: np.ndarray, implicate: int) -> float:
-    """``IMP[MIN(LOC(IMP[,2]>=.5)),1]``."""
-    reached = np.flatnonzero(share >= 0.5)
-    if reached.size == 0:
-        raise ValueError(
-            f"implicate {implicate}'s weights never reach half the population"
-        )
-    return float(x[reached[0]])
+def _median(x: np.ndarray, w: np.ndarray, population: float | None, what: str) -> float:
+    """``IMP[MIN(LOC(IMP[,2]>=.5)),1]``, located as :func:`weighted_quantile` does."""
+    positive = w > 0
+    median = _first_reaching(x[positive], w[positive], 0.5, population)
+    if median is None:
+        raise ValueError(f"{what} never reach half the population")
+    return median

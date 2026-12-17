@@ -6,15 +6,19 @@ Invariants:
   implicates agree, and never falls below it; the estimate is the mean of the
   implicate estimates and does not depend on their order;
 * ``weighted_quantile``: the result is one of the values, is non-decreasing in
-  ``q``, ignores the order of the rows and any power-of-two scale of the
-  weights, and compares shares with ``q`` exactly, as ``MEANIT`` does;
+  ``q``, ignores the order of the rows, tied ones included, and a
+  power-of-two scale of the weights that keeps them normal and their total
+  finite, and compares shares with ``q`` exactly, as ``MEANIT`` does;
 * ``estimate``: variances are non-negative, the result does not depend on row
   order, and a second call returns the same numbers; with whole-number
   ``x42001``, the weights each implicate is estimated with are ``x42001``
   exactly whichever implicates are kept; rows of two waves, and another
   wave's replicate weights, raise, whether the wave is recorded in ``attrs``
   or read from ``year``; a frame with no record of its implicates must hold
-  all five or name them; replicate weights must be indexed by family;
+  all five or name them; replicate weights must be indexed by family, and a
+  frame read from the Fed's file must hold ``rw1``-``rw999``;
+* ``meanit`` with ``where`` locates the same median as ``estimate``, and
+  refuses rows of an implicate outside the five;
 * weights, main and replicate, are finite and non-negative or raise, and
   ``meanit``'s ``where`` is a boolean per row, matched by unique label.
 
@@ -1079,3 +1083,161 @@ def test_meanit_refuses_where_by_label_when_labels_repeat():
         fedscf.meanit(data, "value", replicates, where=mask)
     by_position = fedscf.meanit(data, "value", replicates, where=mask.to_numpy())
     assert by_position.mean.estimate == 10.0
+
+
+# --- review of 5cdb203: ties, one median rule, and what 5cdb203 refused -----
+
+#: Few distinct values, so rows tie, and fractional weights, whose sums depend
+#: on the order they are added in.
+tied_values_and_weights = st.integers(2, 10).flatmap(
+    lambda n: st.tuples(
+        st.lists(st.sampled_from([0.0, 1.0, 2.0, 100.0]), min_size=n, max_size=n),
+        st.lists(
+            st.sampled_from([0.01, 0.02, 0.03, 0.1, 0.12, 0.3, 0.6, 0.7, 0.8]),
+            min_size=n,
+            max_size=n,
+        ),
+    )
+)
+
+
+@settings(max_examples=500)
+@example(([0.0, 0.0, 0.0, 100.0], [0.6, 0.1, 0.1, 0.8]), [2, 1, 0, 3])
+@given(
+    tied_values_and_weights,
+    st.permutations(range(10)),
+)
+def test_weighted_quantile_ignores_the_order_of_tied_rows(drawn, permutation):
+    """The reviewer's case: reordering three tied zeros moved the median."""
+    values, weights = drawn
+    order = [i for i in permutation if i < len(values)]
+    for q in (0.25, 0.5, 0.75):
+        assert fedscf.weighted_quantile(
+            [values[i] for i in order], [weights[i] for i in order], q
+        ) == fedscf.weighted_quantile(values, weights, q)
+
+
+def identical_implicates(values: list[float], weights: list[float]):
+    """Families with these values and wgt, five identical implicates, and
+    replicate weights equal to the main weight."""
+    n = len(values)
+    data = pd.DataFrame(
+        {
+            "yy1": np.repeat(np.arange(1, n + 1), 5),
+            "y1": np.repeat(np.arange(1, n + 1), 5) * 10 + np.tile(np.arange(1, 6), n),
+            "implicate": np.tile(np.arange(1, 6), n),
+            "wgt": np.repeat(weights, 5),
+            "value": np.repeat(values, 5),
+        }
+    )
+    data.attrs["fedscf"] = {"implicates": [1, 2, 3, 4, 5]}
+    replicates = pd.DataFrame(
+        np.repeat(5 * np.asarray(weights)[:, None], fedscf.N_REPLICATES, axis=1),
+        index=pd.Index(np.arange(1, n + 1), name="yy1"),
+        columns=[f"rw{i}" for i in range(1, fedscf.N_REPLICATES + 1)],
+    )
+    return data, replicates
+
+
+@settings(max_examples=40, deadline=None)
+@example(
+    (
+        [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
+        [0.01, 0.01, 0.01, 0.03, 0.02, 0.01, 0.03, 0.12],
+    ),
+    0,
+)
+@given(tied_values_and_weights, st.integers(0, 2**32 - 1))
+def test_estimate_and_meanit_locate_the_same_median(drawn, seed):
+    """The reviewer's case: estimate gave 6 and meanit with where= gave 7."""
+    data, replicates = identical_implicates(*drawn)
+    everyone = np.ones(len(data), bool)
+    median = fedscf.estimate(data, fedscf.median("value"), replicates)
+    by_macro = fedscf.meanit(data, "value", replicates, where=everyone).median
+    assert by_macro == median
+    shuffled = data.iloc[np.random.default_rng(seed).permutation(len(data))]
+    assert fedscf.estimate(shuffled, fedscf.median("value"), replicates) == median
+    assert fedscf.meanit(shuffled, "value", replicates, where=everyone).median == median
+
+
+def test_meanit_refuses_rows_of_an_implicate_outside_the_five():
+    """The reviewer's case: a stray implicate 6 added to the denominator only."""
+    data, replicates = two_families()
+    data = fedscf.select_implicates(data, range(1, 6))
+    data.loc[9, "implicate"] = 6
+    for call in (
+        lambda: fedscf.meanit(data, "value", replicates),
+        lambda: fedscf.estimate(data, fedscf.mean("value"), replicates),
+    ):
+        with pytest.raises(ValueError, match=r"implicate\(s\) \[6\]"):
+            call()
+
+
+@pytest.mark.parametrize("missing", [np.nan, None, pd.NA])
+def test_a_year_column_with_no_value_is_ignored_in_any_missing_form(missing):
+    """The reviewer's case: pd.NA and None were refused as text."""
+    data, replicates = two_families()
+    expected = fedscf.estimate(data, fedscf.mean("value"), replicates)
+    with_year = data.assign(year=missing)
+    assert fedscf.estimate(with_year, fedscf.mean("value"), replicates) == expected
+    assert fedscf.meanit(with_year, "value", replicates) == fedscf.meanit(
+        data, "value", replicates
+    )
+
+
+def test_replicate_weights_read_directly_are_checked_as_loaded_ones(scf):
+    """The reviewer's case: read_replicate_weights recorded nothing, so a
+    truncated or padded Fed frame went unchecked."""
+    data, replicates = scf
+    assert replicates.attrs["fedscf"]["file"] == "replicate_weights"
+    mean = fedscf.mean("networth")
+    for broken in (replicates.iloc[:, :2], replicates.assign(extra=1.0)):
+        with pytest.raises(ValueError, match="rw1 to rw999"):
+            fedscf.estimate(data, mean, broken)
+        with pytest.raises(ValueError, match="rw1 to rw999"):
+            fedscf.meanit(data, "networth", broken)
+
+
+def test_replicate_columns_may_come_in_any_order(scf):
+    """The reviewer's case: sort_index(axis=1) keeps every replicate."""
+    data, replicates = scf
+    reordered = replicates.sort_index(axis=1)
+    assert list(reordered.columns) != list(replicates.columns)
+    for statistic in (fedscf.mean("networth"), fedscf.median("networth")):
+        expected = fedscf.estimate(data, statistic, replicates)
+        result = fedscf.estimate(data, statistic, reordered)
+        assert result.estimate == expected.estimate
+        assert result.variance == pytest.approx(expected.variance, rel=1e-12)
+    expected = fedscf.meanit(data, "networth", replicates)
+    result = fedscf.meanit(data, "networth", reordered)
+    assert result.median == expected.median
+    assert result.mean.variance == pytest.approx(expected.mean.variance, rel=1e-12)
+    duplicated = replicates.rename(columns={"rw2": "rw1"})
+    with pytest.raises(ValueError, match="rw1 to rw999"):
+        fedscf.estimate(data, statistic, duplicated)
+
+
+def test_weights_whose_total_overflows_raise():
+    """The reviewer's case: doubling finite weights overflowed the sum."""
+    assert fedscf.weighted_quantile([0.0, 100.0], [4e307, 8e307], 0.5) == 100.0
+    with pytest.raises(ValueError, match="sum"):
+        fedscf.weighted_quantile([0.0, 100.0], [8e307, 1.6e308], 0.5)
+
+
+def test_selection_keeps_each_implicates_quantile_not_the_pooled_one():
+    """The reviewer's case: the pooled median is a mean over the kept implicates."""
+    data = pd.DataFrame(
+        {
+            "yy1": [1] * 5,
+            "y1": [11, 12, 13, 14, 15],
+            "implicate": [1, 2, 3, 4, 5],
+            "wgt": [1.0] * 5,
+            "value": [1.0, 2.0, 3.0, 4.0, 5.0],
+        }
+    )
+    data.attrs["fedscf"] = {"implicates": [1, 2, 3, 4, 5]}
+    median = fedscf.median("value")
+    every = fedscf.estimate(data, median)
+    kept = fedscf.estimate(fedscf.select_implicates(data, [1, 2]), median)
+    assert kept.implicate_estimates == every.implicate_estimates[:2]
+    assert (every.estimate, kept.estimate) == (3.0, 1.5)

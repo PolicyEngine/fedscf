@@ -601,7 +601,9 @@ def test_fetch_artifact_refuses_pins_from_two_vintages(downloads, tmp_path):
 def test_fetch_artifact_refuses_hashes_of_another_release(downloads, tmp_path):
     november = fedscf.artifact(2022, "summary")
     mislabelled = dataclasses.replace(november, released="2026-10-09")
-    with pytest.raises(ValueError, match="released 2026-11-18, not 2026-10-09"):
+    with pytest.raises(
+        ValueError, match="released 2026-10-09: they are the file released 2026-11-18"
+    ):
         fedscf.fetch_artifact(mislabelled, cache_dir=tmp_path)
     assert downloads == []
 
@@ -639,7 +641,9 @@ def test_a_member_pin_finds_its_vintage_where_the_cache_files_it(
     monkeypatch.setattr(
         sys.modules["fedscf.fetch"],
         "artifacts",
-        lambda wave, file, **_: registry if (wave, file) == (2099, "summary") else [],
+        lambda wave=None, file=None, **_: (
+            registry if (wave, file) in ((2099, "summary"), (None, None)) else []
+        ),
     )
     member_only = dataclasses.replace(item, sha256=None)
     requests_before = len(file_server.requests)
@@ -651,3 +655,90 @@ def test_a_member_pin_finds_its_vintage_where_the_cache_files_it(
     with pytest.raises(fedscf.VintageUnavailableError):
         fedscf.fetch_artifact(member_only, cache_dir=tmp_path)
     assert len(file_server.requests) == requests_before
+
+
+def test_a_release_date_cannot_carry_another_vintages_bytes(monkeypatch, tmp_path):
+    """Round 4: an October date with November's member hash and an unknown
+    zip hash reached the Fed's URL, and unverified, filed November's bytes
+    where a later hashless October fetch returned them."""
+    october = fedscf.artifact(2022, "summary", "2026-10-09")
+    november = fedscf.artifact(2022, "summary")
+    served = to_zip_bytes(october.member, b"what the Fed serves now")
+    urls: list[str] = []
+
+    def retrieve(url, known_hash, fname, path, **_):
+        urls.append(url)
+        target = Path(path) / fname
+        target.write_bytes(served)
+        return str(target)
+
+    monkeypatch.setattr(pooch, "retrieve", retrieve)
+    entry = october.manifest_entry()
+    entry.update(sha256=sha256(served), member_sha256=november.member_sha256)
+    poison = Artifact.from_manifest(entry)
+    for unverified in (False, True):
+        with pytest.raises(ValueError, match="they are the file released 2026-11-18"):
+            fedscf.fetch_artifact(
+                poison, cache_dir=tmp_path, allow_unverified=unverified
+            )
+    hashless = october.manifest_entry()
+    del hashless["sha256"], hashless["member_sha256"]
+    with pytest.raises(fedscf.VintageUnavailableError):
+        fedscf.fetch_artifact(
+            Artifact.from_manifest(hashless), cache_dir=tmp_path, allow_unverified=True
+        )
+    assert urls == []
+    assert cached_files(tmp_path) == []
+
+
+def test_a_rezipped_copy_keeps_its_release_date(downloads, tmp_path):
+    """A zip hash the registry does not know, with the dated member, is a
+    re-zipped copy of that vintage, routed as the vintage is."""
+    october = fedscf.artifact(2022, "summary", "2026-10-09")
+    rezipped = dataclasses.replace(october, sha256="0" * 64)
+    with pytest.raises(fedscf.VintageUnavailableError):
+        fedscf.fetch_artifact(rezipped, cache_dir=tmp_path)
+    unknown_member = dataclasses.replace(
+        october, sha256="1" * 64, member_sha256="0" * 64
+    )
+    with pytest.raises(ValueError, match="released 2026-10-09: its zip hashes to"):
+        fedscf.fetch_artifact(unknown_member, cache_dir=tmp_path)
+    assert downloads == []
+
+
+@pytest.mark.parametrize("name", ["sha256", "member_sha256"])
+def test_a_hash_of_another_wave_raises_before_any_request(downloads, tmp_path, name):
+    other = fedscf.artifact(2019, "summary")
+    with pytest.raises(ValueError, match="2019 'summary' file .*not of a 2022"):
+        fedscf.fetch(2022, cache_dir=tmp_path, **{name: getattr(other, name)})
+    with pytest.raises(ValueError, match="not of a 2022 'full' file"):
+        fedscf.fetch(
+            2022,
+            "full",
+            cache_dir=tmp_path,
+            **{name: getattr(fedscf.artifact(2022, "summary"), name)},
+        )
+    assert downloads == []
+
+
+def test_a_contradiction_raises_at_a_mirror_too(downloads, tmp_path):
+    october = fedscf.artifact(2022, "summary", "2026-10-09")
+    november = fedscf.artifact(2022, "summary")
+    mirror = "https://mirror.example/scfp2022s.zip"
+    poison = dataclasses.replace(
+        october, locator=mirror, sha256="a" * 64, member_sha256=november.member_sha256
+    )
+    for unverified in (False, True):
+        with pytest.raises(ValueError, match="they are the file released 2026-11-18"):
+            fedscf.fetch_artifact(
+                poison, cache_dir=tmp_path, allow_unverified=unverified
+            )
+    misdated = dataclasses.replace(november, locator=mirror, released="2025-01-01")
+    with pytest.raises(ValueError, match="released 2026-11-18, not 2025-01-01"):
+        fedscf.fetch_artifact(misdated, cache_dir=tmp_path)
+    # A consistent pin at a mirror is fetched from the mirror.
+    with pytest.raises(Intercepted, match="mirror.example"):
+        fedscf.fetch_artifact(
+            dataclasses.replace(november, locator=mirror), cache_dir=tmp_path
+        )
+    assert downloads == [mirror]

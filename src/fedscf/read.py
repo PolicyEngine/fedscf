@@ -253,20 +253,21 @@ def implicates_present(frame: pd.DataFrame) -> list[int]:
 def _years(frame: pd.DataFrame) -> set[int] | None:
     """The survey years in ``frame``'s ``year`` column; ``None`` if it has none.
 
-    A column with no value at all is not :func:`load`'s ``year`` but a
-    variable a file lacked (``on_missing="nan"``), and is ignored.
+    A column with no value at all, in any of pandas' missing-value forms, is
+    not :func:`load`'s ``year`` but a variable a file lacked
+    (``on_missing="nan"``), and is ignored.
     """
     if "year" not in frame.columns or frame.empty:
         return None
     column = frame["year"]
+    if column.isna().all():
+        return None
     if pd.api.types.is_bool_dtype(column.dtype) or not (
         pd.api.types.is_numeric_dtype(column.dtype)
     ):
         raise ValueError(f"year is stored as {column.dtype}, not as numbers")
     values = column.to_numpy(dtype="float64", na_value=np.nan)
     missing = np.isnan(values)
-    if missing.all():
-        return None
     if missing.any() or not (np.floor(values) == values).all():
         raise ValueError("year must hold a whole survey year in every row, or be empty")
     return {int(year) for year in np.unique(values)}
@@ -446,14 +447,17 @@ def read_replicate_weights(path: PathLike, *, raw: bool = False) -> pd.DataFrame
     if raw:
         out = table[[*weight_names, *count_names]].astype("float64")
         out.index = index
-        return out
-    weights = table[weight_names].to_numpy(dtype="float64")
-    counts = table[count_names].to_numpy(dtype="float64")
-    # MEANIT: WGTS = MAX(0, MULT) * MAX(0, RWGT), where SAS MAX skips missing.
-    combined = np.nan_to_num(np.fmax(weights, 0.0)) * np.nan_to_num(
-        np.fmax(counts, 0.0)
-    )
-    return pd.DataFrame(combined, index=index, columns=[f"rw{i}" for i in numbers])
+    else:
+        weights = table[weight_names].to_numpy(dtype="float64")
+        counts = table[count_names].to_numpy(dtype="float64")
+        # MEANIT: WGTS = MAX(0, MULT) * MAX(0, RWGT), where SAS MAX skips missing.
+        combined = np.nan_to_num(np.fmax(weights, 0.0)) * np.nan_to_num(
+            np.fmax(counts, 0.0)
+        )
+        out = pd.DataFrame(combined, index=index, columns=[f"rw{i}" for i in numbers])
+    # Record the file kind, so estimate checks the columns are the Fed's.
+    out.attrs["fedscf"] = {"file": "replicate_weights"}
+    return out
 
 
 def join(summary: pd.DataFrame, full: pd.DataFrame) -> pd.DataFrame:
