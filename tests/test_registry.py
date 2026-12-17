@@ -49,17 +49,26 @@ def test_entry_is_complete_and_well_formed(item: Artifact):
     assert item.format == "stata_in_zip"
     assert item.vintage == str(item.wave)
     assert item.size_bytes > 0 and item.member_size_bytes > item.size_bytes
-    assert datetime.date.fromisoformat(item.released) <= datetime.date(2026, 10, 9)
+    assert datetime.date.fromisoformat(item.released) <= datetime.date(2026, 12, 16)
     # A file cannot be released before its survey year.
     assert int(item.released[:4]) >= item.wave
     assert (item.dollar_year is not None) == (item.file == "summary")
-    assert (item.archive is not None) == item.superseded
-    if item.superseded:
+    if item.archive is not None:
+        assert item.superseded
         assert item.url == item.archive
         assert item.archive.startswith("https://web.archive.org/web/")
         assert item.archive.endswith(item.locator)
     else:
         assert item.url == item.locator
+
+
+def test_only_the_2026_10_09_extracts_lack_an_archived_copy():
+    """No Internet Archive capture of that vintage existed on 2026-12-16."""
+    unarchived = [item for item in ALL if item.superseded and item.archive is None]
+    assert {(item.file, item.released) for item in unarchived} == {
+        ("summary", "2026-10-09")
+    }
+    assert sorted(item.wave for item in unarchived) == list(fedscf.WAVES)
 
 
 @pytest.mark.parametrize("wave", fedscf.WAVES)
@@ -88,7 +97,7 @@ def test_a_superseded_vintage_is_older_than_the_current_one():
 
 def test_artifact_defaults_to_the_current_vintage_and_accepts_a_release_date():
     current = fedscf.artifact(2022, "summary")
-    assert not current.superseded and current.released == "2026-10-09"
+    assert not current.superseded and current.released == "2026-11-18"
     earlier = fedscf.artifact(2022, "summary", "2023-10-18")
     assert earlier.superseded and earlier.dollar_year == 2022
     with pytest.raises(KeyError):

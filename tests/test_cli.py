@@ -23,7 +23,12 @@ def test_list_prints_the_registry(capsys):
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].split()[:3] == ["wave", "file", "released"]
     rows = [line.split() for line in lines[1:]]
-    assert [row[2] for row in rows] == ["2023-10-18", "2024-04-03", "2026-10-09"]
+    assert [row[2] for row in rows] == [
+        "2023-10-18",
+        "2024-04-03",
+        "2026-10-09",
+        "2026-11-18",
+    ]
     assert rows[0][-1] == "superseded" and rows[-1][-1] != "superseded"
 
 

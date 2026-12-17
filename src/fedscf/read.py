@@ -366,14 +366,20 @@ class FedDataWarning(UserWarning):
     """A variable the Fed's file is known to get wrong."""
 
 
+#: Summary-extract releases in which nhnfin is converted to newer dollars twice
+#: for every wave before the release's newest.
+_NHNFIN_DOUBLE_CONVERTED = frozenset({"2023-10-18", "2024-04-03", "2026-10-09"})
+
+
 def _warn_known_issues(item: Artifact, frame: pd.DataFrame) -> None:
-    # Found 2026-10-09 by checking every pinned summary extract: the Fed's
-    # bulletin.macro.txt defines NHNFIN=NFIN-HOUSES, which holds for the newest
-    # wave of each release. For every earlier wave the release restates in
-    # newer dollars, nhnfin is (nfin - houses) times that wave's CPI factor,
-    # so it carries the dollar adjustment twice.
+    # The Fed's bulletin.macro.txt defines NHNFIN=NFIN-HOUSES. Checked against
+    # every pinned extract (2026-10-09 and 2026-12-16): in the releases above,
+    # each wave the release restated in newer dollars has nhnfin equal to
+    # (nfin - houses) times that wave's CPI factor. The 2026-11-18 reissue
+    # corrected it, changing no other variable.
     if (
         item.file == "summary"
+        and item.released in _NHNFIN_DOUBLE_CONVERTED
         and item.dollar_year is not None
         and item.wave < item.dollar_year
         and "nhnfin" in frame.columns
@@ -381,7 +387,8 @@ def _warn_known_issues(item: Artifact, frame: pd.DataFrame) -> None:
         warnings.warn(
             f"nhnfin in the Fed's {item.wave} summary extract released "
             f"{item.released} is converted to {item.dollar_year} dollars twice; "
-            "the Fed defines it as nfin - houses, so use that instead.",
+            "the Fed defines it as nfin - houses, so use that instead, or load "
+            "the 2026-11-18 release, which corrects it.",
             FedDataWarning,
             stacklevel=4,
         )

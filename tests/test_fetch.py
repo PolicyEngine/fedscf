@@ -300,3 +300,29 @@ def test_resolve_trusts_only_the_caller_for_a_hash_it_does_not_know():
 def test_resolve_refuses_a_release_date_that_contradicts_the_hash():
     with pytest.raises(KeyError):
         fedscf.resolve(2022, "summary", released="2023-10-18", sha256="a" * 64)
+
+
+def test_an_unarchived_superseded_vintage_is_served_only_from_the_cache(
+    file_server, tmp_path
+):
+    item = serve(file_server, b"old vintage")
+    cached = fedscf.fetch_artifact(item, cache_dir=tmp_path)
+    gone = dataclasses.replace(item, superseded=True, archive=None)
+    requests_before = len(file_server.requests)
+    # Cached: the verified member comes back with no download.
+    assert fedscf.fetch_artifact(gone, cache_dir=tmp_path) == cached
+    # Only the zip cached: extracted again, still no download.
+    cached.unlink()
+    assert fedscf.fetch_artifact(gone, cache_dir=tmp_path).read_bytes() == (
+        b"old vintage"
+    )
+    assert len(file_server.requests) == requests_before
+    # Nothing cached: a clear error, not a download that cannot match.
+    with pytest.raises(fedscf.VintageUnavailableError, match="no archived copy"):
+        fedscf.fetch_artifact(gone, cache_dir=tmp_path / "empty")
+    assert len(file_server.requests) == requests_before
+
+
+def test_registry_vintage_without_an_archive_raises_before_downloading(tmp_path):
+    with pytest.raises(fedscf.VintageUnavailableError):
+        fedscf.fetch(2022, "summary", released="2026-10-09", cache_dir=tmp_path)

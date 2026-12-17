@@ -277,35 +277,40 @@ def test_load_marks_its_provenance():
 
 
 @pytest.mark.parametrize("wave", WAVES)
-def test_nhnfin_defect_in_the_2026_release(wave):
-    """Records a defect in the Fed's files, and that the loader flags it.
+def test_nhnfin_is_nfin_minus_houses_in_the_current_release(wave):
+    """The Fed defines NHNFIN = NFIN - HOUSES (bulletin.macro.txt).
 
-    The Fed defines NHNFIN = NFIN - HOUSES (bulletin.macro.txt). The 2026-10-09
-    extracts for 1989-2022 multiply it by the wave's factor to 2025 dollars a
-    second time; only the 2025 extract is right. The earlier releases have the
-    same defect in 2022 dollars, for every wave before 2022.
+    Its 2026-11-18 reissue restored that for every wave, after earlier releases
+    had converted nhnfin to newer dollars twice (see the archive test below).
+    One 2001 family has houses = -1 and is off by under a dollar.
     """
-    columns = ["nhnfin", "nfin", "houses", "income"]
-    if wave < 2025:
-        with pytest.warns(fedscf.FedDataWarning, match="nhnfin"):
-            data = fedscf.load_summary(wave, columns)
-    else:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", fedscf.FedDataWarning)
-            data = fedscf.load_summary(wave, columns)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", fedscf.FedDataWarning)
+        data = fedscf.load_summary(wave, ["nhnfin", "nfin", "houses"])
     definition = data["nfin"] - data["houses"]
-    holding = np.isclose(data["nhnfin"], definition, rtol=1e-9, atol=0.5)
-    if wave == 2025:
-        assert holding.all()
-    else:
-        nonzero = definition != 0
-        ratio = (data["nhnfin"][nonzero] / definition[nonzero]).to_numpy()
-        # The factor is the wave's September CPI-U-RS to 2025's. Rounding of
-        # the public values spreads the ratio by up to about one part in 10^4.
-        factor = CPI_SEPTEMBER[2025] / CPI_SEPTEMBER_BY_WAVE[wave]
-        assert np.median(ratio) == pytest.approx(factor, rel=1e-6)
-        assert (np.abs(ratio / factor - 1) < 1e-3).mean() > 0.999
-        assert holding[~nonzero].all() and not holding[nonzero].any()
+    assert np.isclose(data["nhnfin"], definition, rtol=1e-9, atol=1.0).all()
+
+
+@pytest.mark.archive
+@pytest.mark.parametrize("wave", [1989, 2019])
+def test_nhnfin_defect_in_superseded_releases(wave):
+    """Records the defect in the 2024-04-03 release, and that the loader flags it.
+
+    For every wave before 2022, that release's nhnfin is (nfin - houses) times
+    the wave's factor to 2022 dollars, a second conversion. The 2023-10-18 and
+    2026-10-09 releases had the same defect (in 2022 and 2025 dollars).
+    """
+    with pytest.warns(fedscf.FedDataWarning, match="nhnfin"):
+        data = fedscf.load_summary(
+            wave, ["nhnfin", "nfin", "houses"], released="2024-04-03"
+        )
+    definition = data["nfin"] - data["houses"]
+    nonzero = definition != 0
+    ratio = (data["nhnfin"][nonzero] / definition[nonzero]).to_numpy()
+    # Rounding of the public values spreads the ratio by about 1 in 10^4.
+    factor = CPI_SEPTEMBER[2022] / CPI_SEPTEMBER_BY_WAVE[wave]
+    assert np.median(ratio) == pytest.approx(factor, rel=1e-6)
+    assert (np.abs(ratio / factor - 1) < 1e-3).mean() > 0.999
 
 
 @pytest.mark.archive

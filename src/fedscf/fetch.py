@@ -29,6 +29,7 @@ __all__ = [
     "CACHE_ENV_VAR",
     "HashMismatchError",
     "UnverifiedError",
+    "VintageUnavailableError",
     "cache_dir",
     "fetch",
     "fetch_artifact",
@@ -56,6 +57,10 @@ class HashMismatchError(ValueError):
 
 class UnverifiedError(ValueError):
     """A fetch was asked for with no hash to check and without opting out."""
+
+
+class VintageUnavailableError(LookupError):
+    """A superseded vintage that is neither cached nor archived anywhere."""
 
 
 def cache_dir() -> Path:
@@ -184,6 +189,18 @@ def fetch_artifact(
     if refresh:
         for stale in (directory / zip_name, directory / item.member):
             stale.unlink(missing_ok=True)
+    if item.superseded and item.archive is None:
+        # The Fed's URL now serves a later vintage and no archive holds this
+        # one, so only a copy already in the cache can satisfy the pin.
+        member = directory / item.member
+        if member.exists() and sha256_of(member) == item.member_sha256:
+            return member
+        if not (directory / zip_name).exists():
+            raise VintageUnavailableError(
+                f"the {item.wave} {item.file} file released {item.released} is "
+                "no longer served by the Fed and has no archived copy; load the "
+                "current vintage instead"
+            )
     try:
         zip_path = pooch.retrieve(
             url=item.url,

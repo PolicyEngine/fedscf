@@ -399,6 +399,8 @@ def test_known_fed_defect_warns_only_where_it_applies():
         (2022, "2026-10-09", ["nhnfin"], True),
         (1989, "2026-10-09", ["nhnfin", "nfin"], True),
         (2025, "2026-10-09", ["nhnfin"], False),
+        (2022, "2026-11-18", ["nhnfin"], False),
+        (1989, "2026-11-18", ["nhnfin"], False),
         (2022, "2024-04-03", ["nhnfin"], False),
         (2019, "2024-04-03", ["nhnfin"], True),
         (2019, "2023-10-18", ["nhnfin"], True),

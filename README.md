@@ -40,7 +40,7 @@ both = fedscf.join(scf, full)
 
 **Implicates.** Each family appears five times, once per implicate of the multiple imputation. `implicates=` keeps a subset and rescales `wgt` so the population stays the same; `implicates=1` gives each row its full-file weight `x42001`.
 
-**Verified downloads.** `registry.json` lists the zip and Stata member SHA-256 of all 39 current files (summary extract, full data set and replicate weights for 13 waves) plus 14 earlier summary extracts. Every load checks both hashes, on download and on every cache hit, and raises `fedscf.HashMismatchError` on a mismatch. Files are cached under `~/.cache/fedscf` (macOS: `~/Library/Caches/fedscf`), or under `$FEDSCF_CACHE`.
+**Verified downloads.** `registry.json` lists the zip and Stata member SHA-256 of all 39 current files (summary extract, full data set and replicate weights for 13 waves) plus 27 earlier summary extracts. Every load checks both hashes, on download and on every cache hit, and raises `fedscf.HashMismatchError` on a mismatch. Files are cached under `~/.cache/fedscf` (macOS: `~/Library/Caches/fedscf`), or under `$FEDSCF_CACHE`.
 
 **Standard errors.** `fedscf.estimate` follows the codebook's `MEANIT` macro and the Fed's [standard error note](https://www.federalreserve.gov/econres/files/Standard_Error_Documentation.pdf): the estimate is the mean of the five per-implicate estimates, the sampling variance comes from the 999 bootstrap replicate weights applied to the first implicate, and the total variance is the sampling variance plus 6/5 of the variance across implicates. `fedscf.pool` is the combining step on its own, for regressions or anything else estimated once per implicate.
 
@@ -52,16 +52,16 @@ fedscf.pool(per_implicate_coefficients, per_implicate_variances)
 
 ## Dollars and vintages
 
-The Fed reissues files under the same names. Each time it publishes a wave, it restates every earlier wave's summary extract in the new wave's dollars: since 2026-10-09 all extracts are in 2025 dollars, and before that they were in 2022 dollars. A load records what it read in `frame.attrs["fedscf"]`, including `released` and `dollar_year`. To reproduce an earlier analysis, pin the vintage:
+The Fed reissues files under the same names. Each time it publishes a wave, it restates every earlier wave's summary extract in the new wave's dollars: since 2026-10-09 all extracts are in 2025 dollars, and before that they were in 2022 dollars. It also reissues files to correct them, as on 2026-11-18. A load records what it read in `frame.attrs["fedscf"]`, including `released` and `dollar_year`. To reproduce an earlier analysis, pin the vintage:
 
 ```python
 fedscf.load_summary(2022, ["networth"], released="2024-04-03")  # 2022 dollars
 fedscf.load_summary(2022, ["networth"], sha256="3bb4d890...")  # the same file
 ```
 
-One variable is wrong in the Fed's restated extracts: for every wave but the newest in a release, `nhnfin` has been converted to the release's dollars twice. The Fed defines it as `nfin - houses`, and computing that from the same file gives the right value. `load_summary` warns when it returns `nhnfin` from an affected file; [methods](https://policyengine.github.io/fedscf/methods.html) has the details.
+In the releases from 2023-10-18 to 2026-10-09, `nhnfin` was converted to newer dollars twice for every wave but the newest. The Fed's 2026-11-18 reissue corrects it and changes nothing else. `load_summary` warns when it returns `nhnfin` from an affected release; [methods](https://policyengine.github.io/fedscf/methods.html) has the details.
 
-Superseded vintages download from the Internet Archive's copy of the Fed's URL. A hash this package does not know is checked against the Fed's current file, so a new reissue can be pinned before `fedscf` is updated. `fedscf verify` compares the Fed's current files with the pins, and a weekly CI job runs it.
+Superseded vintages download from the Internet Archive's copy of the Fed's URL. The Archive holds no copy of the 2026-10-09 extracts, so that vintage loads only from a cache that already has it, and otherwise raises `fedscf.VintageUnavailableError`. A hash this package does not know is checked against the Fed's current file, so a new reissue can be pinned before `fedscf` is updated. `fedscf verify` compares the Fed's current files with the pins, and a weekly CI job runs it.
 
 ## Checks against the Fed's numbers
 
