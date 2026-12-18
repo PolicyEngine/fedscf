@@ -261,7 +261,8 @@ def implicates_present(frame: pd.DataFrame) -> list[int]:
     for label in pd.unique(frame["implicate"]):
         number = label if isinstance(label, numbers.Real) else math.nan
         if not (math.isfinite(number) and number == math.floor(number)):
-            raise ValueError(f"implicate {label!r} is not a whole number")
+            shown = label.item() if isinstance(label, np.generic) else label
+            raise ValueError(f"implicate {shown!r} is not a whole number")
         present.add(int(number))
     return sorted(present)
 
