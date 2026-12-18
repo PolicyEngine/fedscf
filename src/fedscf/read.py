@@ -33,6 +33,8 @@ to guess which implicates a frame stands for unless it holds all five.
 from __future__ import annotations
 
 import copy
+import math
+import numbers
 import os
 import warnings
 from collections.abc import Iterable, Sequence
@@ -248,11 +250,20 @@ def recorded_files(frame: pd.DataFrame) -> list[dict[str, Any]]:
 def implicates_present(frame: pd.DataFrame) -> list[int]:
     """The implicates ``frame`` has rows of, in order.
 
+    The labels may be stored in any type that holds numbers, including object
+    and categorical columns.
+
     Raises:
-        ValueError: If ``implicate`` holds anything but whole numbers, which
-            would otherwise be truncated into another implicate.
+        ValueError: If a label is not a whole number (such as 5.5, NaN or
+            text), which would otherwise be truncated into another implicate.
     """
-    return sorted(int(i) for i in pd.unique(_identifiers(frame["implicate"])))
+    present = set()
+    for label in pd.unique(frame["implicate"]):
+        number = label if isinstance(label, numbers.Real) else math.nan
+        if not (math.isfinite(number) and number == math.floor(number)):
+            raise ValueError(f"implicate {label!r} is not a whole number")
+        present.add(int(number))
+    return sorted(present)
 
 
 def _years(frame: pd.DataFrame) -> set[int] | None:

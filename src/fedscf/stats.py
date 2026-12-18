@@ -548,7 +548,9 @@ def meanit(
     * ``where=None``, as without ``WHERE=``: one population, the main
       weight's total over the five implicates divided by five, divides the
       sums of every implicate and of every replicate, for the mean and for
-      the cumulative weight share that locates the median;
+      the cumulative weight share that locates the median. The mean sums that
+      population in row order, as the macro does; the median sums it exactly,
+      so that no tie depends on row order;
     * ``where=`` a boolean mask over ``data``'s rows, as with ``WHERE=``: the
       rows where it holds are kept and each implicate and each replicate is
       divided by its own weight total. This is :func:`estimate` on

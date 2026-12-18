@@ -1279,8 +1279,22 @@ def test_an_implicate_that_is_not_a_whole_number_raises(label):
         lambda: fedscf.meanit(data, "value", replicates),
         lambda: fedscf.estimate(data, fedscf.mean("value"), replicates),
     ):
-        with pytest.raises(ValueError, match="not whole numbers"):
+        with pytest.raises(ValueError, match="not a whole number"):
             call()
+
+
+@pytest.mark.parametrize("dtype", ["int16", "float64", "Int64", object, "category"])
+def test_whole_implicate_labels_are_read_whatever_their_type(dtype):
+    """Object and categorical labels were accepted before the check above."""
+    data, replicates = two_families()
+    data = fedscf.select_implicates(data, range(1, 6))
+    expected = fedscf.meanit(data, "value", replicates)
+    typed = data.astype({"implicate": dtype})
+    assert fedscf.meanit(typed, "value", replicates) == expected
+    mean = fedscf.mean("value")
+    assert fedscf.estimate(typed, mean, replicates) == fedscf.estimate(
+        data, mean, replicates
+    )
 
 
 def test_a_replicate_label_of_another_type_gets_the_schema_error():
