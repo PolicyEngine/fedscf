@@ -426,6 +426,24 @@ ROWS_KEPT_AS_THEY_WERE = {
     2022: 10,
 }
 
+#: The Fed's variables in each wave's extract that the restatement left
+#: unchanged and that it multiplied, as ``docs/methods.md`` counts them: 180 to
+#: 211 and 135 to 152 a wave.
+UNCHANGED_AND_MULTIPLIED = {
+    1989: (186, 135),
+    1992: (180, 143),
+    1995: (186, 147),
+    1998: (211, 143),
+    2001: (210, 144),
+    2004: (204, 150),
+    2007: (206, 148),
+    2010: (208, 148),
+    2013: (206, 150),
+    2016: (205, 151),
+    2019: (208, 148),
+    2022: (205, 152),
+}
+
 #: Variables the 2026 releases added to every earlier wave's extract.
 ADDED_IN_2026 = ["mpdebt", "mpsave", "mpspend", "totspendnh", "vacation"]
 
@@ -451,11 +469,13 @@ def test_restatement_in_2025_dollars_value_for_value(wave):
     assert set(old.columns) <= set(new.columns)
     factor = CPI_SEPTEMBER[2025] / CPI_SEPTEMBER[2022]
     kept, unexplained = {}, []
+    unchanged = multiplied = 0
     rows_kept = np.zeros(len(old), dtype=bool)
-    for column in old.columns:
+    for column in old.columns.drop("implicate"):
         before = old[column].to_numpy(dtype="float64")
         after = new[column].to_numpy(dtype="float64")
         if np.allclose(after, before, rtol=1e-15, atol=0, equal_nan=True):
+            unchanged += 1
             continue
         if column == "nhnfin" and wave < 2022:
             continue
@@ -463,12 +483,14 @@ def test_restatement_in_2025_dollars_value_for_value(wave):
         if np.allclose(
             after[~codes], before[~codes] * factor, rtol=1e-6, atol=0, equal_nan=True
         ):
+            multiplied += 1
             if codes.any():
                 kept[column] = int(codes.sum())
                 rows_kept |= codes
             continue
         unexplained.append(column)
     assert unexplained == []
+    assert (unchanged, multiplied) == UNCHANGED_AND_MULTIPLIED[wave]
     assert kept == KEPT_AS_THEY_WERE[wave]
     assert int(rows_kept.sum()) == ROWS_KEPT_AS_THEY_WERE[wave]
 

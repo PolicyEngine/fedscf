@@ -23,7 +23,7 @@ The registry records, for each file, the Fed's "Last updated" date and the SHA-2
 
 The 2026 releases restate every earlier wave in 2025 dollars. Comparing the 2024-04-03 extract of each wave from 1989 to 2022 with the current (2026-11-18) one, variable by variable:
 
-- 179 to 210 variables a wave are unchanged, among them the weight, the identifiers and the categorical variables. So are the payment-to-income ratios `pirtotal`, `pirmort`, `pircons` and `pirrev`, to within 4 parts in 10^16 (recomputed, so rounded differently, in 1989, 2007, 2013 and 2019);
+- 180 to 211 variables a wave are unchanged, among them the weight, the identifiers, the categorical variables and the payment-to-income ratios `pirtotal`, `pirmort`, `pircons` and `pirrev`. The ratios match to within 4 parts in 10^16: they were recomputed, so rounded differently, in 1989, 2007, 2013 and 2019;
 - the other 135 to 152 are multiplied by 4789/4376, the ratio of the September CPI-U-RS for 2025 and 2022 in the Fed's `bulletin.macro.txt`, to within one part in a million, except that values of exactly -1 or -2 are left as they were. These occur in `houses`, `homeeq`, `nfin`, `kgbus`, `kgstmf` and `kgtotal`: 4 to 43 values a wave, in 4 to 31 rows, since a row can hold several;
 - `nhnfin` in waves before 2022 differs because the 2024 release had converted it twice (next section);
 - five variables are new in 2026: `mpdebt`, `mpsave`, `mpspend`, `totspendnh` and `vacation`.
