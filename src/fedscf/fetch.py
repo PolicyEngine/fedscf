@@ -14,8 +14,9 @@ and leaves the cache as it was.
 Every path :func:`fetch` returns points at a Stata file checked in that call
 against every hash the pin has: the cached zip against ``sha256``, and the
 member against ``member_sha256`` or, without one, by extracting it in that
-call from the checked zip. A hash given to :func:`fetch` that the registry
-knows resolves to that registry file, and both its hashes are checked. An
+call from the checked zip. Hashes given to :func:`fetch` that all match one
+registry file resolve to it, and both its hashes are checked; others are
+checked as given, as :func:`resolve` describes. An
 artifact pinned by its member alone is checked on the member alone, and for
 a registry file is also looked for, with both hashes checked, where the
 cache files that file.

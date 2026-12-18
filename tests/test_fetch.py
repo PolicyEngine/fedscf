@@ -116,7 +116,10 @@ def test_tampered_cached_member_is_replaced(file_server, tmp_path):
     item = serve(file_server, b"genuine")
     path = fedscf.fetch_artifact(item, cache_dir=tmp_path)
     path.write_bytes(b"tampered")
+    requests = len(file_server.requests)
     assert fedscf.fetch_artifact(item, cache_dir=tmp_path).read_bytes() == b"genuine"
+    # Extracted again from the cached zip, which still matches: no download.
+    assert len(file_server.requests) == requests
 
 
 def test_tampered_cached_zip_is_downloaded_again(file_server, tmp_path):
@@ -316,6 +319,17 @@ def test_resolve_refuses_a_release_date_that_contradicts_the_hash():
         fedscf.resolve(2022, "summary", released="2023-10-18", sha256="a" * 64)
 
 
+def test_resolve_selects_a_registry_file_only_when_every_hash_matches_it():
+    """The reviewer's case: a known member with an unknown zip hash."""
+    october = fedscf.artifact(2022, "summary", "2026-10-09")
+    mixed = {"member_sha256": october.member_sha256, "sha256": "c" * 64}
+    chosen = fedscf.resolve(2022, "summary", **mixed)
+    assert (chosen.released, chosen.sha256) == (None, "c" * 64)
+    assert chosen.locator == fedscf.artifact(2022, "summary").locator
+    with pytest.raises(KeyError, match="not pinned to the hashes given"):
+        fedscf.resolve(2022, "summary", released=october.released, **mixed)
+
+
 def test_an_unarchived_superseded_vintage_is_served_only_from_the_cache(
     file_server, tmp_path
 ):
@@ -438,6 +452,9 @@ def test_unverified_fetches_of_different_sources_do_not_share_a_path(
     assert old_path.read_bytes() == b"old"
     assert new_path.read_bytes() == b"current"
     assert old_path.parent.name.startswith("unverified-")
+    # Another release date alone, at the same URL, gets a path of its own.
+    redated = dataclasses.replace(current, released="2097-01-01")
+    assert fedscf.fetch_artifact(redated, **options) not in (old_path, new_path)
 
 
 @pytest.mark.parametrize("digest", ["", "abc", "g" * 64, "a" * 63, "a" * 65])

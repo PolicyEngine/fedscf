@@ -745,6 +745,11 @@ def test_one_wave_of_a_stacked_load_takes_that_waves_replicates(synthetic_waves)
     for replicates in (None, rw22, rw25):
         with pytest.raises(ValueError, match="one wave"):
             fedscf.estimate(stacked, mean, replicates)
+    for replicates in (rw22, rw25):
+        with pytest.raises(ValueError, match="one wave"):
+            fedscf.meanit(
+                stacked, "income", replicates, where=np.ones(len(stacked), bool)
+            )
 
 
 def test_a_joined_load_takes_only_its_waves_replicates(synthetic_waves):
@@ -1217,11 +1222,13 @@ def test_replicate_columns_may_come_in_any_order(scf):
         fedscf.estimate(data, statistic, duplicated)
 
 
-def test_weights_whose_total_overflows_raise():
-    """The reviewer's case: doubling finite weights overflowed the sum."""
-    assert fedscf.weighted_quantile([0.0, 100.0], [4e307, 8e307], 0.5) == 100.0
+@pytest.mark.parametrize("q", [0.5, 0.99999999, 1.0])
+def test_weights_whose_total_overflows_raise(q):
+    """The reviewers' cases: doubling finite weights overflowed the sum, and
+    q = 1 returned the largest value without checking it."""
+    assert fedscf.weighted_quantile([0.0, 100.0], [4e307, 8e307], q) == 100.0
     with pytest.raises(ValueError, match="sum"):
-        fedscf.weighted_quantile([0.0, 100.0], [8e307, 1.6e308], 0.5)
+        fedscf.weighted_quantile([0.0, 100.0], [8e307, 1.6e308], q)
 
 
 def test_selection_keeps_each_implicates_quantile_not_the_pooled_one():
@@ -1241,3 +1248,50 @@ def test_selection_keeps_each_implicates_quantile_not_the_pooled_one():
     kept = fedscf.estimate(fedscf.select_implicates(data, [1, 2]), median)
     assert kept.implicate_estimates == every.implicate_estimates[:2]
     assert (every.estimate, kept.estimate) == (3.0, 1.5)
+
+
+# --- closure check of 5596a0d ------------------------------------------------
+
+
+@settings(max_examples=200, deadline=None)
+@example(([0.0, 0.0, 0.0, 100.0], [0.02, 0.22, 0.01, 0.25]), [1, 0, 2, 3])
+@given(tied_values_and_weights, st.permutations(range(10)))
+def test_meanit_without_where_ignores_the_order_of_tied_families(drawn, permutation):
+    """The reviewer's case: swapping two tied families moved the median from
+    0 to 100, because the common population was summed in row order."""
+    data, replicates = identical_implicates(*drawn)
+    families = [i for i in permutation if i < len(drawn[0])]
+    rows = np.concatenate([np.arange(5 * i, 5 * i + 5) for i in families])
+    expected = fedscf.meanit(data, "value", replicates)
+    result = fedscf.meanit(data.iloc[rows], "value", replicates)
+    assert result.median == expected.median
+    assert result.mean.estimate == pytest.approx(expected.mean.estimate, rel=1e-12)
+
+
+@pytest.mark.parametrize("label", [5.5, 0.5, math.nan])
+def test_an_implicate_that_is_not_a_whole_number_raises(label):
+    """The reviewer's case: 5.5 was truncated to 5 for the check and counted
+    as itself everywhere else, so meanit gave 45 and estimate 46."""
+    data, replicates = two_families()
+    data = fedscf.select_implicates(data, range(1, 6)).astype({"implicate": float})
+    data.loc[9, "implicate"] = label
+    for call in (
+        lambda: fedscf.meanit(data, "value", replicates),
+        lambda: fedscf.estimate(data, fedscf.mean("value"), replicates),
+    ):
+        with pytest.raises(ValueError, match="not whole numbers"):
+            call()
+
+
+def test_a_replicate_label_of_another_type_gets_the_schema_error():
+    """The reviewer's case: an integer label among the rw names raised a
+    TypeError from sorting instead of naming the columns required."""
+    data, replicates = identical_implicates([1.0, 2.0], [0.5, 0.5])
+    replicates.attrs["fedscf"] = {"file": "replicate_weights"}
+    renamed = replicates.rename(columns={"rw1": 0})
+    for call in (
+        lambda: fedscf.meanit(data, "value", renamed),
+        lambda: fedscf.estimate(data, fedscf.mean("value"), renamed),
+    ):
+        with pytest.raises(ValueError, match="rw1 to rw999"):
+            call()

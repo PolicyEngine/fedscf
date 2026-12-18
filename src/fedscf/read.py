@@ -246,8 +246,13 @@ def recorded_files(frame: pd.DataFrame) -> list[dict[str, Any]]:
 
 
 def implicates_present(frame: pd.DataFrame) -> list[int]:
-    """The implicates ``frame`` has rows of, in order."""
-    return sorted(int(i) for i in pd.unique(frame["implicate"]))
+    """The implicates ``frame`` has rows of, in order.
+
+    Raises:
+        ValueError: If ``implicate`` holds anything but whole numbers, which
+            would otherwise be truncated into another implicate.
+    """
+    return sorted(int(i) for i in pd.unique(_identifiers(frame["implicate"])))
 
 
 def _years(frame: pd.DataFrame) -> set[int] | None:

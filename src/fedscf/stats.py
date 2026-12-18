@@ -131,11 +131,11 @@ def weighted_quantile(values: ArrayLike, weights: ArrayLike, q: float) -> float:
         return math.nan
     if np.isnan(x).any():
         return math.nan
+    reached = _first_reaching(x, w, q)  # raises when the total overflows
     if q == 1:
         # Every share reaches one only at the end, but a sum can absorb a
         # small last weight and reach one early.
         return float(x.max())
-    reached = _first_reaching(x, w, q)
     # The last share is the total over itself, exactly one, so q is reached.
     return math.nan if reached is None else reached
 
@@ -412,9 +412,7 @@ def _check_replicate_frame(replicate_weights: pd.DataFrame) -> None:
         for record in recorded_files(replicate_weights)
     )
     columns = replicate_weights.columns
-    if fed and not (
-        columns.is_unique and sorted(columns) == sorted(_REPLICATE_COLUMNS)
-    ):
+    if fed and not (columns.is_unique and set(columns) == set(_REPLICATE_COLUMNS)):
         raise ValueError(
             "replicate weights from the Fed's file must have the columns rw1 to "
             f"rw{N_REPLICATES}, once each in any order, and no other (load them "
@@ -591,6 +589,10 @@ def meanit(
     implic = data["implicate"].to_numpy()[keep]
     families = data[FAMILY_ID].to_numpy()[keep]
     common = wgt0.sum() / N_IMPLICATES if where is None else None
+    # The medians compare shares with one half exactly, so they divide by the
+    # same population summed exactly: a sum in row order can land a rounding
+    # error either side of a tie. The means keep the macro's sum.
+    half_of = math.fsum(wgt0) / N_IMPLICATES if where is None else None
 
     means, medians = [], []
     for implicate in range(1, N_IMPLICATES + 1):
@@ -603,7 +605,7 @@ def meanit(
         if not population > 0:
             raise ValueError(f"implicate {implicate} has no weight to average over")
         means.append(float(np.dot(x, w) / population))
-        medians.append(_median(x, w, common, f"implicate {implicate}'s weights"))
+        medians.append(_median(x, w, half_of, f"implicate {implicate}'s weights"))
 
     rows = implic == 1
     order = np.argsort(values[rows], kind="stable")
@@ -615,7 +617,7 @@ def meanit(
     replicate_means = (x @ matrix) / population
     replicate_medians = np.array(
         [
-            _median(x, matrix[:, i], common, "a replicate's weights")
+            _median(x, matrix[:, i], half_of, "a replicate's weights")
             for i in range(matrix.shape[1])
         ]
     )
