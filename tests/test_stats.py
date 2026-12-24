@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import itertools
 import math
+from decimal import Decimal
 
 import numpy as np
 import pandas as pd
@@ -1268,12 +1269,13 @@ def test_meanit_without_where_ignores_the_order_of_tied_families(drawn, permutat
     assert result.mean.estimate == pytest.approx(expected.mean.estimate, rel=1e-12)
 
 
-@pytest.mark.parametrize("label", [5.5, 0.5, math.nan])
+@pytest.mark.parametrize("label", [5.5, 0.5, math.nan, Decimal("5.5"), Decimal("NaN")])
 def test_an_implicate_that_is_not_a_whole_number_raises(label):
     """The reviewer's case: 5.5 was truncated to 5 for the check and counted
     as itself everywhere else, so meanit gave 45 and estimate 46."""
     data, replicates = two_families()
-    data = fedscf.select_implicates(data, range(1, 6)).astype({"implicate": float})
+    dtype = object if isinstance(label, Decimal) else float
+    data = fedscf.select_implicates(data, range(1, 6)).astype({"implicate": dtype})
     data.loc[9, "implicate"] = label
     for call in (
         lambda: fedscf.meanit(data, "value", replicates),
@@ -1295,6 +1297,36 @@ def test_whole_implicate_labels_are_read_whatever_their_type(dtype):
     assert fedscf.estimate(typed, mean, replicates) == fedscf.estimate(
         data, mean, replicates
     )
+
+
+# --- final review of 1a66a94 -------------------------------------------------
+
+
+def test_whole_decimal_implicate_labels_are_read():
+    """The reviewer's case: Decimal('1') was refused as not a whole number."""
+    data, replicates = two_families()
+    data = fedscf.select_implicates(data, range(1, 6))
+    typed = data.assign(implicate=[Decimal(int(i)) for i in data["implicate"]])
+    assert typed["implicate"].dtype == object
+    assert fedscf.meanit(typed, "value", replicates) == fedscf.meanit(
+        data, "value", replicates
+    )
+    mean = fedscf.mean("value")
+    assert fedscf.estimate(typed, mean, replicates) == fedscf.estimate(
+        data, mean, replicates
+    )
+
+
+@pytest.mark.parametrize("where", [None, "every row"])
+def test_meanit_weights_whose_total_overflows_raise_a_value_error(where):
+    """The reviewer's case: without ``where`` the exact sum raised an
+    OverflowError of its own."""
+    data, replicates = identical_implicates([1.0, 2.0, 3.0], [4e306] * 3)
+    if where is not None:  # each implicate has its own total, so it must overflow
+        data["wgt"] *= 5
+        where = np.ones(len(data), dtype=bool)
+    with pytest.raises(ValueError, match="more than a float can hold"):
+        fedscf.meanit(data, "value", replicates, where=where)
 
 
 def test_a_replicate_label_of_another_type_gets_the_schema_error():
