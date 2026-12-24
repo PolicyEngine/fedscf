@@ -1431,12 +1431,15 @@ array, by position.</p></li>
 <p>Rows where <code class="docutils literal notranslate"><span class="pre">column</span></code> is missing are left out, as the macro’s note says.
 The median compares cumulative shares with one half exactly, as the
 macro does, and sums rows of equal value in order of weight, as
-<a class="reference internal" href="#fedscf.stats.weighted_quantile" title="fedscf.stats.weighted_quantile"><code class="xref py py-func docutils literal notranslate"><span class="pre">weighted_quantile()</span></code></a> does, where the macro takes them in data order;
-the two can differ only where a share at a tie lands within a rounding
-error of one half. For a subpopulation pass <code class="docutils literal notranslate"><span class="pre">where</span></code> rather than
-filtered rows: the macro warns that without <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code> it assumes every
-implicate covers the whole population. The macro is written for the
-SCF’s five implicates, and so is this.</p>
+<a class="reference internal" href="#fedscf.stats.weighted_quantile" title="fedscf.stats.weighted_quantile"><code class="xref py py-func docutils literal notranslate"><span class="pre">weighted_quantile()</span></code></a> does, where the macro takes them in data order.
+Without <code class="docutils literal notranslate"><span class="pre">where</span></code>, it also divides by the exact sum, where the macro
+divides by the sum in data order. So the two can differ, with or without
+tied values, but only where a share lands within a rounding error of one
+half.</p>
+<p>For a subpopulation pass <code class="docutils literal notranslate"><span class="pre">where</span></code> rather than filtered rows: the macro
+warns that without <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code> it assumes every implicate covers the whole
+population. The macro is written for the SCF’s five implicates, and so is
+this.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
