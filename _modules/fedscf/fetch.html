@@ -1,0 +1,969 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fedscf.fetch &#8212; fedscf</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/fedscf/fetch';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../home.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">fedscf</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../home.html">
+                    fedscf
+                </a>
+            </li>
+        </ul>
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../methods.html">Methods and invariants</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html">API reference</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/issues/new?title=Issue%20on%20page%20%2F_modules/fedscf/fetch.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1></h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for fedscf.fetch</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Download a Fed SCF file, check it against its pinned hashes and cache it.</span>
+
+<span class="sd">The cache holds one directory per pin, ``&lt;cache&gt;/&lt;zip name&gt;/&lt;pin&gt;``, where the</span>
+<span class="sd">pin is the first 16 hex digits of the zip's SHA-256 (``member-`` and those of</span>
+<span class="sd">the Stata member's when only the member is pinned). The directory name only</span>
+<span class="sd">files the copy: it is never taken as proof of the full pin. A file is moved</span>
+<span class="sd">into a pin's directory only after it has matched that pin, and nothing there</span>
+<span class="sd">is deleted or overwritten before its replacement has matched. A cached</span>
+<span class="sd">member that no longer matches is extracted again from a cached zip that does;</span>
+<span class="sd">failing that, the file is downloaded again and replaces the cached copy once</span>
+<span class="sd">it matches. A download that fails its check raises :class:`HashMismatchError`</span>
+<span class="sd">and leaves the cache as it was.</span>
+
+<span class="sd">Every path :func:`fetch` returns points at a Stata file checked in that call</span>
+<span class="sd">against every hash the pin has: the cached zip against ``sha256``, and the</span>
+<span class="sd">member against ``member_sha256`` or, without one, by extracting it in that</span>
+<span class="sd">call from the checked zip. Hashes given to :func:`fetch` that all match one</span>
+<span class="sd">registry file resolve to it, and both its hashes are checked; others are</span>
+<span class="sd">checked as given, as :func:`resolve` describes. An</span>
+<span class="sd">artifact pinned by its member alone is checked on the member alone, and for</span>
+<span class="sd">a registry file is also looked for, with both hashes checked, where the</span>
+<span class="sd">cache files that file.</span>
+
+<span class="sd">A release date the registry knows, or without one a pin it knows, at the</span>
+<span class="sd">registry's URL, is fetched from where the registry says that vintage now</span>
+<span class="sd">lives, however the artifact was built: from its archive, or for a superseded</span>
+<span class="sd">vintage no archive holds, from the cache alone with no network request.</span>
+<span class="sd">Hashes that cannot be the file asked for (another wave's, another vintage's</span>
+<span class="sd">under a release date, or a zip and member of different files) raise before</span>
+<span class="sd">any request.</span>
+
+<span class="sd">`pooch &lt;https://www.fatiando.org/pooch/&gt;`_ downloads into a staging</span>
+<span class="sd">directory next to the cache and checks the zip's hash there.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">metadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span><span class="p">,</span> <span class="n">PurePosixPath</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pooch</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fedscf.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">artifact</span><span class="p">,</span> <span class="n">artifacts</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"CACHE_ENV_VAR"</span><span class="p">,</span>
+    <span class="s2">"HashMismatchError"</span><span class="p">,</span>
+    <span class="s2">"UnverifiedError"</span><span class="p">,</span>
+    <span class="s2">"VintageUnavailableError"</span><span class="p">,</span>
+    <span class="s2">"cache_dir"</span><span class="p">,</span>
+    <span class="s2">"fetch"</span><span class="p">,</span>
+    <span class="s2">"fetch_artifact"</span><span class="p">,</span>
+    <span class="s2">"resolve"</span><span class="p">,</span>
+    <span class="s2">"sha256_of"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1">#: Environment variable that moves the cache.</span>
+<span class="n">CACHE_ENV_VAR</span> <span class="o">=</span> <span class="s2">"FEDSCF_CACHE"</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">_VERSION</span> <span class="o">=</span> <span class="n">metadata</span><span class="o">.</span><span class="n">version</span><span class="p">(</span><span class="s2">"fedscf"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">metadata</span><span class="o">.</span><span class="n">PackageNotFoundError</span><span class="p">:</span>  <span class="c1"># running from a source tree</span>
+    <span class="n">_VERSION</span> <span class="o">=</span> <span class="s2">"0"</span>
+
+<span class="c1">#: The Fed's server answers 403 to urllib's default agent, so name the caller.</span>
+<span class="n">USER_AGENT</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"fedscf/</span><span class="si">{</span><span class="n">_VERSION</span><span class="si">}</span><span class="s2"> (+https://github.com/PolicyEngine/fedscf)"</span>
+
+<span class="n">_CHUNK_BYTES</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span>
+
+
+<div class="viewcode-block" id="HashMismatchError">
+<a class="viewcode-back" href="../../api.html#fedscf.fetch.HashMismatchError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">HashMismatchError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A file's SHA-256 is not the expected one."""</span></div>
+
+
+
+<div class="viewcode-block" id="UnverifiedError">
+<a class="viewcode-back" href="../../api.html#fedscf.fetch.UnverifiedError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">UnverifiedError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A fetch was asked for with no hash to check and without opting out."""</span></div>
+
+
+
+<div class="viewcode-block" id="VintageUnavailableError">
+<a class="viewcode-back" href="../../api.html#fedscf.fetch.VintageUnavailableError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VintageUnavailableError</span><span class="p">(</span><span class="ne">LookupError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A superseded vintage that is neither cached nor archived anywhere."""</span></div>
+
+
+
+<div class="viewcode-block" id="cache_dir">
+<a class="viewcode-back" href="../../api.html#fedscf.fetch.cache_dir">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">cache_dir</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Where downloads are kept: ``$FEDSCF_CACHE`` or the OS cache directory."""</span>
+    <span class="n">override</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">CACHE_ENV_VAR</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">override</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="k">if</span> <span class="n">override</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="n">pooch</span><span class="o">.</span><span class="n">os_cache</span><span class="p">(</span><span class="s2">"fedscf"</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="sha256_of">
+<a class="viewcode-back" href="../../api.html#fedscf.fetch.sha256_of">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sha256_of</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Hex SHA-256 of a file, read in chunks."""</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="nb">iter</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">handle</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">_CHUNK_BYTES</span><span class="p">),</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
+            <span class="n">digest</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">digest</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
+
+
+
+<span class="n">_HEX</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="s2">"0123456789abcdef"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_digest</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A caller's hash in lower case, or ``None`` when not given."""</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">64</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_HEX</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be 64 hexadecimal digits; got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">text</span>
+
+
+<div class="viewcode-block" id="resolve">
+<a class="viewcode-back" href="../../api.html#fedscf.fetch.resolve">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span>
+    <span class="n">wave</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"summary"</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">released</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">sha256</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">member_sha256</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Artifact</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Choose the artifact a fetch should check against.</span>
+
+<span class="sd">    With no hashes this is the registry entry for ``(wave, file, released)``.</span>
+<span class="sd">    Hashes the caller supplies take precedence over the registry's:</span>
+
+<span class="sd">    * if they match a registry vintage, that vintage is used, so an earlier</span>
+<span class="sd">      pin keeps resolving after the Fed reissues the file;</span>
+<span class="sd">    * a zip hash of a registry vintage with any other member hash raises</span>
+<span class="sd">      :class:`ValueError`: no file can match both;</span>
+<span class="sd">    * otherwise the Fed's current URL is checked against the caller's hashes</span>
+<span class="sd">      alone, which is how to pin a reissue this package does not know yet,</span>
+<span class="sd">      or a re-zipped copy of a member the registry knows.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">sha256</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">member_sha256</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">artifact</span><span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="n">released</span><span class="p">)</span>
+    <span class="n">wanted_zip</span> <span class="o">=</span> <span class="n">_digest</span><span class="p">(</span><span class="n">sha256</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">)</span>
+    <span class="n">wanted_member</span> <span class="o">=</span> <span class="n">_digest</span><span class="p">(</span><span class="n">member_sha256</span><span class="p">,</span> <span class="s2">"member_sha256"</span><span class="p">)</span>
+    <span class="n">_check_consistent</span><span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="n">wanted_zip</span><span class="p">,</span> <span class="n">wanted_member</span><span class="p">)</span>
+    <span class="n">matches</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">item</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">artifacts</span><span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">wanted_zip</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="o">==</span> <span class="n">wanted_zip</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="p">(</span><span class="n">wanted_member</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span> <span class="o">==</span> <span class="n">wanted_member</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="p">(</span><span class="n">released</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">item</span><span class="o">.</span><span class="n">released</span> <span class="o">==</span> <span class="n">released</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">matches</span><span class="p">:</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">matches</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">item</span><span class="o">.</span><span class="n">superseded</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">current</span> <span class="ow">or</span> <span class="n">matches</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">released</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">file</span><span class="si">!r}</span><span class="s2"> file released </span><span class="si">{</span><span class="n">released</span><span class="si">}</span><span class="s2"> is not pinned to "</span>
+            <span class="s2">"the hashes given"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+        <span class="n">artifact</span><span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="n">file</span><span class="p">),</span>
+        <span class="n">released</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">sha256</span><span class="o">=</span><span class="n">wanted_zip</span><span class="p">,</span>
+        <span class="n">member_sha256</span><span class="o">=</span><span class="n">wanted_member</span><span class="p">,</span>
+        <span class="n">expected_rows</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">size_bytes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">member_size_bytes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">dollar_year</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">superseded</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">archive</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="fetch">
+<a class="viewcode-back" href="../../api.html#fedscf.fetch.fetch">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">(</span>
+    <span class="n">wave</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"summary"</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">released</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">sha256</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">member_sha256</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">cache_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">allow_unverified</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">refresh</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the path of a wave's verified Stata file, downloading if needed.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        wave: Survey year.</span>
+<span class="sd">        file: ``"summary"``, ``"full"`` or ``"replicate_weights"``.</span>
+<span class="sd">        released: Fed release date of the vintage wanted; the current one by</span>
+<span class="sd">            default.</span>
+<span class="sd">        sha256: Expected SHA-256 of the zip, in place of the registry's.</span>
+<span class="sd">        member_sha256: Expected SHA-256 of the Stata file inside the zip.</span>
+<span class="sd">        cache_dir: Cache directory; see :func:`cache_dir` for the default.</span>
+<span class="sd">        allow_unverified: Skip hash checks. The file is whatever the source</span>
+<span class="sd">            served when it was first fetched into this cache, which for a</span>
+<span class="sd">            current vintage is the Fed's file at that moment and may be a</span>
+<span class="sd">            later reissue than the registry knows. Each source URL and</span>
+<span class="sd">            release date has its own cache entry.</span>
+<span class="sd">        refresh: Download again even if a cached copy exists. The cached</span>
+<span class="sd">            copy is replaced only once the new download has matched.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        HashMismatchError: If the zip or the Stata file does not match.</span>
+<span class="sd">        VintageUnavailableError: For a superseded vintage that no archive</span>
+<span class="sd">            holds, when it is not cached or ``refresh`` is asked for.</span>
+<span class="sd">    """</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="n">resolve</span><span class="p">(</span>
+        <span class="n">wave</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="n">released</span><span class="o">=</span><span class="n">released</span><span class="p">,</span> <span class="n">sha256</span><span class="o">=</span><span class="n">sha256</span><span class="p">,</span> <span class="n">member_sha256</span><span class="o">=</span><span class="n">member_sha256</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">fetch_artifact</span><span class="p">(</span>
+        <span class="n">chosen</span><span class="p">,</span> <span class="n">cache_dir</span><span class="o">=</span><span class="n">cache_dir</span><span class="p">,</span> <span class="n">allow_unverified</span><span class="o">=</span><span class="n">allow_unverified</span><span class="p">,</span> <span class="n">refresh</span><span class="o">=</span><span class="n">refresh</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="fetch_artifact">
+<a class="viewcode-back" href="../../api.html#fedscf.fetch.fetch_artifact">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_artifact</span><span class="p">(</span>
+    <span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">cache_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">allow_unverified</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">refresh</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">120.0</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fetch and verify one :class:`~fedscf.registry.Artifact`; see :func:`fetch`.</span>
+
+<span class="sd">    An artifact at a registry URL whose release date is a registry</span>
+<span class="sd">    vintage's, or which has no such date but a pin naming a registry</span>
+<span class="sd">    vintage, is routed as the registry routes that vintage. So one rebuilt</span>
+<span class="sd">    from a manifest entry, which does not record where a superseded vintage</span>
+<span class="sd">    now lives, is still fetched from its archive, or from the cache alone,</span>
+<span class="sd">    with or without ``allow_unverified``. Hashes or a release date that</span>
+<span class="sd">    contradict the registry raise :class:`ValueError` before any request.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">format</span> <span class="o">!=</span> <span class="s2">"stata_in_zip"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cannot fetch format </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">format</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">_check_member_name</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">member</span><span class="p">)</span>
+    <span class="n">item</span><span class="p">,</span> <span class="n">known</span> <span class="o">=</span> <span class="n">_routed</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+    <span class="n">pinned</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">allow_unverified</span><span class="p">:</span>
+        <span class="n">item</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">sha256</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">member_sha256</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="n">pinned</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">UnverifiedError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"no hash to check the </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">file</span><span class="si">!r}</span><span class="s2"> file against; pass "</span>
+            <span class="s2">"sha256= or member_sha256=, or allow_unverified=True"</span>
+        <span class="p">)</span>
+    <span class="n">places</span> <span class="o">=</span> <span class="p">[(</span><span class="n">item</span><span class="p">,</span> <span class="n">_directory</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">))]</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">known</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">known</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="p">):</span>
+        <span class="c1"># A member pin of a registry vintage: fetch files that vintage under</span>
+        <span class="c1"># its zip hash, where both hashes are checked.</span>
+        <span class="n">filed</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">sha256</span><span class="o">=</span><span class="n">known</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span>
+        <span class="n">places</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">filed</span><span class="p">,</span> <span class="n">_directory</span><span class="p">(</span><span class="n">filed</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">superseded</span> <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">archive</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># The Fed's URL now serves a later vintage and no archive holds this</span>
+        <span class="c1"># one: only the cache can satisfy the pin, and nothing in it may go.</span>
+        <span class="k">return</span> <span class="n">_from_cache_only</span><span class="p">(</span><span class="n">places</span><span class="p">,</span> <span class="n">refresh</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">refresh</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">candidate</span><span class="p">,</span> <span class="n">directory</span> <span class="ow">in</span> <span class="n">places</span><span class="p">:</span>
+            <span class="n">cached</span> <span class="o">=</span> <span class="n">_cached</span><span class="p">(</span><span class="n">candidate</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">cached</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">cached</span>
+    <span class="k">return</span> <span class="n">_download</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">places</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">timeout</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_consistent</span><span class="p">(</span>
+    <span class="n">wave</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">sha256</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">member_sha256</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise if the hashes given name a registry file they cannot be.</span>
+
+<span class="sd">    A hash the registry knows names one wave's file, so it cannot be another</span>
+<span class="sd">    wave's or kind's; and a zip hash names one member, so a different member</span>
+<span class="sd">    hash cannot be satisfied by anything.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">known</span> <span class="ow">in</span> <span class="n">artifacts</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">given</span><span class="p">,</span> <span class="n">theirs</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"sha256"</span><span class="p">,</span> <span class="n">sha256</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">sha256</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"member_sha256"</span><span class="p">,</span> <span class="n">member_sha256</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">member_sha256</span><span class="p">),</span>
+        <span class="p">):</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">given</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="ow">and</span> <span class="n">given</span> <span class="o">==</span> <span class="n">theirs</span>
+                <span class="ow">and</span> <span class="p">((</span><span class="n">known</span><span class="o">.</span><span class="n">wave</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">file</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="n">file</span><span class="p">))</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is that of the </span><span class="si">{</span><span class="n">known</span><span class="o">.</span><span class="n">wave</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">known</span><span class="o">.</span><span class="n">file</span><span class="si">!r}</span><span class="s2"> file "</span>
+                    <span class="sa">f</span><span class="s2">"released </span><span class="si">{</span><span class="n">known</span><span class="o">.</span><span class="n">released</span><span class="si">}</span><span class="s2">, not of a </span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">file</span><span class="si">!r}</span><span class="s2"> file"</span>
+                <span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">member_sha256</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">for</span> <span class="n">known</span> <span class="ow">in</span> <span class="n">artifacts</span><span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="n">file</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">known</span><span class="o">.</span><span class="n">sha256</span> <span class="o">==</span> <span class="n">sha256</span> <span class="ow">and</span> <span class="n">known</span><span class="o">.</span><span class="n">member_sha256</span> <span class="o">!=</span> <span class="n">member_sha256</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the hashes given contradict each other: sha256 is the </span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">file</span><span class="si">!r}</span><span class="s2"> zip released </span><span class="si">{</span><span class="n">known</span><span class="o">.</span><span class="n">released</span><span class="si">}</span><span class="s2">, whose member hashes to "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">known</span><span class="o">.</span><span class="n">member_sha256</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">member_sha256</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_routed</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Artifact</span><span class="p">,</span> <span class="n">Artifact</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""``item`` with the registry's routing, and the registry vintage it names.</span>
+
+<span class="sd">    The vintage is named by its release date, or, with no date the registry</span>
+<span class="sd">    knows, by the pin, every hash of which must be the vintage's; it is</span>
+<span class="sd">    routed only at the registry's URL (a caller's mirror of the same bytes is</span>
+<span class="sd">    fetched from the mirror). Under a registry date, a member hash must be</span>
+<span class="sd">    that vintage's, and a zip hash either that vintage's or one the registry</span>
+<span class="sd">    does not know (a re-zipped copy); anything else raises, as do hashes of a</span>
+<span class="sd">    registry vintage given with a date it does not have, at any URL. Checked</span>
+<span class="sd">    before ``allow_unverified`` drops the hashes, so a contradiction never</span>
+<span class="sd">    reaches the network or the cache.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_consistent</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">file</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span><span class="p">)</span>
+    <span class="n">every</span> <span class="o">=</span> <span class="n">artifacts</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">file</span><span class="p">)</span>
+    <span class="n">dated</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">known</span>
+        <span class="k">for</span> <span class="n">known</span> <span class="ow">in</span> <span class="n">every</span>
+        <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">released</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">known</span><span class="o">.</span><span class="n">released</span> <span class="o">==</span> <span class="n">item</span><span class="o">.</span><span class="n">released</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">dated</span><span class="p">:</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="n">dated</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">zip_known</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">sha256</span> <span class="o">==</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="n">every</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">member_sha256</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
+            <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span> <span class="ow">and</span> <span class="n">zip_known</span>
+        <span class="p">):</span>
+            <span class="c1"># Which vintage the hashes name, a zip hash the registry does</span>
+            <span class="c1"># not know aside.</span>
+            <span class="n">others</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">other</span><span class="o">.</span><span class="n">released</span>
+                <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="n">every</span>
+                <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">other</span><span class="o">.</span><span class="n">member_sha256</span><span class="p">)</span>
+                <span class="ow">and</span> <span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">other</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">zip_known</span><span class="p">)</span>
+            <span class="p">]</span>
+            <span class="n">whose</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"they are the file released </span><span class="si">{</span><span class="n">others</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">if</span> <span class="n">others</span>
+                <span class="k">else</span> <span class="sa">f</span><span class="s2">"its zip hashes to </span><span class="si">{</span><span class="n">known</span><span class="o">.</span><span class="n">sha256</span><span class="si">}</span><span class="s2"> and its member to "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">known</span><span class="o">.</span><span class="n">member_sha256</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the hashes given are not those of the </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">file</span><span class="si">!r}</span><span class="s2"> file released </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">released</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">whose</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="n">named</span> <span class="o">=</span> <span class="n">dated</span>
+    <span class="k">elif</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">named</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">named</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">known</span>
+            <span class="k">for</span> <span class="n">known</span> <span class="ow">in</span> <span class="n">every</span>
+            <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">member_sha256</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">released</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">named</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the hashes given are the </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">file</span><span class="si">!r}</span><span class="s2"> file "</span>
+                <span class="sa">f</span><span class="s2">"released </span><span class="si">{</span><span class="n">named</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">released</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">released</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+    <span class="c1"># Contradictions raise wherever the file comes from; routing applies only</span>
+    <span class="c1"># at the registry's URL.</span>
+    <span class="n">named</span> <span class="o">=</span> <span class="p">[</span><span class="n">known</span> <span class="k">for</span> <span class="n">known</span> <span class="ow">in</span> <span class="n">named</span> <span class="k">if</span> <span class="n">known</span><span class="o">.</span><span class="n">locator</span> <span class="o">==</span> <span class="n">item</span><span class="o">.</span><span class="n">locator</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">named</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">item</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="p">[</span><span class="n">known</span> <span class="k">for</span> <span class="n">known</span> <span class="ow">in</span> <span class="n">named</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">known</span><span class="o">.</span><span class="n">superseded</span><span class="p">]</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="p">(</span><span class="n">current</span> <span class="ow">or</span> <span class="n">named</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">routed</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+        <span class="n">item</span><span class="p">,</span> <span class="n">superseded</span><span class="o">=</span><span class="n">known</span><span class="o">.</span><span class="n">superseded</span><span class="p">,</span> <span class="n">archive</span><span class="o">=</span><span class="n">known</span><span class="o">.</span><span class="n">archive</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">routed</span><span class="p">,</span> <span class="n">known</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_member_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">PurePosixPath</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="s2">".."</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unsafe member name </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_zip_name</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">PurePosixPath</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">locator</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cached</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">directory</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The cached member if every hash of the pin checks in this call, else ``None``.</span>
+
+<span class="sd">    The directory is named by only part of the zip's hash, so with a zip pin</span>
+<span class="sd">    the cached zip is checked against all of it before the member is used.</span>
+<span class="sd">    Reads and adds files but never deletes one.</span>
+<span class="sd">    """</span>
+    <span class="n">member</span> <span class="o">=</span> <span class="n">directory</span> <span class="o">/</span> <span class="n">item</span><span class="o">.</span><span class="n">member</span>
+    <span class="n">archive</span> <span class="o">=</span> <span class="n">directory</span> <span class="o">/</span> <span class="n">_zip_name</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">archive</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">or</span> <span class="n">sha256_of</span><span class="p">(</span><span class="n">archive</span><span class="p">)</span> <span class="o">!=</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">member</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">sha256_of</span><span class="p">(</span><span class="n">member</span><span class="p">)</span> <span class="o">==</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">member</span>
+    <span class="k">elif</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">member</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">member</span>  <span class="c1"># unverified: whatever was stored here</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">archive</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_extract</span><span class="p">(</span><span class="n">archive</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">HashMismatchError</span><span class="p">,</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">BadZipFile</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_from_cache_only</span><span class="p">(</span><span class="n">places</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Artifact</span><span class="p">,</span> <span class="n">Path</span><span class="p">]],</span> <span class="n">refresh</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+    <span class="n">item</span><span class="p">,</span> <span class="n">directory</span> <span class="o">=</span> <span class="n">places</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">what</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">file</span><span class="si">}</span><span class="s2"> file released </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">released</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="n">refresh</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">VintageUnavailableError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"cannot download </span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> again: the Fed no longer serves it and no "</span>
+            <span class="s2">"archive holds it. Any cached copy is kept; load it without "</span>
+            <span class="s2">"refresh=True."</span>
+        <span class="p">)</span>
+    <span class="k">for</span> <span class="n">candidate</span><span class="p">,</span> <span class="n">place</span> <span class="ow">in</span> <span class="n">places</span><span class="p">:</span>
+        <span class="n">cached</span> <span class="o">=</span> <span class="n">_cached</span><span class="p">(</span><span class="n">candidate</span><span class="p">,</span> <span class="n">place</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cached</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">cached</span>
+    <span class="k">raise</span> <span class="n">VintageUnavailableError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> is no longer served by the Fed and has no archived copy, "</span>
+        <span class="sa">f</span><span class="s2">"and no copy in </span><span class="si">{</span><span class="n">directory</span><span class="si">}</span><span class="s2"> matches its pin; load the current "</span>
+        <span class="s2">"vintage instead"</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_download</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">directory</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Download into a staging directory; move into the cache once verified."""</span>
+    <span class="n">directory</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">staging</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">".staging-"</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">directory</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">downloaded</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
+                <span class="n">pooch</span><span class="o">.</span><span class="n">retrieve</span><span class="p">(</span>
+                    <span class="n">url</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
+                    <span class="n">known_hash</span><span class="o">=</span><span class="sa">f</span><span class="s2">"sha256:</span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">sha256</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="n">fname</span><span class="o">=</span><span class="n">_zip_name</span><span class="p">(</span><span class="n">item</span><span class="p">),</span>
+                    <span class="n">path</span><span class="o">=</span><span class="n">staging</span><span class="p">,</span>
+                    <span class="n">downloader</span><span class="o">=</span><span class="n">pooch</span><span class="o">.</span><span class="n">HTTPDownloader</span><span class="p">(</span>
+                        <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"User-Agent"</span><span class="p">:</span> <span class="n">USER_AGENT</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span>
+                    <span class="p">),</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"does not match the known hash"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">):</span>
+                <span class="k">raise</span>
+            <span class="k">raise</span> <span class="n">HashMismatchError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_describe</span><span class="p">(</span><span class="n">item</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}{</span><span class="n">_HINT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+        <span class="n">member</span> <span class="o">=</span> <span class="n">_extract</span><span class="p">(</span><span class="n">downloaded</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">staging</span><span class="p">)</span>
+        <span class="n">directory</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">member</span><span class="p">,</span> <span class="n">directory</span> <span class="o">/</span> <span class="n">item</span><span class="o">.</span><span class="n">member</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">downloaded</span><span class="p">,</span> <span class="n">directory</span> <span class="o">/</span> <span class="n">_zip_name</span><span class="p">(</span><span class="n">item</span><span class="p">))</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">staging</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">directory</span> <span class="o">/</span> <span class="n">item</span><span class="o">.</span><span class="n">member</span>
+
+
+<span class="n">_HINT</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">" The Fed reissues SCF files under the same name. If this is a new release, "</span>
+    <span class="s2">"pass its hash as sha256= once you have checked it, or upgrade fedscf."</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_describe</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"SCF </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">file</span><span class="si">}</span><span class="s2"> file (</span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">)"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_directory</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One directory per pin, so vintages never share a cache path."""</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cache_dir</span><span class="p">()</span>
+    <span class="n">stem</span> <span class="o">=</span> <span class="n">_zip_name</span><span class="p">(</span><span class="n">item</span><span class="p">)</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">".zip"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span><span class="p">:</span>
+        <span class="n">pin</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">sha256</span><span class="p">[:</span><span class="mi">16</span><span class="p">]</span>
+    <span class="k">elif</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span><span class="p">:</span>
+        <span class="n">pin</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"member-</span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span><span class="p">[:</span><span class="mi">16</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Nothing to check, so keep each source and release apart.</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">released</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+        <span class="n">pin</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"unverified-</span><span class="si">{</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">base</span> <span class="o">/</span> <span class="n">stem</span> <span class="o">/</span> <span class="n">pin</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_extract</span><span class="p">(</span><span class="n">zip_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">directory</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write the zip's Stata member to ``directory`` once its hash is confirmed.</span>
+
+<span class="sd">    The member is written to a temporary file and moved into place only if it</span>
+<span class="sd">    matches ``member_sha256``; a mismatch leaves ``directory`` as it was.</span>
+<span class="sd">    """</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">member</span>
+    <span class="n">_check_member_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">directory</span> <span class="o">/</span> <span class="n">name</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">member_sha256</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">zip_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">archive</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">archive</span><span class="o">.</span><span class="n">namelist</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">zip_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> has no member </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; it holds </span><span class="si">{</span><span class="n">archive</span><span class="o">.</span><span class="n">namelist</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+        <span class="n">handle</span><span class="p">,</span> <span class="n">temporary</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span><span class="nb">dir</span><span class="o">=</span><span class="n">directory</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">".part"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">handle</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">,</span> <span class="n">archive</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">as</span> <span class="n">member</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="nb">iter</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">member</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">_CHUNK_BYTES</span><span class="p">),</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
+                    <span class="n">digest</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                    <span class="n">out</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+            <span class="n">actual</span> <span class="o">=</span> <span class="n">digest</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">actual</span> <span class="o">!=</span> <span class="n">expected</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">HashMismatchError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_describe</span><span class="p">(</span><span class="n">item</span><span class="p">)</span><span class="si">}</span><span class="s2">: SHA256 hash of member </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> does not "</span>
+                    <span class="sa">f</span><span class="s2">"match the known hash: expected </span><span class="si">{</span><span class="n">expected</span><span class="si">}</span><span class="s2"> but got </span><span class="si">{</span><span class="n">actual</span><span class="si">}</span><span class="s2">."</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_HINT</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">temporary</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">temporary</span><span class="p">):</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">temporary</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">target</span>
+</pre></div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Max Ghenis
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

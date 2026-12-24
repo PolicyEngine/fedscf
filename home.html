@@ -1,197 +1,554 @@
 
 <!DOCTYPE html>
 
-<html>
+
+<html lang="en" data-content_root="./" >
+
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>scf documentation &#8212; scf documentation</title>
-    
-  <link rel="stylesheet" href="_static/css/index.f658d18f9b420779cfdf24aa0a7e2d77.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    
-  <link rel="stylesheet"
-    href="_static/vendor/fontawesome/5.13.0/css/all.min.css">
-  <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="_static/vendor/fontawesome/5.13.0/webfonts/fa-solid-900.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="_static/vendor/fontawesome/5.13.0/webfonts/fa-brands-400.woff2">
+    <title>fedscf &#8212; fedscf</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
 
-    
-      
-  <link rel="stylesheet"
-    href="_static/vendor/open-sans_all/1.44.1/index.css">
-  <link rel="stylesheet"
-    href="_static/vendor/lato_latin-ext/1.44.1/index.css">
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
 
-    
-    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
-    <link rel="stylesheet" href="_static/sphinx-book-theme.40e2e510f6b7d1648584402491bb10fe.css" type="text/css" />
-    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css" />
-    <link rel="stylesheet" type="text/css" href="_static/copybutton.css" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.css" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css" />
-    <link rel="stylesheet" type="text/css" href="_static/panels-main.c949a650a448cc0ae9fd3441c0e17fb0.css" />
-    <link rel="stylesheet" type="text/css" href="_static/panels-variables.06eb56fa6e07937060861dad626602ad.css" />
-    
-  <link rel="preload" as="script" href="_static/js/index.d3f166471bb80abb5163.js">
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
 
-    <script id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
-    <script src="_static/jquery.js"></script>
-    <script src="_static/underscore.js"></script>
-    <script src="_static/doctools.js"></script>
-    <script src="_static/togglebutton.js"></script>
-    <script src="_static/clipboard.min.js"></script>
-    <script src="_static/copybutton.js"></script>
-    <script >var togglebuttonSelector = '.toggle, .admonition.dropdown, .tag_hide_input div.cell_input, .tag_hide-input div.cell_input, .tag_hide_output div.cell_output, .tag_hide-output div.cell_output, .tag_hide_cell.cell, .tag_hide-cell.cell';</script>
-    <script src="_static/sphinx-book-theme.d31b09fe5c1d09cb49b26a786de4a05d.js"></script>
-    <script async="async" src="https://unpkg.com/thebelab@latest/lib/index.js"></script>
-    <script >
-        const thebe_selector = ".thebe"
-        const thebe_selector_input = "pre"
-        const thebe_selector_output = ".output"
-    </script>
-    <script async="async" src="_static/sphinx-thebe.js"></script>
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'home';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="docsearch:language" content="en" />
-
-
-
+    <link rel="next" title="Methods and invariants" href="methods.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
   </head>
-  <body data-spy="scroll" data-target="#bd-toc-nav" data-offset="80">
-    
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
 
-    <div class="container-xl">
-      <div class="row">
-          
-<div class="col-12 col-md-3 bd-sidebar site-navigation show" id="site-navigation">
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
     
-        <div class="navbar-brand-box">
-<a class="navbar-brand text-wrap" href="index.html">
-  
-  
-  <h1 class="site-logo" id="site-title">scf documentation</h1>
-  
-</a>
-</div><form class="bd-search d-flex align-items-center" action="search.html" method="get">
-  <i class="icon fas fa-search"></i>
-  <input type="search" class="form-control" name="q" id="search-input" placeholder="Search this book..." aria-label="Search this book..." autocomplete="off" >
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
-<nav class="bd-links" id="bd-docs-nav" aria-label="Main navigation">
-    <ul class="nav sidenav_l1">
- <li class="toctree-l1 current active">
-  <a class="reference internal" href="#">
-   scf documentation
-  </a>
- </li>
-</ul>
-</nav> <!-- To handle the deprecated key -->
+  </dialog>
 
-<div class="navbar_extra_footer">
-  Powered by <a href="https://jupyterbook.org">Jupyter Book</a>
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
 </div>
 
-</div>
-
-
-          
-
-
-          
-<main class="col py-md-3 pl-md-4 bd-content overflow-auto" role="main">
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
     
-    <div class="row topbar fixed-top container-xl">
-    <div class="col-12 col-md-3 bd-topbar-whitespace site-navigation show">
-    </div>
-    <div class="col pl-2 topbar-main">
-        
-        <button id="navbar-toggler" class="navbar-toggler ml-0" type="button" data-toggle="collapse"
-            data-toggle="tooltip" data-placement="bottom" data-target=".site-navigation" aria-controls="navbar-menu"
-            aria-expanded="true" aria-label="Toggle navigation" aria-controls="site-navigation"
-            title="Toggle navigation" data-toggle="tooltip" data-placement="left">
-            <i class="fas fa-bars"></i>
-            <i class="fas fa-arrow-left"></i>
-            <i class="fas fa-arrow-up"></i>
-        </button>
-        
-        
-<div class="dropdown-buttons-trigger">
-    <button id="dropdown-buttons-trigger" class="btn btn-secondary topbarbtn" aria-label="Download this page"><i
-            class="fas fa-download"></i></button>
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
 
-    <div class="dropdown-buttons">
-        <!-- ipynb file if we had a myst markdown file -->
-        
-        <!-- Download raw file -->
-        <a class="dropdown-buttons" href="_sources/home.md"><button type="button"
-                class="btn btn-secondary topbarbtn" title="Download source file" data-toggle="tooltip"
-                data-placement="left">.md</button></a>
-        <!-- Download PDF via print -->
-        <button type="button" id="download-print" class="btn btn-secondary topbarbtn" title="Print to PDF"
-            onClick="window.print()" data-toggle="tooltip" data-placement="left">.pdf</button>
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
     </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
 </div>
 
-        <!-- Source interaction buttons -->
+    </header>
+  
 
-<div class="dropdown-buttons-trigger">
-    <button id="dropdown-buttons-trigger" class="btn btn-secondary topbarbtn"
-        aria-label="Connect with source repository"><i class="fab fa-github"></i></button>
-    <div class="dropdown-buttons sourcebuttons">
-        <a class="repository-button"
-            href="https://github.com/PSLmodels/scf"><button type="button" class="btn btn-secondary topbarbtn"
-                data-toggle="tooltip" data-placement="left" title="Source repository"><i
-                    class="fab fa-github"></i>repository</button></a>
-        <a class="issues-button"
-            href="https://github.com/PSLmodels/scf/issues/new?title=Issue%20on%20page%20%2Fhome.html&body=Your%20issue%20content%20here."><button
-                type="button" class="btn btn-secondary topbarbtn" data-toggle="tooltip" data-placement="left"
-                title="Open an issue"><i class="fas fa-lightbulb"></i>open issue</button></a>
-        <a class="edit-button" href="https://github.com/PSLmodels/scf/edit/main/docs/home.md"><button
-                type="button" class="btn btn-secondary topbarbtn" data-toggle="tooltip" data-placement="left"
-                title="Edit this page"><i class="fas fa-pencil-alt"></i>suggest edit</button></a>
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="#">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">fedscf</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1 current active">
+                <a class="reference internal" href="#">
+                    fedscf
+                </a>
+            </li>
+        </ul>
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="methods.html">Methods and invariants</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
+</ul>
+
     </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/edit/main/docs/home.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/issues/new?title=Issue%20on%20page%20%2Fhome.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
 </div>
 
 
-        <!-- Full screen (wrap in <a> to have style consistency -->
-        <a class="full-screen-button"><button type="button" class="btn btn-secondary topbarbtn" data-toggle="tooltip"
-                data-placement="bottom" onclick="toggleFullScreen()" aria-label="Fullscreen mode"
-                title="Fullscreen mode"><i
-                    class="fas fa-expand"></i></button></a>
 
-        <!-- Launch buttons -->
 
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/home.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
     </div>
+  
+</div>
+</div>
+              
+              
 
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>fedscf</h1>
     <!-- Table of contents -->
-    <div class="d-none d-md-block col-md-2 bd-toc show">
-        
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick start</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-you-get">What you get</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dollars-and-vintages">Dollars and vintages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checks-against-the-fed-s-numbers">Checks against the Fed’s numbers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#microcosm-manifest-fields">Microcosm manifest fields</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#command-line">Command line</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moving-from-scf-0-1">Moving from <code class="docutils literal notranslate"><span class="pre">scf</span></code> 0.1</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development">Development</a></li>
+</ul>
+            </nav>
+        </div>
     </div>
 </div>
-    <div id="main-content" class="row">
-        <div class="col-12 col-md-9 pl-md-3 pr-md-0">
-        
-              <div>
-                
-  <div class="section" id="scf-documentation">
-<h1><code class="docutils literal notranslate"><span class="pre">scf</span></code> documentation<a class="headerlink" href="#scf-documentation" title="Permalink to this headline">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">scf</span></code> is a Python package for working with Survey of Consumer Finances microdata.</p>
-<p>Install via:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">git</span><span class="o">+</span><span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="o">.</span><span class="n">com</span><span class="o">/</span><span class="n">PSLmodels</span><span class="o">/</span><span class="n">scf</span><span class="o">.</span><span class="n">git</span>
-</pre></div>
-</div>
-<p>Try it with:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">scf</span>
 
-<span class="n">scf</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">years</span><span class="o">=</span><span class="p">[</span><span class="mi">2016</span><span class="p">,</span> <span class="mi">2019</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;income&#39;</span><span class="p">,</span> <span class="s1">&#39;networth&#39;</span><span class="p">])</span>
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="fedscf">
+<h1>fedscf<a class="headerlink" href="#fedscf" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">fedscf</span></code> loads the Federal Reserve’s <a class="reference external" href="https://www.federalreserve.gov/econres/scfindex.htm">Survey of Consumer Finances</a> (SCF) public microdata in Python, for every wave from 1989 to 2025. It pins the hash of each file the Fed publishes, refuses a download that does not match, reads every wave into one layout, and computes standard errors by the Fed’s own method.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">fedscf</span></code> is not on PyPI yet. Install it from this repository:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/PolicyEngine/fedscf
 </pre></div>
 </div>
-<p>This will return a <code class="docutils literal notranslate"><span class="pre">pandas</span></code> <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code> with columns for
-<code class="docutils literal notranslate"><span class="pre">income</span></code>, <code class="docutils literal notranslate"><span class="pre">networth</span></code>, <code class="docutils literal notranslate"><span class="pre">year</span></code>, and <code class="docutils literal notranslate"><span class="pre">wgt</span></code> (the survey weight).</p>
+</section>
+<section id="quick-start">
+<h2>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">fedscf</span>
+
+<span class="n">scf</span> <span class="o">=</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">load_summary</span><span class="p">(</span><span class="mi">2025</span><span class="p">,</span> <span class="p">[</span><span class="s2">"networth"</span><span class="p">,</span> <span class="s2">"income"</span><span class="p">])</span>
+<span class="n">weights</span> <span class="o">=</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">load_replicate_weights</span><span class="p">(</span><span class="mi">2025</span><span class="p">)</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="n">scf</span><span class="p">,</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="s2">"networth"</span><span class="p">),</span> <span class="n">weights</span><span class="p">)</span>
+<span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">estimate</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">standard_error</span><span class="p">)</span>
+<span class="c1"># (215916, 6589): the report's Table 2 prints 215.9 thousand (6.4)</span>
+</pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">load_summary</span></code> reads the Summary Extract Public Data, the file behind the Fed’s triennial report. <code class="docutils literal notranslate"><span class="pre">load_full</span></code> reads the full public data set (about 5,000 variables; pass <code class="docutils literal notranslate"><span class="pre">columns</span></code>), and <code class="docutils literal notranslate"><span class="pre">join</span></code> matches the two row for row:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">full</span> <span class="o">=</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">load_full</span><span class="p">(</span><span class="mi">2025</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x5729"</span><span class="p">,</span> <span class="s2">"x3014"</span><span class="p">])</span>
+<span class="n">both</span> <span class="o">=</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">scf</span><span class="p">,</span> <span class="n">full</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="what-you-get">
+<h2>What you get<a class="headerlink" href="#what-you-get" title="Link to this heading">#</a></h2>
+<p><strong>One layout for every wave.</strong> Each reader returns <code class="docutils literal notranslate"><span class="pre">yy1</span></code> (family), <code class="docutils literal notranslate"><span class="pre">y1</span></code> (record), <code class="docutils literal notranslate"><span class="pre">implicate</span></code> (1 to 5) and <code class="docutils literal notranslate"><span class="pre">wgt</span></code>, then the variables you asked for, with lower-case names. <code class="docutils literal notranslate"><span class="pre">wgt</span></code> sums to the number of families over the rows returned. The Fed’s files differ from wave to wave in ways that break naive code:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">yy1</span></code> is stored as a 16-bit integer and exceeds 3,276 in every wave, so <code class="docutils literal notranslate"><span class="pre">y1</span> <span class="pre">-</span> <span class="pre">yy1</span> <span class="pre">*</span> <span class="pre">10</span></code> overflows unless widened first. Done naively on the 2022 extract, the filter for the first implicate keeps 3,270 of 4,595 families.</p></li>
+<li><p>The 1989 files name the identifiers <code class="docutils literal notranslate"><span class="pre">x1</span></code> and <code class="docutils literal notranslate"><span class="pre">xx1</span></code>.</p></li>
+<li><p>Older full files and several replicate-weight files use upper-case names.</p></li>
+</ul>
+<p><strong>Implicates.</strong> Each family appears five times, once per implicate of the multiple imputation. <code class="docutils literal notranslate"><span class="pre">implicates=</span></code> keeps a subset and rescales <code class="docutils literal notranslate"><span class="pre">wgt</span></code> so the population stays the same; <code class="docutils literal notranslate"><span class="pre">implicates=1</span></code> gives each row its full-file weight <code class="docutils literal notranslate"><span class="pre">x42001</span></code>.</p>
+<p><strong>Verified downloads.</strong> <code class="docutils literal notranslate"><span class="pre">registry.json</span></code> lists the zip and Stata member SHA-256 of all 39 current files (summary extract, full data set and replicate weights for 13 waves) plus 27 earlier summary extracts. Every load checks both hashes, the zip’s and the Stata file’s, whether the files were just downloaded or found in the cache. A cached Stata file that no longer matches is extracted again from its cached zip when the zip still matches. Otherwise the file is downloaded again, and a download that does not match raises <code class="docutils literal notranslate"><span class="pre">fedscf.HashMismatchError</span></code> and leaves the cache as it was. An earlier release that no archive holds cannot be downloaded again: if its cached copy no longer matches, loading it raises <code class="docutils literal notranslate"><span class="pre">fedscf.VintageUnavailableError</span></code>. Hashes you pass to <code class="docutils literal notranslate"><span class="pre">fetch</span></code> select a registry file only when they all match it, and then both its hashes are checked. Otherwise they are checked as given against the Fed’s current URL, so a member hash alone checks only the member; with a release date, hashes that match no file of that date raise. Files are cached under <code class="docutils literal notranslate"><span class="pre">~/.cache/fedscf</span></code> (macOS: <code class="docutils literal notranslate"><span class="pre">~/Library/Caches/fedscf</span></code>), or under <code class="docutils literal notranslate"><span class="pre">$FEDSCF_CACHE</span></code>. Keep the zips there: a cached Stata file whose zip is gone is downloaded again.</p>
+<p><strong>Standard errors.</strong> <code class="docutils literal notranslate"><span class="pre">fedscf.estimate</span></code> follows the codebook’s <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> macro and the Fed’s <a class="reference external" href="https://www.federalreserve.gov/econres/files/Standard_Error_Documentation.pdf">standard error note</a>: the estimate is the mean of the five per-implicate estimates, the sampling variance comes from the 999 bootstrap replicate weights applied to the first implicate, and the total variance is the sampling variance plus 6/5 of the variance across implicates. Filter the rows to estimate for a subpopulation, as <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> does with <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code>; an implicate the filter empties still counts. Estimate one wave at a time: <code class="docutils literal notranslate"><span class="pre">estimate</span></code> refuses rows of two waves, and replicate weights from another wave than the data’s. It reads the wave from the <code class="docutils literal notranslate"><span class="pre">year</span></code> column <code class="docutils literal notranslate"><span class="pre">load</span></code> adds, or from the record fedscf keeps in <code class="docutils literal notranslate"><span class="pre">frame.attrs</span></code>. pandas merges and concatenations drop that record, so after one, keep <code class="docutils literal notranslate"><span class="pre">year</span></code>, or check the wave yourself; and pass <code class="docutils literal notranslate"><span class="pre">implicates=</span></code> if a filter has left fewer than five implicates. <code class="docutils literal notranslate"><span class="pre">fedscf.meanit</span></code> reproduces the macro itself, including its branch without <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code>, which divides by one population throughout: for median net worth in 2025 it gives a standard error of <span class="math notranslate nohighlight">\(6,590.62 where `estimate` gives \)</span>6,589.12. <code class="docutils literal notranslate"><span class="pre">fedscf.pool</span></code> is the combining step on its own, for regressions or anything else estimated once per implicate.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fedscf</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="n">scf</span><span class="p">,</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"income"</span><span class="p">),</span> <span class="n">weights</span><span class="p">)</span>
+<span class="n">fedscf</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="n">scf</span><span class="p">[</span><span class="n">scf</span><span class="p">[</span><span class="s2">"networth"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">],</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="s2">"income"</span><span class="p">),</span> <span class="n">weights</span><span class="p">)</span>
+<span class="n">stacked</span> <span class="o">=</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">load</span><span class="p">([</span><span class="mi">2022</span><span class="p">,</span> <span class="mi">2025</span><span class="p">],</span> <span class="s2">"income"</span><span class="p">)</span>
+<span class="n">fedscf</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="n">stacked</span><span class="p">[</span><span class="n">stacked</span><span class="p">[</span><span class="s2">"year"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2025</span><span class="p">],</span> <span class="n">fedscf</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"income"</span><span class="p">),</span> <span class="n">weights</span><span class="p">)</span>
+<span class="n">fedscf</span><span class="o">.</span><span class="n">meanit</span><span class="p">(</span><span class="n">scf</span><span class="p">,</span> <span class="s2">"networth"</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span><span class="o">.</span><span class="n">median</span><span class="o">.</span><span class="n">standard_error</span>  <span class="c1"># 6590.62</span>
+<span class="n">fedscf</span><span class="o">.</span><span class="n">pool</span><span class="p">(</span><span class="n">per_implicate_coefficients</span><span class="p">,</span> <span class="n">per_implicate_variances</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="dollars-and-vintages">
+<h2>Dollars and vintages<a class="headerlink" href="#dollars-and-vintages" title="Link to this heading">#</a></h2>
+<p>The Fed reissues files under the same names. Each time it publishes a wave, it restates every earlier wave’s summary extract in the new wave’s dollars: since 2026-10-09 all extracts are in 2025 dollars, and before that they were in 2022 dollars. It also reissues files to correct them, as on 2026-11-18. A load records what it read in <code class="docutils literal notranslate"><span class="pre">frame.attrs[&quot;fedscf&quot;]</span></code>, including <code class="docutils literal notranslate"><span class="pre">released</span></code> and <code class="docutils literal notranslate"><span class="pre">dollar_year</span></code>. To reproduce an earlier analysis, pin the vintage:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fedscf</span><span class="o">.</span><span class="n">load_summary</span><span class="p">(</span><span class="mi">2022</span><span class="p">,</span> <span class="p">[</span><span class="s2">"networth"</span><span class="p">],</span> <span class="n">released</span><span class="o">=</span><span class="s2">"2024-04-03"</span><span class="p">)</span>  <span class="c1"># 2022 dollars</span>
+<span class="n">fedscf</span><span class="o">.</span><span class="n">load_summary</span><span class="p">(</span>  <span class="c1"># the same file, by its hash</span>
+    <span class="mi">2022</span><span class="p">,</span>
+    <span class="p">[</span><span class="s2">"networth"</span><span class="p">],</span>
+    <span class="n">sha256</span><span class="o">=</span><span class="s2">"3bb4d890ae2463ff6039ec7692e375f544dd98a55a37ca2cb2340354b9cc9d80"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The restatement multiplies every dollar value by the CPI ratio except values of exactly -1 or -2, which a few variables hold in a few rows and which stay as they were. In the releases from 2023-10-18 to 2026-10-09, <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code> was converted to newer dollars twice for every wave but the newest. The Fed’s 2026-11-18 reissue corrects it and changes nothing else. <code class="docutils literal notranslate"><span class="pre">load_summary</span></code> warns when it returns <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code> from an affected release; <a class="reference external" href="https://policyengine.github.io/fedscf/methods.html">methods</a> has the details.</p>
+<p>Superseded vintages download from the Internet Archive’s copy of the Fed’s URL. The Archive holds no copy of the 2026-10-09 extracts, so that vintage loads only from a cache that already has it, and otherwise raises <code class="docutils literal notranslate"><span class="pre">fedscf.VintageUnavailableError</span></code>. The same routing applies to an <code class="docutils literal notranslate"><span class="pre">Artifact</span></code> rebuilt from a manifest entry, which does not record it, verified or not. A hash this package does not know is checked against the Fed’s current file, so a new reissue can be pinned before <code class="docutils literal notranslate"><span class="pre">fedscf</span></code> is updated; hashes that cannot be the file asked for (another wave’s, another vintage’s under a release date, or a zip and a member of different files) raise before any download. <code class="docutils literal notranslate"><span class="pre">fedscf</span> <span class="pre">verify</span></code> compares the Fed’s current files with the pins, and a weekly CI job runs it.</p>
+</section>
+<section id="checks-against-the-fed-s-numbers">
+<h2>Checks against the Fed’s numbers<a class="headerlink" href="#checks-against-the-fed-s-numbers" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">fed</span></code> downloads the Fed’s files and checks, among other things, that:</p>
+<ul class="simple">
+<li><p>for all 13 waves, median and mean net worth and income match the Fed’s tables computed from the public data, to the last printed digit. Those tables take the median of the five implicates stacked, which <code class="docutils literal notranslate"><span class="pre">fedscf.weighted_quantile(scf[&quot;networth&quot;],</span> <span class="pre">scf[&quot;wgt&quot;],</span> <span class="pre">0.5)</span></code> reproduces; <code class="docutils literal notranslate"><span class="pre">fedscf.estimate</span></code> averages the five implicate medians, as <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> does;</p></li>
+<li><p>for all 13 waves, the summary and full files join one to one on <code class="docutils literal notranslate"><span class="pre">(yy1,</span> <span class="pre">y1)</span></code>, the extract’s <code class="docutils literal notranslate"><span class="pre">wgt</span></code> equals the full file’s <code class="docutils literal notranslate"><span class="pre">x42001</span> <span class="pre">/</span> <span class="pre">5</span></code> exactly, and each of the 999 replicate weights sums to the population within 0.1 percent;</p></li>
+<li><p>2022 and 2025 estimates and standard errors fall within 1 and 10 percent of those in the Fed’s report. The report uses internal data, which hold families the public files omit (7 in each of 2022 and 2025, those at or above the Forbes 400 threshold) and values the public files blur, so its means run higher.</p></li>
+</ul>
+</section>
+<section id="microcosm-manifest-fields">
+<h2>Microcosm manifest fields<a class="headerlink" href="#microcosm-manifest-fields" title="Link to this heading">#</a></h2>
+<p>Registry entries use the field names of the artifact entries in Microcosm’s source-stage manifest (<code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">format</span></code>, <code class="docutils literal notranslate"><span class="pre">vintage</span></code>, <code class="docutils literal notranslate"><span class="pre">locator</span></code>, <code class="docutils literal notranslate"><span class="pre">member</span></code>, <code class="docutils literal notranslate"><span class="pre">sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">member_sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">expected_rows</span></code>, <code class="docutils literal notranslate"><span class="pre">size_bytes</span></code>). <code class="docutils literal notranslate"><span class="pre">Artifact.manifest_entry()</span></code> writes one; <code class="docutils literal notranslate"><span class="pre">Artifact.from_manifest()</span></code> reads one.</p>
+</section>
+<section id="command-line">
+<h2>Command line<a class="headerlink" href="#command-line" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>fedscf<span class="w"> </span>list<span class="w"> </span>--wave<span class="w"> </span><span class="m">2025</span><span class="w">          </span><span class="c1"># pinned files</span>
+fedscf<span class="w"> </span>fetch<span class="w"> </span><span class="m">2025</span><span class="w"> </span>full<span class="w">           </span><span class="c1"># download, verify, print the Stata path</span>
+fedscf<span class="w"> </span>verify<span class="w">                    </span><span class="c1"># re-download current files and compare with the pins</span>
+fedscf<span class="w"> </span>pin<span class="w"> </span><span class="m">2025</span><span class="w"> </span>summary<span class="w"> </span>--released<span class="w"> </span><span class="m">2026</span>-11-18<span class="w"> </span>--dollar-year<span class="w"> </span><span class="m">2025</span><span class="w">  </span><span class="c1"># registry entry for what the Fed serves now</span>
+</pre></div>
+</div>
+</section>
+<section id="moving-from-scf-0-1">
+<h2>Moving from <code class="docutils literal notranslate"><span class="pre">scf</span></code> 0.1<a class="headerlink" href="#moving-from-scf-0-1" title="Link to this heading">#</a></h2>
+<p>This repository’s earlier package (in <code class="docutils literal notranslate"><span class="pre">PSLmodels/scf</span></code> until 2026-10-09), imported as <code class="docutils literal notranslate"><span class="pre">scf</span></code>, read only the summary extract through functions microdf no longer exports. <code class="docutils literal notranslate"><span class="pre">fedscf.load(years,</span> <span class="pre">columns)</span></code> replaces <code class="docutils literal notranslate"><span class="pre">scf.load</span></code>. It returns <code class="docutils literal notranslate"><span class="pre">year</span></code> and the identifier columns for every call, and reads 2022 and 2025 as well. <code class="docutils literal notranslate"><span class="pre">as_microdataframe</span></code> is not carried over.</p>
+</section>
+<section id="development">
+<h2>Development<a class="headerlink" href="#development" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                           </span><span class="c1"># offline tests, about a minute</span>
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"fed and not archive"</span><span class="w">  </span><span class="c1"># against the Fed's files (downloads about 520 MB)</span>
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span>archive<span class="w">                </span><span class="c1"># superseded extracts from the Internet Archive</span>
+</pre></div>
+</div>
+<p>The SCF is produced by the Board of Governors of the Federal Reserve System. This package is not affiliated with the Fed.</p>
+</section>
+<div class="toctree-wrapper compound">
+</div>
+</section>
 
     <script type="text/x-thebe-config">
     {
@@ -205,7 +562,7 @@
             mode: "python"
         },
         kernelOptions: {
-            kernelName: "python3",
+            name: "python3",
             path: "./."
         },
         predefinedOutput: true
@@ -213,36 +570,104 @@
     </script>
     <script>kernelName = 'python3'</script>
 
-              </div>
+                </article>
               
-        </div>
-    </div>
-    
-    
-    <div class='prev-next-bottom'>
-        
 
-    </div>
-    <footer class="footer mt-5 mt-md-0">
-    <div class="container">
-      <p>
-        
-          By Max Ghenis<br/>
-        
-            &copy; Copyright 2020.<br/>
-      </p>
-    </div>
-  </footer>
-</main>
-
-
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="right-next"
+       href="methods.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Methods and invariants</p>
       </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick start</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-you-get">What you get</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dollars-and-vintages">Dollars and vintages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checks-against-the-fed-s-numbers">Checks against the Fed’s numbers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#microcosm-manifest-fields">Microcosm manifest fields</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#command-line">Command line</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#moving-from-scf-0-1">Moving from <code class="docutils literal notranslate"><span class="pre">scf</span></code> 0.1</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development">Development</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Max Ghenis
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
     </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
 
-    
-  <script src="_static/js/index.d3f166471bb80abb5163.js"></script>
-
-
-    
+  <footer class="bd-footer">
+  </footer>
   </body>
 </html>

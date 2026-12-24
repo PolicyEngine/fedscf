@@ -1,0 +1,686 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Methods and invariants &#8212; fedscf</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'methods';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="API reference" href="api.html" />
+    <link rel="prev" title="fedscf" href="home.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="home.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">fedscf</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="home.html">
+                    fedscf
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Methods and invariants</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/edit/main/docs/methods.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/issues/new?title=Issue%20on%20page%20%2Fmethods.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/methods.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Methods and invariants</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-fed-s-files">The Fed’s files</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vintages-of-the-summary-extract">Vintages of the summary extract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-defect-in-nhnfin-corrected-on-2026-11-18">A defect in <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code>, corrected on 2026-11-18</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#standard-errors">Standard errors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#invariants">Invariants</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="methods-and-invariants">
+<h1>Methods and invariants<a class="headerlink" href="#methods-and-invariants" title="Link to this heading">#</a></h1>
+<section id="the-fed-s-files">
+<h2>The Fed’s files<a class="headerlink" href="#the-fed-s-files" title="Link to this heading">#</a></h2>
+<p>The Fed publishes three Stata files for each wave, each a single <code class="docutils literal notranslate"><span class="pre">.dta</span></code> inside a zip:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Zip</p></th>
+<th class="head"><p>Rows</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Summary extract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scfpYYYYs.zip</span></code></p></td>
+<td><p>5 per family</p></td>
+<td><p>about 360 derived variables used in the Fed’s report, including <code class="docutils literal notranslate"><span class="pre">wgt</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Full public data set</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scfYYYYs.zip</span></code> (<code class="docutils literal notranslate"><span class="pre">scfYYs.zip</span></code> through 2001)</p></td>
+<td><p>5 per family</p></td>
+<td><p>about 5,000 survey variables <code class="docutils literal notranslate"><span class="pre">x1</span></code>… and their imputation flags <code class="docutils literal notranslate"><span class="pre">j1</span></code>…</p></td>
+</tr>
+<tr class="row-even"><td><p>Replicate weights</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scfYYYYrw1s.zip</span></code> (<code class="docutils literal notranslate"><span class="pre">scfYYrw1s.zip</span></code> through 1998)</p></td>
+<td><p>1 per family</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">wt1b1</span></code>-<code class="docutils literal notranslate"><span class="pre">wt1b999</span></code> and <code class="docutils literal notranslate"><span class="pre">mm1</span></code>-<code class="docutils literal notranslate"><span class="pre">mm999</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The registry records, for each file, the Fed’s “Last updated” date and the SHA-256 of the zip and of the Stata member. Pins for the current full and replicate-weight files were computed from downloads on 2026-10-09, and for the current summary extracts on 2026-12-16. Earlier summary extracts were downloaded when they were current or recovered from the Internet Archive’s captures of the same URLs; each was checked against its successor, value for value.</p>
+</section>
+<section id="vintages-of-the-summary-extract">
+<h2>Vintages of the summary extract<a class="headerlink" href="#vintages-of-the-summary-extract" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Released</p></th>
+<th class="head"><p>Dollars</p></th>
+<th class="head"><p>Archive copies pinned</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2023-10-18</p></td>
+<td><p>2022</p></td>
+<td><p>2019, 2022</p></td>
+</tr>
+<tr class="row-odd"><td><p>2024-04-03</p></td>
+<td><p>2022</p></td>
+<td><p>every wave from 1989 to 2022</p></td>
+</tr>
+<tr class="row-even"><td><p>2026-10-09</p></td>
+<td><p>2025</p></td>
+<td><p>none: pinned, but the Internet Archive holds no copy</p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-11-18</p></td>
+<td><p>2025</p></td>
+<td><p>current</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The 2026 releases restate every earlier wave in 2025 dollars. Comparing the 2024-04-03 extract of each wave from 1989 to 2022 with the current (2026-11-18) one, variable by variable:</p>
+<ul class="simple">
+<li><p>180 to 211 variables a wave are unchanged, among them the weight, the identifiers, the categorical variables and the payment-to-income ratios <code class="docutils literal notranslate"><span class="pre">pirtotal</span></code>, <code class="docutils literal notranslate"><span class="pre">pirmort</span></code>, <code class="docutils literal notranslate"><span class="pre">pircons</span></code> and <code class="docutils literal notranslate"><span class="pre">pirrev</span></code>. The ratios match to within 4 parts in 10^16: they were recomputed, so rounded differently, in 1989, 2007, 2013 and 2019;</p></li>
+<li><p>the other 135 to 152 are multiplied by 4789/4376, the ratio of the September CPI-U-RS for 2025 and 2022 in the Fed’s <code class="docutils literal notranslate"><span class="pre">bulletin.macro.txt</span></code>, to within one part in a million, except that values of exactly -1 or -2 are left as they were. These occur in <code class="docutils literal notranslate"><span class="pre">houses</span></code>, <code class="docutils literal notranslate"><span class="pre">homeeq</span></code>, <code class="docutils literal notranslate"><span class="pre">nfin</span></code>, <code class="docutils literal notranslate"><span class="pre">kgbus</span></code>, <code class="docutils literal notranslate"><span class="pre">kgstmf</span></code> and <code class="docutils literal notranslate"><span class="pre">kgtotal</span></code>: 4 to 43 values a wave, in 4 to 31 rows, since a row can hold several;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nhnfin</span></code> in waves before 2022 differs because the 2024 release had converted it twice (next section);</p></li>
+<li><p>five variables are new in 2026: <code class="docutils literal notranslate"><span class="pre">mpdebt</span></code>, <code class="docutils literal notranslate"><span class="pre">mpsave</span></code>, <code class="docutils literal notranslate"><span class="pre">mpspend</span></code>, <code class="docutils literal notranslate"><span class="pre">totspendnh</span></code> and <code class="docutils literal notranslate"><span class="pre">vacation</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">tests/test_fed_data.py</span></code> (<code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">archive</span></code>) checks this for all 12 waves and pins the -1 and -2 values by wave and variable, and the rows holding them by wave. The 2026-10-09 release, which the Internet Archive does not hold, differed from the current one only in <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code>: compared with copies downloaded on 2026-10-09, the 2026-11-18 release changes <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code> in every wave before 2025 and nothing else, and its 2025 extract holds the same values. The 2024-04-03 release had added <code class="docutils literal notranslate"><span class="pre">emergwork</span></code> to the 2019 and 2022 extracts and revised a few of their values.</p>
+</section>
+<section id="a-defect-in-nhnfin-corrected-on-2026-11-18">
+<h2>A defect in <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code>, corrected on 2026-11-18<a class="headerlink" href="#a-defect-in-nhnfin-corrected-on-2026-11-18" title="Link to this heading">#</a></h2>
+<p>The Fed’s macro defines <code class="docutils literal notranslate"><span class="pre">NHNFIN=NFIN-HOUSES</span></code>. In the 2023-10-18, 2024-04-03 and 2026-10-09 releases that held only for the release’s newest wave. For every earlier wave a release restated in newer dollars, <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code> was that difference times the wave’s CPI factor, so the conversion had been applied twice: by 4789/1898 = 2.52 for 1989 in the 2026-10-09 files, 4789/4376 = 1.09 for 2022. Against the 2024-04-03 release, the 2026-10-09 release therefore multiplied <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code> by (4789/4376)^2 = 1.198 rather than 4789/4376. The 2026-11-18 reissue corrects it: <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code> equals <code class="docutils literal notranslate"><span class="pre">nfin</span> <span class="pre">-</span> <span class="pre">houses</span></code> in every wave to the cent, except for six families, one each in 2001, 2013 and 2016 and three in 2010, whose <code class="docutils literal notranslate"><span class="pre">houses</span></code> is -1, a value the restatement left as it was; they differ by <span class="math notranslate nohighlight">\(0.35 to \)</span>0.83. <code class="docutils literal notranslate"><span class="pre">load_summary</span></code> issues a <code class="docutils literal notranslate"><span class="pre">fedscf.FedDataWarning</span></code> when it returns <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code> from an affected earlier release, and <code class="docutils literal notranslate"><span class="pre">tests/test_fed_data.py</span></code> checks the current release for every wave, names the six families, and checks the defect in the archived 2024 release.</p>
+</section>
+<section id="standard-errors">
+<h2>Standard errors<a class="headerlink" href="#standard-errors" title="Link to this heading">#</a></h2>
+<p>For a statistic <span class="math notranslate nohighlight">\(\theta\)</span> estimated on implicates <span class="math notranslate nohighlight">\(m = 1, \dots, M\)</span> (<span class="math notranslate nohighlight">\(M = 5\)</span>):</p>
+<div class="math notranslate nohighlight">
+\[\hat\theta = \frac{1}{M}\sum_m \hat\theta_m, \qquad
+B = \frac{1}{M-1}\sum_m (\hat\theta_m - \hat\theta)^2, \qquad
+U = \frac{1}{R-1}\sum_{r=1}^{R} (\hat\theta_{1,r} - \bar\theta_{1,\cdot})^2,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\hat\theta_{1,r}\)</span> is the statistic on the first implicate with replicate weight <span class="math notranslate nohighlight">\(r\)</span> (<span class="math notranslate nohighlight">\(R = 999\)</span>), and the variance is <span class="math notranslate nohighlight">\(U + (1 + 1/M) B\)</span>. Replicate weight <span class="math notranslate nohighlight">\(r\)</span> for a family is <span class="math notranslate nohighlight">\(\max(0, \text{wt1b}_r) \cdot \max(0, \text{mm}_r)\)</span>, with missing values counted as zero. This is the codebook’s <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> macro. <code class="docutils literal notranslate"><span class="pre">fedscf.pool</span></code> applies the same combination to estimates and variances from any source, as the codebook’s <code class="docutils literal notranslate"><span class="pre">MISECOMP</span></code> macro does.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> normalises a mean, and the cumulative weight share that locates a median, in one of two ways:</p>
+<ul class="simple">
+<li><p>called with <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code>, it divides each implicate by its own weight total and each replicate by its own;</p></li>
+<li><p>called without it, it divides every implicate and every replicate by one population: the main weight’s total over the five implicates, divided by five.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">fedscf.estimate</span></code> does the first for every statistic, with or without a row filter. <code class="docutils literal notranslate"><span class="pre">fedscf.meanit</span></code> implements both branches for the mean and the median. They differ through the weight totals, which match the population to within one part in a million for each implicate and 0.1 percent for each replicate: for median net worth in 2025 both give <span class="math notranslate nohighlight">\(215,916, with a standard error of \)</span>6,589.12 from <code class="docutils literal notranslate"><span class="pre">estimate</span></code> and $6,590.62 from <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> without <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code>.</p>
+<p>A row filter is how to estimate for a subpopulation, as with <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code>’s <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code>. Readers record the implicates a frame holds in <code class="docutils literal notranslate"><span class="pre">frame.attrs[&quot;fedscf&quot;]</span></code>, which filters keep, so an implicate whose rows a filter removed still counts: its total is zero, and a mean or median over it raises. pandas merges and concatenations drop <code class="docutils literal notranslate"><span class="pre">attrs</span></code>. A frame without the record is taken to stand for all five implicates only when it holds rows of all five; otherwise <code class="docutils literal notranslate"><span class="pre">estimate</span></code> raises unless <code class="docutils literal notranslate"><span class="pre">implicates=</span></code> names them, and <code class="docutils literal notranslate"><span class="pre">select_implicates</span></code> raises. <code class="docutils literal notranslate"><span class="pre">meanit</span></code>’s <code class="docutils literal notranslate"><span class="pre">where=</span></code> takes a boolean array, by position, or a boolean Series, by label, which must cover every row of a frame whose index holds no label twice. Replicate weights must be indexed by family in an index named <code class="docutils literal notranslate"><span class="pre">yy1</span></code>, one row each, and every column is a replicate. A frame that records it was read from the Fed’s file, as <code class="docutils literal notranslate"><span class="pre">load_replicate_weights</span></code> and <code class="docutils literal notranslate"><span class="pre">read_replicate_weights</span></code> record, must hold <code class="docutils literal notranslate"><span class="pre">rw1</span></code> to <code class="docutils literal notranslate"><span class="pre">rw999</span></code> once each, in any order, and no other column. Weights default to <code class="docutils literal notranslate"><span class="pre">wgt</span></code>, which sums to the population over all the frame’s implicates together; for a weight such as <code class="docutils literal notranslate"><span class="pre">x42001</span></code> that sums to the population within each implicate, pass <code class="docutils literal notranslate"><span class="pre">weight_scale=&quot;implicate&quot;</span></code>. Weights, main and replicate, must be finite and non-negative.</p>
+<p>The provenance in <code class="docutils literal notranslate"><span class="pre">frame.attrs[&quot;fedscf&quot;]</span></code> also names each source file’s wave, and <code class="docutils literal notranslate"><span class="pre">join</span></code> keeps one record per input. <code class="docutils literal notranslate"><span class="pre">estimate</span></code> and <code class="docutils literal notranslate"><span class="pre">meanit</span></code> refuse rows of more than one wave, so a frame from <code class="docutils literal notranslate"><span class="pre">load([2022,</span> <span class="pre">2025])</span></code> is filtered to one <code class="docutils literal notranslate"><span class="pre">year</span></code> first, and refuse replicate weights that record another wave than the data’s: the Fed’s waves share family identifiers, so another wave’s replicate weights would otherwise match. The wave is read from the <code class="docutils literal notranslate"><span class="pre">year</span></code> column <code class="docutils literal notranslate"><span class="pre">load</span></code> adds whenever the frame has one, checked against the record when there is one, so it survives a merge; a <code class="docutils literal notranslate"><span class="pre">year</span></code> column holding no value at all (NaN, <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">pd.NA</span></code>), as <code class="docutils literal notranslate"><span class="pre">load_summary</span></code> returns for a variable the file lacks, is ignored. Rows with neither, such as <code class="docutils literal notranslate"><span class="pre">load_summary</span></code> rows after a merge, cannot be checked.</p>
+<p>A quantile is the first value whose cumulative weight share reaches <span class="math notranslate nohighlight">\(q\)</span>, compared exactly, as in <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code>. Rows of equal value are summed in order of weight, so the result does not depend on row order; <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> takes them in data order, which can differ only where a share at a tie lands within a rounding error of <span class="math notranslate nohighlight">\(q\)</span>. <code class="docutils literal notranslate"><span class="pre">estimate</span></code>, <code class="docutils literal notranslate"><span class="pre">meanit</span></code> and <code class="docutils literal notranslate"><span class="pre">weighted_quantile</span></code> locate a quantile through the same function, so <code class="docutils literal notranslate"><span class="pre">estimate</span></code> and <code class="docutils literal notranslate"><span class="pre">meanit</span></code> with <code class="docutils literal notranslate"><span class="pre">where=</span></code> give the same median. Shares are floating-point numbers, so a share that is exactly <span class="math notranslate nohighlight">\(q\)</span> in exact arithmetic can come out a rounding error below it, and then the next value is the quantile; <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> has the same limit. Rescaling the weights can move such a share either way. <code class="docutils literal notranslate"><span class="pre">select_implicates</span></code> multiplies <code class="docutils literal notranslate"><span class="pre">wgt</span></code> by <span class="math notranslate nohighlight">\(n/k\)</span> and <code class="docutils literal notranslate"><span class="pre">estimate</span></code> multiplies it by <span class="math notranslate nohighlight">\(k\)</span> again, which for whole-number weights below <span class="math notranslate nohighlight">\(2^{31}\)</span> gives back the original weights exactly (a test checks every such number), so each kept implicate’s quantile is the one it had before. For other weights a tie can land either side. Either way the pooled quantile, a mean over the kept implicates, changes with the selection. On the Fed’s files no selection moves any implicate’s quartiles of net worth or income, in any wave, and <code class="docutils literal notranslate"><span class="pre">tests/test_fed_data.py</span></code> checks that.</p>
+</section>
+<section id="invariants">
+<h2>Invariants<a class="headerlink" href="#invariants" title="Link to this heading">#</a></h2>
+<p>These are tested with Hypothesis (offline) or against the Fed’s files (<code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">fed</span></code>), within the conditions each states:</p>
+<ul class="simple">
+<li><p><strong>Implicate decoding.</strong> <code class="docutils literal notranslate"><span class="pre">implicate</span> <span class="pre">==</span> <span class="pre">y1</span> <span class="pre">-</span> <span class="pre">yy1</span> <span class="pre">*</span> <span class="pre">10</span></code> lies in 1 to 5 for every row, whatever integer width the file stores the identifiers in.</p></li>
+<li><p><strong>Weight totals.</strong> Keeping <span class="math notranslate nohighlight">\(k\)</span> of <span class="math notranslate nohighlight">\(n\)</span> implicates multiplies <code class="docutils literal notranslate"><span class="pre">wgt</span></code> by <span class="math notranslate nohighlight">\(n/k\)</span>; the total is then the mean population of the kept implicates, which equals the full total when implicates carry equal totals (the Fed’s do, to within two parts in a million). Selections compose.</p></li>
+<li><p><strong>Identifiers.</strong> <code class="docutils literal notranslate"><span class="pre">yy1</span></code> and <code class="docutils literal notranslate"><span class="pre">y1</span></code> are whole numbers, whatever type the file stores them in, or the reader raises: a fractional identifier is never truncated into another family’s.</p></li>
+<li><p><strong>Join.</strong> <code class="docutils literal notranslate"><span class="pre">join</span></code> returns a bijection on <code class="docutils literal notranslate"><span class="pre">(yy1,</span> <span class="pre">y1)</span></code> with matching weights, or raises; it also raises for frames that record different waves. Its result does not depend on row order, and its provenance is one record per input.</p></li>
+<li><p><strong>Verified fetch.</strong> A path <code class="docutils literal notranslate"><span class="pre">fetch</span></code> returns holds a Stata file checked in that call against every hash its pin has: the zip against <code class="docutils literal notranslate"><span class="pre">sha256</span></code>, and the member against <code class="docutils literal notranslate"><span class="pre">member_sha256</span></code> or, without one, by extraction in that call from the checked zip. A cache directory is named by part of the zip’s hash and is never taken as proof of the rest. Hashes passed to <code class="docutils literal notranslate"><span class="pre">fetch</span></code> resolve to a registry file only when they all match it, and then both its hashes are checked; hashes that match none are checked as given, and under a release date raise. An <code class="docutils literal notranslate"><span class="pre">Artifact</span></code> pinned by its member alone is checked on the member alone, and for a registry file is also looked for, with both hashes checked, where the cache files that file. A pin’s directory receives only files that matched the pin, and nothing in it is deleted or overwritten before its replacement has matched. A cached member that no longer matches is extracted again from a cached zip that does. Failing that, the file is downloaded again and replaces the cached copy once it matches; a download that does not match raises <code class="docutils literal notranslate"><span class="pre">HashMismatchError</span></code> and leaves the cache as it was. Vintages with one file name never share a cache path, nor do unverified fetches from different sources or release dates.</p></li>
+<li><p><strong>Routing.</strong> An artifact at the registry’s URL with a release date the registry knows, or without one a pin the registry knows, is fetched from where the registry says that vintage lives, however the <code class="docutils literal notranslate"><span class="pre">Artifact</span></code> was built (from a manifest entry, say) and whether or not it is verified: a superseded vintage from its archive, or with no archived copy from the cache alone, with no request, and otherwise <code class="docutils literal notranslate"><span class="pre">VintageUnavailableError</span></code>; <code class="docutils literal notranslate"><span class="pre">refresh</span></code> on it raises and deletes nothing. Hashes that cannot be the file asked for raise before any request, in <code class="docutils literal notranslate"><span class="pre">fetch_artifact</span></code> as in <code class="docutils literal notranslate"><span class="pre">resolve</span></code>: a hash of another wave’s or kind’s file, a zip hash of a registry vintage with any other member hash, or, under a registry release date, a member hash or registry zip hash of another vintage. <code class="docutils literal notranslate"><span class="pre">fetch_artifact</span></code> takes a zip hash the registry does not know, with the dated vintage’s member hash or none, for a re-zipped copy of that vintage; <code class="docutils literal notranslate"><span class="pre">fetch</span></code> resolves its hashes first, and raises for them under a release date.</p></li>
+<li><p><strong>Pooling.</strong> With identical implicate estimates the pooled estimate is that value and the pooled variance equals the sampling variance, both exactly; otherwise the variance exceeds the sampling variance. The estimate is the mean of the implicate estimates and does not depend on their order.</p></li>
+<li><p><strong>Subpopulations.</strong> For any row mask, <code class="docutils literal notranslate"><span class="pre">estimate</span></code> of a total over the masked rows equals <code class="docutils literal notranslate"><span class="pre">estimate</span></code> of the total of the variable times the mask over all rows, including when the mask removes whole implicates.</p></li>
+<li><p><strong>Waves.</strong> <code class="docutils literal notranslate"><span class="pre">estimate</span></code> and <code class="docutils literal notranslate"><span class="pre">meanit</span></code> never pool rows of two waves, and never apply replicate weights recorded for another wave than the data’s, when the data’s wave is known: from a <code class="docutils literal notranslate"><span class="pre">year</span></code> column, which survives merges and concatenations, or from the record in <code class="docutils literal notranslate"><span class="pre">attrs</span></code>, which survives <code class="docutils literal notranslate"><span class="pre">join</span></code> and row filters. Rows with neither are not checked.</p></li>
+<li><p><strong>Implicates and replicate weights.</strong> A frame that records no implicates is taken for all five only if it holds all five; otherwise <code class="docutils literal notranslate"><span class="pre">estimate</span></code> needs <code class="docutils literal notranslate"><span class="pre">implicates=</span></code> and <code class="docutils literal notranslate"><span class="pre">select_implicates</span></code> raises. Rows of an implicate outside those a frame stands for raise in <code class="docutils literal notranslate"><span class="pre">estimate</span></code> and <code class="docutils literal notranslate"><span class="pre">meanit</span></code>. Replicate weights are matched to families only through a unique index named <code class="docutils literal notranslate"><span class="pre">yy1</span></code>, and a frame that records it was read from the Fed’s file must hold <code class="docutils literal notranslate"><span class="pre">rw1</span></code> to <code class="docutils literal notranslate"><span class="pre">rw999</span></code> once each, in any order, and nothing else.</p></li>
+<li><p><strong>Quantiles.</strong> <code class="docutils literal notranslate"><span class="pre">weighted_quantile</span></code> returns one of the values, is non-decreasing in <code class="docutils literal notranslate"><span class="pre">q</span></code>, and does not depend on row order, ties included. It is unchanged by scaling the weights by a power of two, as long as the scaled weights are normal floating-point numbers and their total is finite; a total too large for a float raises. With small integer weights it equals the quantile of the sample in which each row is repeated by its weight. A share short of <code class="docutils literal notranslate"><span class="pre">q</span></code>, however slightly, does not reach it. <code class="docutils literal notranslate"><span class="pre">estimate</span></code> and <code class="docutils literal notranslate"><span class="pre">meanit</span></code> with <code class="docutils literal notranslate"><span class="pre">where=</span></code> give the same median. With whole-number <code class="docutils literal notranslate"><span class="pre">x42001</span></code> below <span class="math notranslate nohighlight">\(2^{31}\)</span>, <code class="docutils literal notranslate"><span class="pre">estimate</span></code> weighs each implicate by <code class="docutils literal notranslate"><span class="pre">x42001</span></code> exactly whichever implicates <code class="docutils literal notranslate"><span class="pre">select_implicates</span></code> keeps, so each kept implicate’s quantile does not depend on the selection.</p></li>
+<li><p><strong>Determinism.</strong> The same inputs give the same frames and estimates.</p></li>
+</ul>
+<p>Differential tests compare <code class="docutils literal notranslate"><span class="pre">estimate</span></code> with a line-by-line transcription of <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code>’s <code class="docutils literal notranslate"><span class="pre">WHERE</span></code> branch, <code class="docutils literal notranslate"><span class="pre">meanit</span></code> with transcriptions of both branches, <code class="docutils literal notranslate"><span class="pre">pool</span></code> with <code class="docutils literal notranslate"><span class="pre">MISECOMP</span></code>, the replicate variance with microdf’s, the quantile with NumPy’s, and all 13 waves with the Fed’s public-data tables.</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="home.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">fedscf</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="api.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">API reference</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-fed-s-files">The Fed’s files</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vintages-of-the-summary-extract">Vintages of the summary extract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-defect-in-nhnfin-corrected-on-2026-11-18">A defect in <code class="docutils literal notranslate"><span class="pre">nhnfin</span></code>, corrected on 2026-11-18</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#standard-errors">Standard errors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#invariants">Invariants</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Max Ghenis
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

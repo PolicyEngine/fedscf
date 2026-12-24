@@ -1,0 +1,1146 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fedscf.stats &#8212; fedscf</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/fedscf/stats';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../home.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">fedscf</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../home.html">
+                    fedscf
+                </a>
+            </li>
+        </ul>
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../methods.html">Methods and invariants</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html">API reference</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/issues/new?title=Issue%20on%20page%20%2F_modules/fedscf/stats.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1></h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for fedscf.stats</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Point estimates and standard errors for the SCF, by the Fed's method.</span>
+
+<span class="sd">The method is the one in the SCF codebook (``codebk2025.txt``, section</span>
+<span class="sd">"SAMPLING ERROR" and its ``MEANIT`` macro, and ``MACRO MISECOMP``) and in the</span>
+<span class="sd">Fed's `standard error note</span>
+<span class="sd">&lt;https://www.federalreserve.gov/econres/files/Standard_Error_Documentation.pdf&gt;`_:</span>
+
+<span class="sd">* point estimate: the mean of the per-implicate estimates;</span>
+<span class="sd">* imputation variance: the variance of those estimates, with divisor</span>
+<span class="sd">  ``m - 1``;</span>
+<span class="sd">* sampling variance: the variance of the statistic across the 999 replicate</span>
+<span class="sd">  weights, computed on the first implicate, with divisor ``R - 1`` around the</span>
+<span class="sd">  mean of the replicate estimates;</span>
+<span class="sd">* standard error: ``sqrt(sampling variance + (1 + 1/m) * imputation variance)``,</span>
+<span class="sd">  which is the codebook's ``SQRT((6/5)*imputation variance + sampling</span>
+<span class="sd">  variance)`` for the SCF's five implicates.</span>
+
+<span class="sd">Each implicate's statistic is computed with weights that sum to that</span>
+<span class="sd">implicate's population, and each replicate's with that replicate's weights, so</span>
+<span class="sd">a mean or a quantile is normalised by the weight total of the rows it is</span>
+<span class="sd">computed on. That is what ``MEANIT`` does when called with ``WHERE=``. Called</span>
+<span class="sd">without it, ``MEANIT`` divides every implicate's and every replicate's sums by</span>
+<span class="sd">one population, the main weight's total over the five implicates divided by</span>
+<span class="sd">five. :func:`meanit` implements both branches for the mean and the median; on</span>
+<span class="sd">the 2025 extract they put the standard error of median net worth $1.50 apart</span>
+<span class="sd">(about 0.02 percent).</span>
+
+<span class="sd">:func:`pool` is the combining step on its own, for estimates and variances</span>
+<span class="sd">computed any other way (a regression run once per implicate, say).</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fedscf.read</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FAMILY_ID</span><span class="p">,</span>
+    <span class="n">N_IMPLICATES</span><span class="p">,</span>
+    <span class="n">N_REPLICATES</span><span class="p">,</span>
+    <span class="n">RECORD_ID</span><span class="p">,</span>
+    <span class="n">data_waves</span><span class="p">,</span>
+    <span class="n">implicates_present</span><span class="p">,</span>
+    <span class="n">recorded_files</span><span class="p">,</span>
+    <span class="n">recorded_implicates</span><span class="p">,</span>
+    <span class="n">recorded_waves</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Estimate"</span><span class="p">,</span>
+    <span class="s2">"MeanitResult"</span><span class="p">,</span>
+    <span class="s2">"Statistic"</span><span class="p">,</span>
+    <span class="s2">"estimate"</span><span class="p">,</span>
+    <span class="s2">"mean"</span><span class="p">,</span>
+    <span class="s2">"meanit"</span><span class="p">,</span>
+    <span class="s2">"median"</span><span class="p">,</span>
+    <span class="s2">"pool"</span><span class="p">,</span>
+    <span class="s2">"quantile"</span><span class="p">,</span>
+    <span class="s2">"ratio"</span><span class="p">,</span>
+    <span class="s2">"replicate_variance"</span><span class="p">,</span>
+    <span class="s2">"total"</span><span class="p">,</span>
+    <span class="s2">"weighted_mean"</span><span class="p">,</span>
+    <span class="s2">"weighted_quantile"</span><span class="p">,</span>
+    <span class="s2">"weighted_total"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1">#: A statistic maps a frame's rows and one weight per row to a number.</span>
+<span class="n">Statistic</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span>
+
+<span class="n">ArrayLike</span> <span class="o">=</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_floats</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``values`` as float64, with pandas' missing values (``pd.NA``) as NaN."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">extensions</span><span class="o">.</span><span class="n">ExtensionArray</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_weights</span><span class="p">(</span><span class="n">weights</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"weights"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="n">weights</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> must be finite, non-negative numbers"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">weights</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_arrays</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">_floats</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">_floats</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">w</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"values and weights must be one-dimensional and aligned"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">_check_weights</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="weighted_total">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.weighted_total">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">weighted_total</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``sum(values * weights)``."""</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">_arrays</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="weighted_mean">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.weighted_mean">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">weighted_mean</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``sum(values * weights) / sum(weights)``; NaN when the weights sum to zero."""</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">_arrays</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+    <span class="n">denominator</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span> <span class="o">/</span> <span class="n">denominator</span><span class="p">)</span> <span class="k">if</span> <span class="n">denominator</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span></div>
+
+
+
+<div class="viewcode-block" id="weighted_quantile">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.weighted_quantile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">weighted_quantile</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The smallest value whose cumulative weight share reaches ``q``.</span>
+
+<span class="sd">    This is the median rule in the codebook's ``MEANIT`` macro</span>
+<span class="sd">    (``IMP[MIN(LOC(IMP[,2]&gt;=.5)),1]``), extended to any ``q`` in ``(0, 1]``,</span>
+<span class="sd">    and compares as exactly as the macro does: shares are floating-point</span>
+<span class="sd">    numbers, so a share that is ``q`` in exact arithmetic may come out a</span>
+<span class="sd">    rounding error below it, and then the next value is returned. Rows of</span>
+<span class="sd">    equal value are summed in order of weight, so the result depends on the</span>
+<span class="sd">    rows and not on their order. ``q = 1`` returns the largest value. The</span>
+<span class="sd">    result is always one of ``values``. Rows with zero weight are ignored;</span>
+<span class="sd">    the result is NaN when no row has positive weight or a value is missing.</span>
+<span class="sd">    Weights whose total is too large for a float raise.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">q</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"q must be in (0, 1]"</span><span class="p">)</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">_arrays</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+    <span class="n">positive</span> <span class="o">=</span> <span class="n">w</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">positive</span><span class="p">],</span> <span class="n">w</span><span class="p">[</span><span class="n">positive</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span>
+    <span class="n">reached</span> <span class="o">=</span> <span class="n">_first_reaching</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>  <span class="c1"># raises when the total overflows</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="c1"># Every share reaches one only at the end, but a sum can absorb a</span>
+        <span class="c1"># small last weight and reach one early.</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+    <span class="c1"># The last share is the total over itself, exactly one, so q is reached.</span>
+    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span> <span class="k">if</span> <span class="n">reached</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">reached</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_first_reaching</span><span class="p">(</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``x[MIN(LOC(share &gt;= q))]`` with rows sorted by value; ``None`` if none.</span>
+
+<span class="sd">    The share is the cumulative weight over ``population``, by default the</span>
+<span class="sd">    rows' own total (the last cumulative sum). Rows of equal value are summed</span>
+<span class="sd">    in order of weight. Every quantile in this module goes through here, so</span>
+<span class="sd">    :func:`estimate` and :func:`meanit` locate a median identically.</span>
+<span class="sd">    """</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">lexsort</span><span class="p">((</span><span class="n">w</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span>
+    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>  <span class="c1"># an infinite total raises below</span>
+        <span class="n">cumulative</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="n">order</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">cumulative</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">population</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">population</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">cumulative</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">cumulative</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the weights sum to more than a float can hold"</span><span class="p">)</span>
+    <span class="n">reached</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">cumulative</span> <span class="o">/</span> <span class="n">population</span> <span class="o">&gt;=</span> <span class="n">q</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">order</span><span class="p">][</span><span class="n">reached</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span> <span class="k">if</span> <span class="n">reached</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<div class="viewcode-block" id="total">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.total">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="n">column</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Statistic</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Statistic: the weighted total of ``column``."""</span>
+    <span class="k">return</span> <span class="k">lambda</span> <span class="n">frame</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">weighted_total</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="n">weights</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="mean">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.mean">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="n">column</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Statistic</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Statistic: the weighted mean of ``column``."""</span>
+    <span class="k">return</span> <span class="k">lambda</span> <span class="n">frame</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">weighted_mean</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="n">weights</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="quantile">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.quantile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">quantile</span><span class="p">(</span><span class="n">column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Statistic</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Statistic: the weighted ``q`` quantile of ``column``."""</span>
+    <span class="k">return</span> <span class="k">lambda</span> <span class="n">frame</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">weighted_quantile</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="n">weights</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="median">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.median">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">median</span><span class="p">(</span><span class="n">column</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Statistic</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Statistic: the weighted median of ``column``."""</span>
+    <span class="k">return</span> <span class="n">quantile</span><span class="p">(</span><span class="n">column</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="ratio">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.ratio">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">ratio</span><span class="p">(</span><span class="n">numerator</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">denominator</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Statistic</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Statistic: one column's weighted total over another's.</span>
+
+<span class="sd">    The totals run over every row, so for the mean of a variable within a</span>
+<span class="sd">    group, flagged by a 0/1 ``denominator``, the ``numerator`` must already be</span>
+<span class="sd">    zero outside the group: ``ratio("owner_income", "owner")`` with</span>
+<span class="sd">    ``owner_income = income * owner``. With a 0/1 ``numerator`` that lies</span>
+<span class="sd">    within the group it is a share.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">statistic</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">bottom</span> <span class="o">=</span> <span class="n">weighted_total</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">denominator</span><span class="p">],</span> <span class="n">weights</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">bottom</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span>
+        <span class="k">return</span> <span class="n">weighted_total</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">numerator</span><span class="p">],</span> <span class="n">weights</span><span class="p">)</span> <span class="o">/</span> <span class="n">bottom</span>
+
+    <span class="k">return</span> <span class="n">statistic</span></div>
+
+
+
+<div class="viewcode-block" id="Estimate">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.Estimate">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Estimate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A multiply-imputed estimate and the two parts of its variance."""</span>
+
+    <span class="c1">#: Mean of the per-implicate estimates.</span>
+    <span class="n">estimate</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: Variance from sampling: the replicate-weight variance, or for</span>
+    <span class="c1">#: :func:`pool` the mean of the per-implicate variances.</span>
+    <span class="n">sampling_variance</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: Variance across implicates, with divisor ``m - 1``.</span>
+    <span class="n">imputation_variance</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: The per-implicate estimates.</span>
+    <span class="n">implicate_estimates</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">n_implicates</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">implicate_estimates</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">variance</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""``sampling_variance + (1 + 1/m) * imputation_variance``."""</span>
+        <span class="n">inflation</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_implicates</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">sampling_variance</span> <span class="o">+</span> <span class="n">inflation</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">imputation_variance</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">standard_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">variance</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_between</span><span class="p">(</span><span class="n">estimates</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="c1"># Identical estimates carry no imputation variance. Returning exactly zero,</span>
+    <span class="c1"># not the rounding error of a mean, makes the pooled variance equal the</span>
+    <span class="c1"># sampling variance bit for bit.</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">estimates</span> <span class="o">==</span> <span class="n">estimates</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">estimates</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="pool">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.pool">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pool</span><span class="p">(</span>
+    <span class="n">estimates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">variances</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Estimate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Combine per-implicate estimates and variances (Rubin's rules).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        estimates: One estimate per implicate; at least two.</span>
+<span class="sd">        variances: The sampling variance of each estimate, or a single number</span>
+<span class="sd">            that applies to all of them. The codebook's ``MISECOMP`` passes one</span>
+<span class="sd">            per implicate (squared standard errors); ``MEANIT`` passes the one</span>
+<span class="sd">            replicate-weight variance computed on the first implicate.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The pooled estimate, with ``variance = mean(variances) +</span>
+<span class="sd">        (1 + 1/m) * var(estimates, ddof=1)``.</span>
+<span class="sd">    """</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">estimates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"pooling needs one estimate from each of two or more implicates"</span>
+        <span class="p">)</span>
+    <span class="n">within</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">variances</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">within</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">within</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">within</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">within</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"give one variance per estimate, or a single variance"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"estimates must be finite"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">within</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">within</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"variances must be non-negative numbers"</span><span class="p">)</span>
+    <span class="c1"># A single shared variance is its own mean; do not round-trip it.</span>
+    <span class="n">shared</span> <span class="o">=</span> <span class="p">(</span><span class="n">within</span> <span class="o">==</span> <span class="n">within</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">_combine</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">within</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">shared</span> <span class="k">else</span> <span class="n">within</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_combine</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sampling_variance</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Estimate</span><span class="p">:</span>
+    <span class="c1"># As in _between: identical estimates pool to that value, not to the</span>
+    <span class="c1"># rounding error of their mean.</span>
+    <span class="n">identical</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">((</span><span class="n">values</span> <span class="o">==</span> <span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">Estimate</span><span class="p">(</span>
+        <span class="n">estimate</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">identical</span> <span class="k">else</span> <span class="n">values</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
+        <span class="n">sampling_variance</span><span class="o">=</span><span class="n">sampling_variance</span><span class="p">,</span>
+        <span class="n">imputation_variance</span><span class="o">=</span><span class="n">_between</span><span class="p">(</span><span class="n">values</span><span class="p">),</span>
+        <span class="n">implicate_estimates</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">),</span>
+    <span class="p">)</span>
+
+
+<div class="viewcode-block" id="replicate_variance">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.replicate_variance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">replicate_variance</span><span class="p">(</span><span class="n">replicate_estimates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Variance across replicate estimates, as in ``MEANIT``.</span>
+
+<span class="sd">    ``sum((r - mean(r)) ** 2) / (R - 1)``.</span>
+<span class="sd">    """</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">replicate_estimates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need two or more replicate estimates"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"replicate estimates must be finite"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">values</span> <span class="o">==</span> <span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span></div>
+
+
+
+<span class="n">_WEIGHT_SCALES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"stacked"</span><span class="p">,</span> <span class="s2">"implicate"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_implicate_weights</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">weight_scale</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">n_implicates</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Weights that sum to the population within each implicate."""</span>
+    <span class="k">if</span> <span class="n">weight_scale</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_WEIGHT_SCALES</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"weight_scale must be one of </span><span class="si">{</span><span class="n">_WEIGHT_SCALES</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">weight</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"x42001"</span> <span class="ow">and</span> <span class="n">weight_scale</span> <span class="o">==</span> <span class="s2">"stacked"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"x42001 sums to the population within each implicate: pass "</span>
+            <span class="s2">"weight_scale='implicate', or use wgt (x42001 / 5)"</span>
+        <span class="p">)</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="n">_check_weights</span><span class="p">(</span><span class="n">_floats</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">weight</span><span class="p">]),</span> <span class="sa">f</span><span class="s2">"weights in </span><span class="si">{</span><span class="n">weight</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">weights</span> <span class="o">*</span> <span class="n">n_implicates</span> <span class="k">if</span> <span class="n">weight_scale</span> <span class="o">==</span> <span class="s2">"stacked"</span> <span class="k">else</span> <span class="n">weights</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_implicate_set</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">implicates</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The implicates ``data`` stands for, whatever rows a filter left.</span>
+
+<span class="sd">    Those named, or those the frame records, or all five when all five have</span>
+<span class="sd">    rows. Anything else is ambiguous: a filter may have removed an implicate</span>
+<span class="sd">    from a frame whose record a merge dropped.</span>
+<span class="sd">    """</span>
+    <span class="n">present</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">implicates_present</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+    <span class="n">recorded</span> <span class="o">=</span> <span class="n">recorded_implicates</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">implicates</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">implicates</span><span class="p">})</span>
+        <span class="k">if</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">chosen</span> <span class="o">!=</span> <span class="n">recorded</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"implicates=</span><span class="si">{</span><span class="n">chosen</span><span class="si">}</span><span class="s2"> contradicts the implicates </span><span class="si">{</span><span class="n">recorded</span><span class="si">}</span><span class="s2"> the "</span>
+                <span class="s2">"frame records; use select_implicates to change them"</span>
+            <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="n">recorded</span>
+    <span class="k">elif</span> <span class="n">present</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N_IMPLICATES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)):</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">present</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"data hold rows of implicates </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">present</span><span class="p">)</span><span class="si">}</span><span class="s2"> and record none "</span>
+            <span class="s2">"(pandas merges and concatenations drop fedscf's record in "</span>
+            <span class="s2">"DataFrame.attrs); pass implicates= to name the implicates the "</span>
+            <span class="s2">"data stand for"</span>
+        <span class="p">)</span>
+    <span class="n">_check_no_stray</span><span class="p">(</span><span class="n">present</span><span class="p">,</span> <span class="n">chosen</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">chosen</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_no_stray</span><span class="p">(</span><span class="n">present</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">chosen</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">stray</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">present</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">chosen</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">stray</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"data hold rows of implicate(s) </span><span class="si">{</span><span class="n">stray</span><span class="si">}</span><span class="s2">, outside the implicates "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">chosen</span><span class="si">}</span><span class="s2"> they are taken to stand for"</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_one_wave</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The wave ``data`` come from, as :func:`fedscf.read.data_waves` tells it."""</span>
+    <span class="n">waves</span> <span class="o">=</span> <span class="n">data_waves</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">waves</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"data hold rows of waves </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">waves</span><span class="p">)</span><span class="si">}</span><span class="s2">; estimate one wave at a "</span>
+            <span class="sa">f</span><span class="s2">"time, for example data[data.year == </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">waves</span><span class="p">)</span><span class="si">}</span><span class="s2">]"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">waves</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_waves</span><span class="p">(</span><span class="n">waves</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">replicate_weights</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">theirs</span> <span class="o">=</span> <span class="n">recorded_waves</span><span class="p">(</span><span class="n">replicate_weights</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">waves</span> <span class="ow">and</span> <span class="n">theirs</span> <span class="ow">and</span> <span class="n">waves</span> <span class="o">!=</span> <span class="n">theirs</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"data are from wave </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">waves</span><span class="p">)</span><span class="si">}</span><span class="s2"> and the replicate weights "</span>
+            <span class="sa">f</span><span class="s2">"from </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">theirs</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+
+<span class="n">_REPLICATE_COLUMNS</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"rw</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N_REPLICATES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_replicate_frame</span><span class="p">(</span><span class="n">replicate_weights</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Refuse replicate weights whose rows or columns cannot be trusted.</span>
+
+<span class="sd">    Rows are matched to families by an index named ``yy1``, and every column</span>
+<span class="sd">    is taken for a replicate. A frame that records it was read from the Fed's</span>
+<span class="sd">    file, as :func:`fedscf.load_replicate_weights` and</span>
+<span class="sd">    :func:`fedscf.read_replicate_weights` record, must have ``rw1``-``rw999``</span>
+<span class="sd">    once each, in any order, and no other column. A frame without that</span>
+<span class="sd">    record (pandas merges and concatenations drop it) is taken as it is.</span>
+<span class="sd">    """</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">replicate_weights</span><span class="o">.</span><span class="n">index</span>
+    <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="n">FAMILY_ID</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">index</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"replicate weights must have one row per family, indexed by family "</span>
+            <span class="sa">f</span><span class="s2">"in an index named </span><span class="si">{</span><span class="n">FAMILY_ID</span><span class="si">!r}</span><span class="s2">, as load_replicate_weights returns "</span>
+            <span class="s2">"them"</span>
+        <span class="p">)</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">FAMILY_ID</span><span class="p">,</span> <span class="n">RECORD_ID</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">replicate_weights</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">ids</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"replicate weights have identifier column(s) </span><span class="si">{</span><span class="n">ids</span><span class="si">}</span><span class="s2">: every column "</span>
+            <span class="s2">"is taken for a replicate"</span>
+        <span class="p">)</span>
+    <span class="n">fed</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"file"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"replicate_weights"</span>
+        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">recorded_files</span><span class="p">(</span><span class="n">replicate_weights</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="n">replicate_weights</span><span class="o">.</span><span class="n">columns</span>
+    <span class="k">if</span> <span class="n">fed</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">columns</span><span class="o">.</span><span class="n">is_unique</span> <span class="ow">and</span> <span class="nb">set</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">_REPLICATE_COLUMNS</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"replicate weights from the Fed's file must have the columns rw1 to "</span>
+            <span class="sa">f</span><span class="s2">"rw</span><span class="si">{</span><span class="n">N_REPLICATES</span><span class="si">}</span><span class="s2">, once each in any order, and no other (load them "</span>
+            <span class="s2">"without raw=True)"</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_replicate_matrix</span><span class="p">(</span>
+    <span class="n">families</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">replicate_weights</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+    <span class="n">_check_replicate_frame</span><span class="p">(</span><span class="n">replicate_weights</span><span class="p">)</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="n">replicate_weights</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">families</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">positions</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">((</span><span class="n">positions</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> families have no replicate weights"</span>
+        <span class="p">)</span>
+    <span class="n">matrix</span> <span class="o">=</span> <span class="n">replicate_weights</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_check_weights</span><span class="p">(</span><span class="n">matrix</span><span class="p">[</span><span class="n">positions</span><span class="p">],</span> <span class="s2">"replicate weights"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="estimate">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.estimate">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">estimate</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">statistic</span><span class="p">:</span> <span class="n">Statistic</span><span class="p">,</span>
+    <span class="n">replicate_weights</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">weight</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"wgt"</span><span class="p">,</span>
+    <span class="n">weight_scale</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"stacked"</span><span class="p">,</span>
+    <span class="n">implicates</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Estimate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Estimate a statistic from SCF data with its standard error.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: Rows from :func:`fedscf.load_summary`, :func:`fedscf.load_full`</span>
+<span class="sd">            or :func:`fedscf.join`, holding two or more implicates. Filter the</span>
+<span class="sd">            rows to estimate for a subpopulation; drop implicates only with</span>
+<span class="sd">            :func:`fedscf.select_implicates`, which rescales ``wgt``.</span>
+<span class="sd">        statistic: What to estimate, for example ``fedscf.mean("networth")``,</span>
+<span class="sd">            or any function of ``(frame, weights)``.</span>
+<span class="sd">        replicate_weights: The wave's :func:`fedscf.load_replicate_weights`,</span>
+<span class="sd">            indexed by ``yy1`` with one column per replicate. Without it the</span>
+<span class="sd">            sampling variance, and so the standard error, is NaN: an</span>
+<span class="sd">            imputation-only standard error would understate the uncertainty.</span>
+<span class="sd">        weight: The weight column.</span>
+<span class="sd">        weight_scale: ``"stacked"`` (default) for a weight that sums to the</span>
+<span class="sd">            population over all the frame's implicates together, as ``wgt``</span>
+<span class="sd">            does: each implicate's weights are multiplied by the number of</span>
+<span class="sd">            implicates. ``"implicate"`` for one that sums to the population</span>
+<span class="sd">            within each implicate, as the full file's ``x42001`` does: used</span>
+<span class="sd">            as it is.</span>
+<span class="sd">        implicates: The implicates the data stand for. By default those</span>
+<span class="sd">            recorded in ``data.attrs["fedscf"]`` by fedscf's readers, which a</span>
+<span class="sd">            row filter does not change. A frame with no record (pandas merges</span>
+<span class="sd">            and concatenations drop it) must hold rows of all five, or name</span>
+<span class="sd">            them here. An implicate with no rows left is still counted: its</span>
+<span class="sd">            total is zero, and a mean or quantile over it is undefined and</span>
+<span class="sd">            raises.</span>
+
+<span class="sd">    The statistic is evaluated once per implicate with that implicate's</span>
+<span class="sd">    weights scaled to the population, and once per replicate on the first</span>
+<span class="sd">    implicate's rows. A statistic that is undefined in some replicate (a</span>
+<span class="sd">    subpopulation with no drawn family) raises, as ``MEANIT`` does.</span>
+
+<span class="sd">    Rows of more than one wave raise: filter a :func:`fedscf.load` frame to</span>
+<span class="sd">    one ``year`` first. The wave is read from a ``year`` column when the data</span>
+<span class="sd">    have one, and otherwise from the record fedscf's readers keep in</span>
+<span class="sd">    ``attrs``; replicate weights that record another wave raise. A frame with</span>
+<span class="sd">    neither, such as :func:`fedscf.load_summary` rows after a merge, cannot</span>
+<span class="sd">    be checked. Weights, main and replicate, must be finite and non-negative.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="p">(</span><span class="n">FAMILY_ID</span><span class="p">,</span> <span class="s2">"implicate"</span><span class="p">,</span> <span class="n">weight</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"data lacks column </span><span class="si">{</span><span class="n">column</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">waves</span> <span class="o">=</span> <span class="n">_one_wave</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="n">_implicate_set</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">implicates</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chosen</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"estimate needs two or more implicates to pool"</span><span class="p">)</span>
+    <span class="n">membership</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"implicate"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="n">_implicate_weights</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">weight_scale</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">chosen</span><span class="p">))</span>
+    <span class="n">per_implicate</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">implicate</span> <span class="ow">in</span> <span class="n">chosen</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">membership</span> <span class="o">==</span> <span class="n">implicate</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">statistic</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">weights</span><span class="p">[</span><span class="n">rows</span><span class="p">]))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">rows</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"statistic is not finite for implicate </span><span class="si">{</span><span class="n">implicate</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"statistic is not finite for implicate </span><span class="si">{</span><span class="n">implicate</span><span class="si">}</span><span class="s2">, which has no "</span>
+                <span class="s2">"rows: a row filter removed them all (drop implicates with "</span>
+                <span class="s2">"select_implicates)"</span>
+            <span class="p">)</span>
+        <span class="n">per_implicate</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">replicate_weights</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_combine</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">per_implicate</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="k">if</span> <span class="mi">1</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">chosen</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"replicate weights belong to the first implicate, which data lacks"</span>
+        <span class="p">)</span>
+    <span class="n">_check_waves</span><span class="p">(</span><span class="n">waves</span><span class="p">,</span> <span class="n">replicate_weights</span><span class="p">)</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">membership</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">matrix</span> <span class="o">=</span> <span class="n">_replicate_matrix</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="n">FAMILY_ID</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">replicate_weights</span><span class="p">)</span>
+    <span class="n">replicates</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+        <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">statistic</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">matrix</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])]</span>
+    <span class="p">)</span>
+    <span class="n">undefined</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">replicates</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">undefined</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"statistic is undefined in </span><span class="si">{</span><span class="n">undefined</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">replicates</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> replicates"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pool</span><span class="p">(</span><span class="n">per_implicate</span><span class="p">,</span> <span class="n">replicate_variance</span><span class="p">(</span><span class="n">replicates</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="MeanitResult">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.MeanitResult">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MeanitResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What ``MEANIT`` prints: the mean and the median, each with its error."""</span>
+
+    <span class="n">mean</span><span class="p">:</span> <span class="n">Estimate</span>
+    <span class="n">median</span><span class="p">:</span> <span class="n">Estimate</span></div>
+
+
+
+<div class="viewcode-block" id="meanit">
+<a class="viewcode-back" href="../../api.html#fedscf.stats.meanit">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">meanit</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">replicate_weights</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">where</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">weight</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"wgt"</span><span class="p">,</span>
+    <span class="n">weight_scale</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"stacked"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MeanitResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The codebook's ``MEANIT`` macro: a variable's mean and median, with errors.</span>
+
+<span class="sd">    The macro takes one of two branches:</span>
+
+<span class="sd">    * ``where=None``, as without ``WHERE=``: one population, the main</span>
+<span class="sd">      weight's total over the five implicates divided by five, divides the</span>
+<span class="sd">      sums of every implicate and of every replicate, for the mean and for</span>
+<span class="sd">      the cumulative weight share that locates the median. The mean sums that</span>
+<span class="sd">      population in row order, as the macro does; the median sums it exactly,</span>
+<span class="sd">      so that no tie depends on row order;</span>
+<span class="sd">    * ``where=`` a boolean mask over ``data``'s rows, as with ``WHERE=``: the</span>
+<span class="sd">      rows where it holds are kept and each implicate and each replicate is</span>
+<span class="sd">      divided by its own weight total. This is :func:`estimate` on</span>
+<span class="sd">      ``data[where]``: the same median, and the mean up to floating-point</span>
+<span class="sd">      rounding. A Series is matched to the rows by label and must</span>
+<span class="sd">      cover every row, with ``data``'s index holding no label twice; an</span>
+<span class="sd">      array, by position.</span>
+
+<span class="sd">    Rows where ``column`` is missing are left out, as the macro's note says.</span>
+<span class="sd">    The median compares cumulative shares with one half exactly, as the</span>
+<span class="sd">    macro does, and sums rows of equal value in order of weight, as</span>
+<span class="sd">    :func:`weighted_quantile` does, where the macro takes them in data order;</span>
+<span class="sd">    the two can differ only where a share at a tie lands within a rounding</span>
+<span class="sd">    error of one half. For a subpopulation pass ``where`` rather than</span>
+<span class="sd">    filtered rows: the macro warns that without ``WHERE=`` it assumes every</span>
+<span class="sd">    implicate covers the whole population. The macro is written for the</span>
+<span class="sd">    SCF's five implicates, and so is this.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">FAMILY_ID</span><span class="p">,</span> <span class="s2">"implicate"</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">column</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"data lacks column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">waves</span> <span class="o">=</span> <span class="n">_one_wave</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">recorded</span> <span class="o">=</span> <span class="n">recorded_implicates</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">present</span> <span class="o">=</span> <span class="n">implicates_present</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="n">recorded</span> <span class="k">if</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">present</span>
+    <span class="k">if</span> <span class="n">chosen</span> <span class="o">!=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N_IMPLICATES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"meanit needs all five implicates, as the macro does; have </span><span class="si">{</span><span class="n">chosen</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">_check_no_stray</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">present</span><span class="p">),</span> <span class="n">chosen</span><span class="p">)</span>
+    <span class="n">_check_waves</span><span class="p">(</span><span class="n">waves</span><span class="p">,</span> <span class="n">replicate_weights</span><span class="p">)</span>
+    <span class="n">wgt0</span> <span class="o">=</span> <span class="n">_implicate_weights</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">weight_scale</span><span class="p">,</span> <span class="n">N_IMPLICATES</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">_floats</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">column</span><span class="p">])</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">where</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">keep</span> <span class="o">&amp;=</span> <span class="n">_mask</span><span class="p">(</span><span class="n">where</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="n">values</span><span class="p">,</span> <span class="n">wgt0</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">wgt0</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+    <span class="n">implic</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"implicate"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">keep</span><span class="p">]</span>
+    <span class="n">families</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">FAMILY_ID</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">keep</span><span class="p">]</span>
+    <span class="n">common</span> <span class="o">=</span> <span class="n">wgt0</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">N_IMPLICATES</span> <span class="k">if</span> <span class="n">where</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="c1"># The medians compare shares with one half exactly, so they divide by the</span>
+    <span class="c1"># same population summed exactly: a sum in row order can land a rounding</span>
+    <span class="c1"># error either side of a tie. The means keep the macro's sum.</span>
+    <span class="n">half_of</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">wgt0</span><span class="p">)</span> <span class="o">/</span> <span class="n">N_IMPLICATES</span> <span class="k">if</span> <span class="n">where</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="n">means</span><span class="p">,</span> <span class="n">medians</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">implicate</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N_IMPLICATES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">implic</span> <span class="o">==</span> <span class="n">implicate</span>
+        <span class="c1"># Sorted by value, as PROC SORT leaves them, so the mean is summed in</span>
+        <span class="c1"># the macro's order; the median sorts for itself.</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">rows</span><span class="p">][</span><span class="n">order</span><span class="p">],</span> <span class="n">wgt0</span><span class="p">[</span><span class="n">rows</span><span class="p">][</span><span class="n">order</span><span class="p">]</span>
+        <span class="n">population</span> <span class="o">=</span> <span class="n">common</span> <span class="k">if</span> <span class="n">common</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">population</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"implicate </span><span class="si">{</span><span class="n">implicate</span><span class="si">}</span><span class="s2"> has no weight to average over"</span><span class="p">)</span>
+        <span class="n">means</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span> <span class="o">/</span> <span class="n">population</span><span class="p">))</span>
+        <span class="n">medians</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_median</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">half_of</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"implicate </span><span class="si">{</span><span class="n">implicate</span><span class="si">}</span><span class="s2">'s weights"</span><span class="p">))</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">implic</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">rows</span><span class="p">][</span><span class="n">order</span><span class="p">]</span>
+    <span class="n">matrix</span> <span class="o">=</span> <span class="n">_replicate_matrix</span><span class="p">(</span><span class="n">families</span><span class="p">[</span><span class="n">rows</span><span class="p">][</span><span class="n">order</span><span class="p">],</span> <span class="n">replicate_weights</span><span class="p">)</span>
+    <span class="n">population</span> <span class="o">=</span> <span class="n">common</span> <span class="k">if</span> <span class="n">common</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">population</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"some replicate has no weight to average over"</span><span class="p">)</span>
+    <span class="n">replicate_means</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">@</span> <span class="n">matrix</span><span class="p">)</span> <span class="o">/</span> <span class="n">population</span>
+    <span class="n">replicate_medians</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="n">_median</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">matrix</span><span class="p">[:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">half_of</span><span class="p">,</span> <span class="s2">"a replicate's weights"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">MeanitResult</span><span class="p">(</span>
+        <span class="n">mean</span><span class="o">=</span><span class="n">_combine</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">means</span><span class="p">),</span> <span class="n">replicate_variance</span><span class="p">(</span><span class="n">replicate_means</span><span class="p">)),</span>
+        <span class="n">median</span><span class="o">=</span><span class="n">_combine</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">medians</span><span class="p">),</span> <span class="n">replicate_variance</span><span class="p">(</span><span class="n">replicate_medians</span><span class="p">)),</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_mask</span><span class="p">(</span><span class="n">where</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``where`` as one boolean per row of ``data``, or raise.</span>
+
+<span class="sd">    A Series is matched to ``data`` by label: it must hold every row's label</span>
+<span class="sd">    once and no other, in any order, and ``data``'s labels must be unique.</span>
+<span class="sd">    Anything else is matched by position. Either way the values must be</span>
+<span class="sd">    booleans with none missing.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">where</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_bool_dtype</span><span class="p">(</span><span class="n">where</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span> <span class="ow">or</span> <span class="n">where</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"where must hold booleans, none missing"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"data's index repeats labels, so where cannot be matched to rows "</span>
+                <span class="s2">"by label; pass a boolean array in data's row order instead"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">where</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">where</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+            <span class="n">where</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
+            <span class="ow">and</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
+            <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">where</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">where</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"where's index must hold each label of data's index once, and "</span>
+                <span class="s2">"no other label"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">where</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">where</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mask</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"where must hold booleans"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mask</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"where must hold one boolean per row of data"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">mask</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_median</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``IMP[MIN(LOC(IMP[,2]&gt;=.5)),1]``, located as :func:`weighted_quantile` does."""</span>
+    <span class="n">positive</span> <span class="o">=</span> <span class="n">w</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="n">median</span> <span class="o">=</span> <span class="n">_first_reaching</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">positive</span><span class="p">],</span> <span class="n">w</span><span class="p">[</span><span class="n">positive</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">population</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">median</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> never reach half the population"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">median</span>
+</pre></div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Max Ghenis
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

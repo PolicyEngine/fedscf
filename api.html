@@ -1,0 +1,1824 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>API reference &#8212; fedscf</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Methods and invariants" href="methods.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="home.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">fedscf</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="home.html">
+                    fedscf
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="methods.html">Methods and invariants</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">API reference</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/edit/main/docs/api.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/issues/new?title=Issue%20on%20page%20%2Fapi.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/api.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>API reference</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fedscf.registry">Registry</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.FILES"><code class="docutils literal notranslate"><span class="pre">FILES</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.MANIFEST_FIELDS"><code class="docutils literal notranslate"><span class="pre">MANIFEST_FIELDS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.WAVES"><code class="docutils literal notranslate"><span class="pre">WAVES</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact"><code class="docutils literal notranslate"><span class="pre">Artifact</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.wave"><code class="docutils literal notranslate"><span class="pre">Artifact.wave</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.file"><code class="docutils literal notranslate"><span class="pre">Artifact.file</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.locator"><code class="docutils literal notranslate"><span class="pre">Artifact.locator</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.member"><code class="docutils literal notranslate"><span class="pre">Artifact.member</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.released"><code class="docutils literal notranslate"><span class="pre">Artifact.released</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.kind"><code class="docutils literal notranslate"><span class="pre">Artifact.kind</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.format"><code class="docutils literal notranslate"><span class="pre">Artifact.format</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.vintage"><code class="docutils literal notranslate"><span class="pre">Artifact.vintage</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.sha256"><code class="docutils literal notranslate"><span class="pre">Artifact.sha256</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.member_sha256"><code class="docutils literal notranslate"><span class="pre">Artifact.member_sha256</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.expected_rows"><code class="docutils literal notranslate"><span class="pre">Artifact.expected_rows</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.size_bytes"><code class="docutils literal notranslate"><span class="pre">Artifact.size_bytes</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.member_size_bytes"><code class="docutils literal notranslate"><span class="pre">Artifact.member_size_bytes</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.dollar_year"><code class="docutils literal notranslate"><span class="pre">Artifact.dollar_year</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.superseded"><code class="docutils literal notranslate"><span class="pre">Artifact.superseded</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.archive"><code class="docutils literal notranslate"><span class="pre">Artifact.archive</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.key"><code class="docutils literal notranslate"><span class="pre">Artifact.key</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.url"><code class="docutils literal notranslate"><span class="pre">Artifact.url</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.manifest_entry"><code class="docutils literal notranslate"><span class="pre">Artifact.manifest_entry()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.from_manifest"><code class="docutils literal notranslate"><span class="pre">Artifact.from_manifest()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.artifact"><code class="docutils literal notranslate"><span class="pre">artifact()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.artifacts"><code class="docutils literal notranslate"><span class="pre">artifacts()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fedscf.fetch">Fetching</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.CACHE_ENV_VAR"><code class="docutils literal notranslate"><span class="pre">CACHE_ENV_VAR</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.HashMismatchError"><code class="docutils literal notranslate"><span class="pre">HashMismatchError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.UnverifiedError"><code class="docutils literal notranslate"><span class="pre">UnverifiedError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.VintageUnavailableError"><code class="docutils literal notranslate"><span class="pre">VintageUnavailableError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.cache_dir"><code class="docutils literal notranslate"><span class="pre">cache_dir()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.fetch"><code class="docutils literal notranslate"><span class="pre">fetch()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.fetch_artifact"><code class="docutils literal notranslate"><span class="pre">fetch_artifact()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.resolve"><code class="docutils literal notranslate"><span class="pre">resolve()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.sha256_of"><code class="docutils literal notranslate"><span class="pre">sha256_of()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fedscf.read">Reading</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.FAMILY_ID"><code class="docutils literal notranslate"><span class="pre">FAMILY_ID</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.FedDataWarning"><code class="docutils literal notranslate"><span class="pre">FedDataWarning</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.N_IMPLICATES"><code class="docutils literal notranslate"><span class="pre">N_IMPLICATES</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.N_REPLICATES"><code class="docutils literal notranslate"><span class="pre">N_REPLICATES</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.RECORD_ID"><code class="docutils literal notranslate"><span class="pre">RECORD_ID</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.join"><code class="docutils literal notranslate"><span class="pre">join()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.load"><code class="docutils literal notranslate"><span class="pre">load()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.load_full"><code class="docutils literal notranslate"><span class="pre">load_full()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.load_replicate_weights"><code class="docutils literal notranslate"><span class="pre">load_replicate_weights()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.load_summary"><code class="docutils literal notranslate"><span class="pre">load_summary()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.read_full"><code class="docutils literal notranslate"><span class="pre">read_full()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.read_replicate_weights"><code class="docutils literal notranslate"><span class="pre">read_replicate_weights()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.read_summary"><code class="docutils literal notranslate"><span class="pre">read_summary()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.select_implicates"><code class="docutils literal notranslate"><span class="pre">select_implicates()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fedscf.stats">Estimates and standard errors</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate"><code class="docutils literal notranslate"><span class="pre">Estimate</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.estimate"><code class="docutils literal notranslate"><span class="pre">Estimate.estimate</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.sampling_variance"><code class="docutils literal notranslate"><span class="pre">Estimate.sampling_variance</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.imputation_variance"><code class="docutils literal notranslate"><span class="pre">Estimate.imputation_variance</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.implicate_estimates"><code class="docutils literal notranslate"><span class="pre">Estimate.implicate_estimates</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.variance"><code class="docutils literal notranslate"><span class="pre">Estimate.variance</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.MeanitResult"><code class="docutils literal notranslate"><span class="pre">MeanitResult</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Statistic"><code class="docutils literal notranslate"><span class="pre">Statistic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.estimate"><code class="docutils literal notranslate"><span class="pre">estimate()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.mean"><code class="docutils literal notranslate"><span class="pre">mean()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.meanit"><code class="docutils literal notranslate"><span class="pre">meanit()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.median"><code class="docutils literal notranslate"><span class="pre">median()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.pool"><code class="docutils literal notranslate"><span class="pre">pool()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.quantile"><code class="docutils literal notranslate"><span class="pre">quantile()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.ratio"><code class="docutils literal notranslate"><span class="pre">ratio()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.replicate_variance"><code class="docutils literal notranslate"><span class="pre">replicate_variance()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.total"><code class="docutils literal notranslate"><span class="pre">total()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.weighted_mean"><code class="docutils literal notranslate"><span class="pre">weighted_mean()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.weighted_quantile"><code class="docutils literal notranslate"><span class="pre">weighted_quantile()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.weighted_total"><code class="docutils literal notranslate"><span class="pre">weighted_total()</span></code></a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="api-reference">
+<h1>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">#</a></h1>
+<p>Everything below is importable from <code class="docutils literal notranslate"><span class="pre">fedscf</span></code> directly.</p>
+<section id="module-fedscf.registry">
+<span id="registry"></span><h2>Registry<a class="headerlink" href="#module-fedscf.registry" title="Link to this heading">#</a></h2>
+<p>The Federal Reserve’s SCF Stata files: where each one lives and what it hashes to.</p>
+<p>An <a class="reference internal" href="#fedscf.registry.Artifact" title="fedscf.registry.Artifact"><code class="xref py py-class docutils literal notranslate"><span class="pre">Artifact</span></code></a> is one downloadable file, identified by three things:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">wave</span></code>: the survey year (1989, 1992, …, 2025);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">file</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;summary&quot;</span></code> (the Summary Extract Public Data), <code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code> (the
+full public data set) or <code class="docutils literal notranslate"><span class="pre">&quot;replicate_weights&quot;</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">released</span></code>: the “Last updated” date the Fed’s page for that wave shows for
+the file. The Fed reissues files under the same name, so the date is part of
+the key. The 2022 summary extract, for example, has had four vintages.</p></li>
+</ul>
+<p>The remaining fields use the names and meanings of the artifact entries in
+Microcosm’s source-stage manifest (<code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">format</span></code>, <code class="docutils literal notranslate"><span class="pre">vintage</span></code>,
+<code class="docutils literal notranslate"><span class="pre">locator</span></code>, <code class="docutils literal notranslate"><span class="pre">member</span></code>, <code class="docutils literal notranslate"><span class="pre">sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">member_sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">expected_rows</span></code>,
+<code class="docutils literal notranslate"><span class="pre">size_bytes</span></code>), so <a class="reference internal" href="#fedscf.registry.Artifact.manifest_entry" title="fedscf.registry.Artifact.manifest_entry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Artifact.manifest_entry()</span></code></a> can be dropped into that
+manifest as is.</p>
+<p>The pins ship in <code class="docutils literal notranslate"><span class="pre">registry.json</span></code>. The current full and replicate-weight
+files were downloaded and read on 2026-10-09, the current (2026-11-18) summary
+extracts on 2026-12-16, and earlier extracts when they were current or from
+the Internet Archive; <code class="docutils literal notranslate"><span class="pre">tests/test_fed_data.py</span></code> re-checks the pins against
+the files and against the Fed’s published tables.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.registry.FILES">
+<span class="sig-prename descclassname"><span class="pre">fedscf.registry.</span></span><span class="sig-name descname"><span class="pre">FILES</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('summary',</span> <span class="pre">'full',</span> <span class="pre">'replicate_weights')</span></em><a class="headerlink" href="#fedscf.registry.FILES" title="Link to this definition">#</a></dt>
+<dd><p>The three Stata files the Fed publishes for each wave.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.registry.MANIFEST_FIELDS">
+<span class="sig-prename descclassname"><span class="pre">fedscf.registry.</span></span><span class="sig-name descname"><span class="pre">MANIFEST_FIELDS</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('kind',</span> <span class="pre">'format',</span> <span class="pre">'vintage',</span> <span class="pre">'locator',</span> <span class="pre">'member',</span> <span class="pre">'sha256',</span> <span class="pre">'member_sha256',</span> <span class="pre">'expected_rows',</span> <span class="pre">'size_bytes')</span></em><a class="headerlink" href="#fedscf.registry.MANIFEST_FIELDS" title="Link to this definition">#</a></dt>
+<dd><p>Field names shared with Microcosm’s source-stage manifest.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.registry.WAVES">
+<span class="sig-prename descclassname"><span class="pre">fedscf.registry.</span></span><span class="sig-name descname"><span class="pre">WAVES</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(1989,</span> <span class="pre">1992,</span> <span class="pre">1995,</span> <span class="pre">1998,</span> <span class="pre">2001,</span> <span class="pre">2004,</span> <span class="pre">2007,</span> <span class="pre">2010,</span> <span class="pre">2013,</span> <span class="pre">2016,</span> <span class="pre">2019,</span> <span class="pre">2022,</span> <span class="pre">2025)</span></em><a class="headerlink" href="#fedscf.registry.WAVES" title="Link to this definition">#</a></dt>
+<dd><p>Survey years with pinned files.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fedscf.registry.</span></span><span class="sig-name descname"><span class="pre">Artifact</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wave</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">member</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">released</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'public_microdata'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'stata_in_zip'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vintage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sha256</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">member_sha256</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expected_rows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">member_size_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dollar_year</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">superseded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">archive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/registry.html#Artifact"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.registry.Artifact" title="Link to this definition">#</a></dt>
+<dd><p>One Fed SCF file: its identity, its location and its pinned contents.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wave</strong> (<em>int</em>)</p></li>
+<li><p><strong>file</strong> (<em>str</em>)</p></li>
+<li><p><strong>locator</strong> (<em>str</em>)</p></li>
+<li><p><strong>member</strong> (<em>str</em>)</p></li>
+<li><p><strong>released</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>kind</strong> (<em>str</em>)</p></li>
+<li><p><strong>format</strong> (<em>str</em>)</p></li>
+<li><p><strong>vintage</strong> (<em>str</em>)</p></li>
+<li><p><strong>sha256</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>member_sha256</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>expected_rows</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>size_bytes</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>member_size_bytes</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>dollar_year</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>superseded</strong> (<em>bool</em>)</p></li>
+<li><p><strong>archive</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.wave">
+<span class="sig-name descname"><span class="pre">wave</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#fedscf.registry.Artifact.wave" title="Link to this definition">#</a></dt>
+<dd><p>Survey year.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.file">
+<span class="sig-name descname"><span class="pre">file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#fedscf.registry.Artifact.file" title="Link to this definition">#</a></dt>
+<dd><p>Which of the wave’s files this is; one of <a class="reference internal" href="#fedscf.registry.FILES" title="fedscf.registry.FILES"><code class="xref py py-data docutils literal notranslate"><span class="pre">FILES</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.locator">
+<span class="sig-name descname"><span class="pre">locator</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#fedscf.registry.Artifact.locator" title="Link to this definition">#</a></dt>
+<dd><p>URL the Fed serves the zip from.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.member">
+<span class="sig-name descname"><span class="pre">member</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#fedscf.registry.Artifact.member" title="Link to this definition">#</a></dt>
+<dd><p>Name of the Stata file inside the zip.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.released">
+<span class="sig-name descname"><span class="pre">released</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fedscf.registry.Artifact.released" title="Link to this definition">#</a></dt>
+<dd><p>The Fed’s “Last updated” date for this vintage (ISO <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>), or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> for a file the caller pinned that is not in the registry.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.kind">
+<span class="sig-name descname"><span class="pre">kind</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'public_microdata'</span></em><a class="headerlink" href="#fedscf.registry.Artifact.kind" title="Link to this definition">#</a></dt>
+<dd><p>Microcosm’s artifact kind.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.format">
+<span class="sig-name descname"><span class="pre">format</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'stata_in_zip'</span></em><a class="headerlink" href="#fedscf.registry.Artifact.format" title="Link to this definition">#</a></dt>
+<dd><p>one Stata <code class="docutils literal notranslate"><span class="pre">.dta</span></code> inside a zip.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Microcosm’s artifact format</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.vintage">
+<span class="sig-name descname"><span class="pre">vintage</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></em><a class="headerlink" href="#fedscf.registry.Artifact.vintage" title="Link to this definition">#</a></dt>
+<dd><p>Microcosm’s data vintage; the survey year as a string.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.sha256">
+<span class="sig-name descname"><span class="pre">sha256</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fedscf.registry.Artifact.sha256" title="Link to this definition">#</a></dt>
+<dd><p>SHA-256 of the zip.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.member_sha256">
+<span class="sig-name descname"><span class="pre">member_sha256</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fedscf.registry.Artifact.member_sha256" title="Link to this definition">#</a></dt>
+<dd><p>SHA-256 of the Stata member.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.expected_rows">
+<span class="sig-name descname"><span class="pre">expected_rows</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fedscf.registry.Artifact.expected_rows" title="Link to this definition">#</a></dt>
+<dd><p>Rows in the Stata member.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.size_bytes">
+<span class="sig-name descname"><span class="pre">size_bytes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fedscf.registry.Artifact.size_bytes" title="Link to this definition">#</a></dt>
+<dd><p>Size of the zip in bytes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.member_size_bytes">
+<span class="sig-name descname"><span class="pre">member_size_bytes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fedscf.registry.Artifact.member_size_bytes" title="Link to this definition">#</a></dt>
+<dd><p>Size of the Stata member in bytes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.dollar_year">
+<span class="sig-name descname"><span class="pre">dollar_year</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fedscf.registry.Artifact.dollar_year" title="Link to this definition">#</a></dt>
+<dd><p>For summary extracts, the year whose dollars the file is stated in.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.superseded">
+<span class="sig-name descname"><span class="pre">superseded</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#fedscf.registry.Artifact.superseded" title="Link to this definition">#</a></dt>
+<dd><p>True when the Fed’s <code class="docutils literal notranslate"><span class="pre">locator</span></code> now serves a later vintage.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.archive">
+<span class="sig-name descname"><span class="pre">archive</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fedscf.registry.Artifact.archive" title="Link to this definition">#</a></dt>
+<dd><p>Where a superseded vintage can still be downloaded.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.key">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">key</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#fedscf.registry.Artifact.key" title="Link to this definition">#</a></dt>
+<dd><p>what identifies an artifact.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(wave,</span> <span class="pre">file,</span> <span class="pre">released)</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.url">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">url</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#fedscf.registry.Artifact.url" title="Link to this definition">#</a></dt>
+<dd><p>Where to download these bytes today.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.manifest_entry">
+<span class="sig-name descname"><span class="pre">manifest_entry</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/registry.html#Artifact.manifest_entry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.registry.Artifact.manifest_entry" title="Link to this definition">#</a></dt>
+<dd><p>This artifact as an entry for Microcosm’s source-stage manifest.</p>
+<p>The nine <a class="reference internal" href="#fedscf.registry.MANIFEST_FIELDS" title="fedscf.registry.MANIFEST_FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">MANIFEST_FIELDS</span></code></a> come first, with unset ones left out,
+followed by <code class="docutils literal notranslate"><span class="pre">member_size_bytes</span></code> and the three fields that identify
+the artifact here (<code class="docutils literal notranslate"><span class="pre">wave</span></code>, <code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">released</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fedscf.registry.Artifact.from_manifest">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_manifest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entry</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wave</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">released</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/registry.html#Artifact.from_manifest"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.registry.Artifact.from_manifest" title="Link to this definition">#</a></dt>
+<dd><p>Build an artifact from a manifest entry.</p>
+<p>Keys this class has no field for are ignored. <code class="docutils literal notranslate"><span class="pre">wave</span></code>, <code class="docutils literal notranslate"><span class="pre">file</span></code> and
+<code class="docutils literal notranslate"><span class="pre">released</span></code> are read from the entry when it has them, as entries
+written by <a class="reference internal" href="#fedscf.registry.Artifact.manifest_entry" title="fedscf.registry.Artifact.manifest_entry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">manifest_entry()</span></code></a> do; otherwise pass them.</p>
+<p>A manifest entry does not say whether a vintage is superseded or
+where it is archived. <code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.fetch_artifact()</span></code> looks that up in
+the registry by the entry’s hashes and URL, so an artifact built from
+an entry for a registry vintage is fetched as the registry’s is.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entry</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>wave</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>file</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>released</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#fedscf.registry.Artifact" title="fedscf.registry.Artifact"><em>Artifact</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.registry.artifact">
+<span class="sig-prename descclassname"><span class="pre">fedscf.registry.</span></span><span class="sig-name descname"><span class="pre">artifact</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wave</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'summary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">released</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/registry.html#artifact"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.registry.artifact" title="Link to this definition">#</a></dt>
+<dd><p>The registry entry for one file.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">released=None</span></code> this is the vintage the Fed serves today. Pass a
+release date to select an earlier one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wave</strong> (<em>int</em>)</p></li>
+<li><p><strong>file</strong> (<em>str</em>)</p></li>
+<li><p><strong>released</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#fedscf.registry.Artifact" title="fedscf.registry.Artifact"><em>Artifact</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.registry.artifacts">
+<span class="sig-prename descclassname"><span class="pre">fedscf.registry.</span></span><span class="sig-name descname"><span class="pre">artifacts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wave</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_superseded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/registry.html#artifacts"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.registry.artifacts" title="Link to this definition">#</a></dt>
+<dd><p>Registry entries, ordered by wave, file, then release date.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wave</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>file</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>include_superseded</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<a class="reference internal" href="#fedscf.registry.Artifact" title="fedscf.registry.Artifact"><em>Artifact</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-fedscf.fetch">
+<span id="fetching"></span><h2>Fetching<a class="headerlink" href="#module-fedscf.fetch" title="Link to this heading">#</a></h2>
+<p>Download a Fed SCF file, check it against its pinned hashes and cache it.</p>
+<p>The cache holds one directory per pin, <code class="docutils literal notranslate"><span class="pre">&lt;cache&gt;/&lt;zip</span> <span class="pre">name&gt;/&lt;pin&gt;</span></code>, where the
+pin is the first 16 hex digits of the zip’s SHA-256 (<code class="docutils literal notranslate"><span class="pre">member-</span></code> and those of
+the Stata member’s when only the member is pinned). The directory name only
+files the copy: it is never taken as proof of the full pin. A file is moved
+into a pin’s directory only after it has matched that pin, and nothing there
+is deleted or overwritten before its replacement has matched. A cached
+member that no longer matches is extracted again from a cached zip that does;
+failing that, the file is downloaded again and replaces the cached copy once
+it matches. A download that fails its check raises <a class="reference internal" href="#fedscf.fetch.HashMismatchError" title="fedscf.fetch.HashMismatchError"><code class="xref py py-class docutils literal notranslate"><span class="pre">HashMismatchError</span></code></a>
+and leaves the cache as it was.</p>
+<p>Every path <a class="reference internal" href="#fedscf.fetch.fetch" title="fedscf.fetch.fetch"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch()</span></code></a> returns points at a Stata file checked in that call
+against every hash the pin has: the cached zip against <code class="docutils literal notranslate"><span class="pre">sha256</span></code>, and the
+member against <code class="docutils literal notranslate"><span class="pre">member_sha256</span></code> or, without one, by extracting it in that
+call from the checked zip. Hashes given to <a class="reference internal" href="#fedscf.fetch.fetch" title="fedscf.fetch.fetch"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch()</span></code></a> that all match one
+registry file resolve to it, and both its hashes are checked; others are
+checked as given, as <a class="reference internal" href="#fedscf.fetch.resolve" title="fedscf.fetch.resolve"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve()</span></code></a> describes. An
+artifact pinned by its member alone is checked on the member alone, and for
+a registry file is also looked for, with both hashes checked, where the
+cache files that file.</p>
+<p>A release date the registry knows, or without one a pin it knows, at the
+registry’s URL, is fetched from where the registry says that vintage now
+lives, however the artifact was built: from its archive, or for a superseded
+vintage no archive holds, from the cache alone with no network request.
+Hashes that cannot be the file asked for (another wave’s, another vintage’s
+under a release date, or a zip and member of different files) raise before
+any request.</p>
+<p><a class="reference external" href="https://www.fatiando.org/pooch/">pooch</a> downloads into a staging
+directory next to the cache and checks the zip’s hash there.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.fetch.CACHE_ENV_VAR">
+<span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">CACHE_ENV_VAR</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'FEDSCF_CACHE'</span></em><a class="headerlink" href="#fedscf.fetch.CACHE_ENV_VAR" title="Link to this definition">#</a></dt>
+<dd><p>Environment variable that moves the cache.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="fedscf.fetch.HashMismatchError">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">HashMismatchError</span></span><a class="reference internal" href="_modules/fedscf/fetch.html#HashMismatchError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.fetch.HashMismatchError" title="Link to this definition">#</a></dt>
+<dd><p>A file’s SHA-256 is not the expected one.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="fedscf.fetch.UnverifiedError">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">UnverifiedError</span></span><a class="reference internal" href="_modules/fedscf/fetch.html#UnverifiedError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.fetch.UnverifiedError" title="Link to this definition">#</a></dt>
+<dd><p>A fetch was asked for with no hash to check and without opting out.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="fedscf.fetch.VintageUnavailableError">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">VintageUnavailableError</span></span><a class="reference internal" href="_modules/fedscf/fetch.html#VintageUnavailableError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.fetch.VintageUnavailableError" title="Link to this definition">#</a></dt>
+<dd><p>A superseded vintage that is neither cached nor archived anywhere.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.fetch.cache_dir">
+<span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">cache_dir</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/fetch.html#cache_dir"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.fetch.cache_dir" title="Link to this definition">#</a></dt>
+<dd><p>Where downloads are kept: <code class="docutils literal notranslate"><span class="pre">$FEDSCF_CACHE</span></code> or the OS cache directory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.fetch.fetch">
+<span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wave</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'summary'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">released</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sha256</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">member_sha256</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_unverified</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/fetch.html#fetch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.fetch.fetch" title="Link to this definition">#</a></dt>
+<dd><p>Return the path of a wave’s verified Stata file, downloading if needed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wave</strong> (<em>int</em>) – Survey year.</p></li>
+<li><p><strong>file</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;summary&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;replicate_weights&quot;</span></code>.</p></li>
+<li><p><strong>released</strong> (<em>str</em><em> | </em><em>None</em>) – Fed release date of the vintage wanted; the current one by
+default.</p></li>
+<li><p><strong>sha256</strong> (<em>str</em><em> | </em><em>None</em>) – Expected SHA-256 of the zip, in place of the registry’s.</p></li>
+<li><p><strong>member_sha256</strong> (<em>str</em><em> | </em><em>None</em>) – Expected SHA-256 of the Stata file inside the zip.</p></li>
+<li><p><strong>cache_dir</strong> (<em>str</em><em> | </em><em>PathLike</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – Cache directory; see <a class="reference internal" href="#fedscf.fetch.cache_dir" title="fedscf.fetch.cache_dir"><code class="xref py py-func docutils literal notranslate"><span class="pre">cache_dir()</span></code></a> for the default.</p></li>
+<li><p><strong>allow_unverified</strong> (<em>bool</em>) – Skip hash checks. The file is whatever the source
+served when it was first fetched into this cache, which for a
+current vintage is the Fed’s file at that moment and may be a
+later reissue than the registry knows. Each source URL and
+release date has its own cache entry.</p></li>
+<li><p><strong>refresh</strong> (<em>bool</em>) – Download again even if a cached copy exists. The cached
+copy is replaced only once the new download has matched.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#fedscf.fetch.HashMismatchError" title="fedscf.fetch.HashMismatchError"><strong>HashMismatchError</strong></a> – If the zip or the Stata file does not match.</p></li>
+<li><p><a class="reference internal" href="#fedscf.fetch.VintageUnavailableError" title="fedscf.fetch.VintageUnavailableError"><strong>VintageUnavailableError</strong></a> – For a superseded vintage that no archive
+    holds, when it is not cached or <code class="docutils literal notranslate"><span class="pre">refresh</span></code> is asked for.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.fetch.fetch_artifact">
+<span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">fetch_artifact</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">item</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_unverified</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/fetch.html#fetch_artifact"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.fetch.fetch_artifact" title="Link to this definition">#</a></dt>
+<dd><p>Fetch and verify one <a class="reference internal" href="#fedscf.registry.Artifact" title="fedscf.registry.Artifact"><code class="xref py py-class docutils literal notranslate"><span class="pre">Artifact</span></code></a>; see <a class="reference internal" href="#fedscf.fetch.fetch" title="fedscf.fetch.fetch"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch()</span></code></a>.</p>
+<p>An artifact at a registry URL whose release date is a registry
+vintage’s, or which has no such date but a pin naming a registry
+vintage, is routed as the registry routes that vintage. So one rebuilt
+from a manifest entry, which does not record where a superseded vintage
+now lives, is still fetched from its archive, or from the cache alone,
+with or without <code class="docutils literal notranslate"><span class="pre">allow_unverified</span></code>. Hashes or a release date that
+contradict the registry raise <code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code> before any request.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>item</strong> (<a class="reference internal" href="#fedscf.registry.Artifact" title="fedscf.registry.Artifact"><em>Artifact</em></a>)</p></li>
+<li><p><strong>cache_dir</strong> (<em>str</em><em> | </em><em>PathLike</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>allow_unverified</strong> (<em>bool</em>)</p></li>
+<li><p><strong>refresh</strong> (<em>bool</em>)</p></li>
+<li><p><strong>timeout</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.fetch.resolve">
+<span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wave</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'summary'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">released</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sha256</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">member_sha256</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/fetch.html#resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.fetch.resolve" title="Link to this definition">#</a></dt>
+<dd><p>Choose the artifact a fetch should check against.</p>
+<p>With no hashes this is the registry entry for <code class="docutils literal notranslate"><span class="pre">(wave,</span> <span class="pre">file,</span> <span class="pre">released)</span></code>.
+Hashes the caller supplies take precedence over the registry’s:</p>
+<ul class="simple">
+<li><p>if they match a registry vintage, that vintage is used, so an earlier
+pin keeps resolving after the Fed reissues the file;</p></li>
+<li><p>a zip hash of a registry vintage with any other member hash raises
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code>: no file can match both;</p></li>
+<li><p>otherwise the Fed’s current URL is checked against the caller’s hashes
+alone, which is how to pin a reissue this package does not know yet,
+or a re-zipped copy of a member the registry knows.</p></li>
+</ul>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wave</strong> (<em>int</em>)</p></li>
+<li><p><strong>file</strong> (<em>str</em>)</p></li>
+<li><p><strong>released</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>sha256</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>member_sha256</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#fedscf.registry.Artifact" title="fedscf.registry.Artifact"><em>Artifact</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.fetch.sha256_of">
+<span class="sig-prename descclassname"><span class="pre">fedscf.fetch.</span></span><span class="sig-name descname"><span class="pre">sha256_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/fetch.html#sha256_of"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.fetch.sha256_of" title="Link to this definition">#</a></dt>
+<dd><p>Hex SHA-256 of a file, read in chunks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>PathLike</em><em>[</em><em>str</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-fedscf.read">
+<span id="reading"></span><h2>Reading<a class="headerlink" href="#module-fedscf.read" title="Link to this heading">#</a></h2>
+<p>Read SCF Stata files into DataFrames with one layout for every wave.</p>
+<p>What the Fed’s files look like, as read from all 39 current files on
+2026-10-09 and from the codebook (<code class="docutils literal notranslate"><span class="pre">codebk2025.txt</span></code>, sections “CASE ID
+NUMBERS”, “ANALYSIS WEIGHTS” and “SAMPLING ERROR”):</p>
+<ul class="simple">
+<li><p>Each family appears five times, once per <em>implicate</em> of the multiple
+imputation. <code class="docutils literal notranslate"><span class="pre">y1</span> <span class="pre">=</span> <span class="pre">yy1</span> <span class="pre">*</span> <span class="pre">10</span> <span class="pre">+</span> <span class="pre">implicate</span></code>, where <code class="docutils literal notranslate"><span class="pre">yy1</span></code> identifies the
+family. The 1989 files call these <code class="docutils literal notranslate"><span class="pre">x1</span></code> and <code class="docutils literal notranslate"><span class="pre">xx1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">yy1</span></code> is stored as a 16-bit integer and exceeds 3,276 in every wave, so
+<code class="docutils literal notranslate"><span class="pre">yy1</span> <span class="pre">*</span> <span class="pre">10</span></code> overflows unless it is widened first. The naive product keeps
+only 3,270 of the 4,595 first implicates in 2022.</p></li>
+<li><p>Variable names are upper case in the full files through 2010 and in some
+replicate-weight files, and lower case elsewhere.</p></li>
+<li><p>The summary extract’s <code class="docutils literal notranslate"><span class="pre">wgt</span></code> equals the full file’s <code class="docutils literal notranslate"><span class="pre">x42001</span> <span class="pre">/</span> <span class="pre">5</span></code> exactly.
+<code class="docutils literal notranslate"><span class="pre">x42001</span></code> differs across a family’s five implicates, while each implicate’s
+weights sum to the same number of families (to within one part in a
+million).</p></li>
+<li><p>The replicate-weight file has one row per family, with weights
+<code class="docutils literal notranslate"><span class="pre">wt1b1</span></code>-<code class="docutils literal notranslate"><span class="pre">wt1b999</span></code> and multiplicities <code class="docutils literal notranslate"><span class="pre">mm1</span></code>-<code class="docutils literal notranslate"><span class="pre">mm999</span></code> computed for the
+first implicate. Both are missing where a replicate did not draw the family.</p></li>
+</ul>
+<p>Every reader returns lower-case column names, <code class="docutils literal notranslate"><span class="pre">yy1</span></code>, <code class="docutils literal notranslate"><span class="pre">y1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">implicate</span></code> as 64-bit integers, and a weight <code class="docutils literal notranslate"><span class="pre">wgt</span></code> that sums to the number
+of families over the rows returned. It records the implicates the frame holds
+in <code class="docutils literal notranslate"><span class="pre">frame.attrs[&quot;fedscf&quot;][&quot;implicates&quot;]</span></code>, which row filters keep, so that
+<a class="reference internal" href="#fedscf.read.select_implicates" title="fedscf.read.select_implicates"><code class="xref py py-func docutils literal notranslate"><span class="pre">select_implicates()</span></code></a> and <code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.estimate()</span></code> still count an implicate
+whose rows a filter removed. pandas merges and concatenations drop <code class="docutils literal notranslate"><span class="pre">attrs</span></code>;
+fedscf then reads the wave from a <code class="docutils literal notranslate"><span class="pre">year</span></code> column if there is one, and refuses
+to guess which implicates a frame stands for unless it holds all five.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.read.FAMILY_ID">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">FAMILY_ID</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yy1'</span></em><a class="headerlink" href="#fedscf.read.FAMILY_ID" title="Link to this definition">#</a></dt>
+<dd><p>Family identifier, constant across a family’s implicates.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="fedscf.read.FedDataWarning">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">FedDataWarning</span></span><a class="reference internal" href="_modules/fedscf/read.html#FedDataWarning"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.FedDataWarning" title="Link to this definition">#</a></dt>
+<dd><p>A variable the Fed’s file is known to get wrong.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.read.N_IMPLICATES">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">N_IMPLICATES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></em><a class="headerlink" href="#fedscf.read.N_IMPLICATES" title="Link to this definition">#</a></dt>
+<dd><p>Implicates per family.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.read.N_REPLICATES">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">N_REPLICATES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">999</span></em><a class="headerlink" href="#fedscf.read.N_REPLICATES" title="Link to this definition">#</a></dt>
+<dd><p>Bootstrap replicates in a replicate-weight file.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.read.RECORD_ID">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">RECORD_ID</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'y1'</span></em><a class="headerlink" href="#fedscf.read.RECORD_ID" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">yy1</span> <span class="pre">*</span> <span class="pre">10</span> <span class="pre">+</span> <span class="pre">implicate</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Record identifier</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.join">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">join</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">summary</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">full</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#join"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.join" title="Link to this definition">#</a></dt>
+<dd><p>Join summary-extract rows to full-file rows, one to one on <code class="docutils literal notranslate"><span class="pre">(yy1,</span> <span class="pre">y1)</span></code>.</p>
+<p>Every row of each frame must match exactly one row of the other, the two
+weights must agree, and the frames must not record different waves. Rows
+keep the order of <code class="docutils literal notranslate"><span class="pre">summary</span></code>; the full file’s variables follow the
+summary’s. The result’s provenance is a flat list of both inputs’
+records.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>summary</strong> (<em>DataFrame</em>)</p></li>
+<li><p><strong>full</strong> (<em>DataFrame</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.load">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">years</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_missing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'raise'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#load"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.load" title="Link to this definition">#</a></dt>
+<dd><p>Load summary-extract variables for one or more waves, stacked.</p>
+<p>This is <code class="docutils literal notranslate"><span class="pre">scf.load</span></code> from this repository’s earlier package, rebuilt. It
+returns <code class="docutils literal notranslate"><span class="pre">year</span></code>, <code class="docutils literal notranslate"><span class="pre">yy1</span></code>, <code class="docutils literal notranslate"><span class="pre">y1</span></code>, <code class="docutils literal notranslate"><span class="pre">implicate</span></code>, <code class="docutils literal notranslate"><span class="pre">wgt</span></code> and the requested
+variables, for every wave by default; asking for <code class="docutils literal notranslate"><span class="pre">year</span></code> is harmless.
+All waves come from the Fed’s current release, so their dollar variables
+share one dollar year. A wave asked for twice raises: its families would
+count twice.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>years</strong> (<em>int</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>columns</strong> (<em>str</em><em> | </em><em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>implicates</strong> (<em>int</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>on_missing</strong> (<em>str</em>)</p></li>
+<li><p><strong>cache_dir</strong> (<em>str</em><em> | </em><em>PathLike</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.load_full">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">load_full</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wave</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_missing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'raise'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fetch_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#load_full"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.load_full" title="Link to this definition">#</a></dt>
+<dd><p>Fetch, verify and read a wave’s full public data set; see <a class="reference internal" href="#fedscf.read.read_full" title="fedscf.read.read_full"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_full()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wave</strong> (<em>int</em>)</p></li>
+<li><p><strong>columns</strong> (<em>str</em><em> | </em><em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>implicates</strong> (<em>int</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>on_missing</strong> (<em>str</em>)</p></li>
+<li><p><strong>fetch_options</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.load_replicate_weights">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">load_replicate_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wave</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fetch_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#load_replicate_weights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.load_replicate_weights" title="Link to this definition">#</a></dt>
+<dd><p>Fetch, verify and read a wave’s replicate weights.</p>
+<p>See <a class="reference internal" href="#fedscf.read.read_replicate_weights" title="fedscf.read.read_replicate_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_replicate_weights()</span></code></a> for the layout.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wave</strong> (<em>int</em>)</p></li>
+<li><p><strong>raw</strong> (<em>bool</em>)</p></li>
+<li><p><strong>fetch_options</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.load_summary">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">load_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wave</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_missing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'raise'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fetch_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#load_summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.load_summary" title="Link to this definition">#</a></dt>
+<dd><p>Fetch, verify and read a wave’s Summary Extract Public Data.</p>
+<p>Dollar variables are in the dollars of <code class="docutils literal notranslate"><span class="pre">frame.attrs[&quot;fedscf&quot;][&quot;dollar_year&quot;]</span></code>.
+The Fed restates every wave’s extract in the newest wave’s dollars each
+time it publishes a wave, so the same call returns different dollars
+before and after a release unless <code class="docutils literal notranslate"><span class="pre">released</span></code> or <code class="docutils literal notranslate"><span class="pre">sha256</span></code> pins it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">fetch_options</span></code> are passed to <a class="reference internal" href="#module-fedscf.fetch" title="fedscf.fetch"><code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.fetch()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">released</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">member_sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">cache_dir</span></code>, <code class="docutils literal notranslate"><span class="pre">allow_unverified</span></code>,
+<code class="docutils literal notranslate"><span class="pre">refresh</span></code>. Other arguments are as for <a class="reference internal" href="#fedscf.read.read_summary" title="fedscf.read.read_summary"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_summary()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wave</strong> (<em>int</em>)</p></li>
+<li><p><strong>columns</strong> (<em>str</em><em> | </em><em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>implicates</strong> (<em>int</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>on_missing</strong> (<em>str</em>)</p></li>
+<li><p><strong>fetch_options</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.read_full">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">read_full</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_missing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'raise'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#read_full"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.read_full" title="Link to this definition">#</a></dt>
+<dd><p>Read a full public data set (<code class="docutils literal notranslate"><span class="pre">pYYiN.dta</span></code>).</p>
+<p>The files hold about 5,000 variables, so pass <code class="docutils literal notranslate"><span class="pre">columns</span></code>. <code class="docutils literal notranslate"><span class="pre">wgt</span></code> is
+<code class="docutils literal notranslate"><span class="pre">x42001</span> <span class="pre">/</span> <span class="pre">5</span></code>, the summary extract’s weight, and may be asked for by
+name. Arguments and return are as for <a class="reference internal" href="#fedscf.read.read_summary" title="fedscf.read.read_summary"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_summary()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>PathLike</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>columns</strong> (<em>str</em><em> | </em><em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>implicates</strong> (<em>int</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>on_missing</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.read_replicate_weights">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">read_replicate_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#read_replicate_weights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.read_replicate_weights" title="Link to this definition">#</a></dt>
+<dd><p>Read a replicate-weight file into one row per family.</p>
+<p>Returns a frame indexed by <code class="docutils literal notranslate"><span class="pre">yy1</span></code> with columns <code class="docutils literal notranslate"><span class="pre">rw1</span></code>-<code class="docutils literal notranslate"><span class="pre">rw999</span></code>, where
+<code class="docutils literal notranslate"><span class="pre">rw_i</span> <span class="pre">=</span> <span class="pre">max(0,</span> <span class="pre">wt1b_i)</span> <span class="pre">*</span> <span class="pre">max(0,</span> <span class="pre">mm_i)</span></code> and a missing value counts as
+zero. This is the <code class="docutils literal notranslate"><span class="pre">WGT1-WGT999</span></code> the codebook’s <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> macro builds: a
+family’s weight in replicate <code class="docutils literal notranslate"><span class="pre">i</span></code> times the number of times the
+replicate drew it. Each column sums to about the number of families.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">raw=True</span></code> the file’s own <code class="docutils literal notranslate"><span class="pre">wt1b*</span></code> and <code class="docutils literal notranslate"><span class="pre">mm*</span></code> columns are
+returned instead, missing values included.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>PathLike</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>raw</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.read_summary">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">read_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_missing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'raise'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#read_summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.read_summary" title="Link to this definition">#</a></dt>
+<dd><p>Read a Summary Extract Public Data file (<code class="docutils literal notranslate"><span class="pre">rscfpYYYY.dta</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>PathLike</em><em>[</em><em>str</em><em>]</em>) – The Stata file.</p></li>
+<li><p><strong>columns</strong> (<em>str</em><em> | </em><em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – Variables to read, in any case; all of them by default.</p></li>
+<li><p><strong>implicates</strong> (<em>int</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>) – Implicates to keep; see <a class="reference internal" href="#fedscf.read.select_implicates" title="fedscf.read.select_implicates"><code class="xref py py-func docutils literal notranslate"><span class="pre">select_implicates()</span></code></a>.</p></li>
+<li><p><strong>on_missing</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;raise&quot;</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">&quot;nan&quot;</span></code> for variables the file
+does not have. Variable lists change from wave to wave.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">yy1</span></code>, <code class="docutils literal notranslate"><span class="pre">y1</span></code>, <code class="docutils literal notranslate"><span class="pre">implicate</span></code>, <code class="docutils literal notranslate"><span class="pre">wgt</span></code>, then the requested variables.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.read.select_implicates">
+<span class="sig-prename descclassname"><span class="pre">fedscf.read.</span></span><span class="sig-name descname"><span class="pre">select_implicates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicates</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/read.html#select_implicates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.read.select_implicates" title="Link to this definition">#</a></dt>
+<dd><p>Keep some implicates and rescale <code class="docutils literal notranslate"><span class="pre">wgt</span></code> to the same population.</p>
+<p>Each implicate is a complete data set whose <code class="docutils literal notranslate"><span class="pre">x42001</span></code> sums to the number
+of families, and <code class="docutils literal notranslate"><span class="pre">wgt</span></code> divides that by the number of implicates the
+frame holds. Keeping <code class="docutils literal notranslate"><span class="pre">k</span></code> of <code class="docutils literal notranslate"><span class="pre">n</span></code> implicates multiplies <code class="docutils literal notranslate"><span class="pre">wgt</span></code> by
+<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">/</span> <span class="pre">k</span></code>, so the weights still sum to the population (exactly so when the
+implicates carry equal weight totals, which the Fed’s files do to one part
+in a million). With one implicate kept, <code class="docutils literal notranslate"><span class="pre">wgt</span></code> is that implicate’s
+<code class="docutils literal notranslate"><span class="pre">x42001</span></code>, up to floating-point rounding.</p>
+<p><code class="docutils literal notranslate"><span class="pre">n</span></code> is the number of implicates the frame’s provenance records (see
+<code class="xref py py-func docutils literal notranslate"><span class="pre">recorded_implicates()</span></code>), so a row filter applied first does not
+change the rescaling. A frame with no record must hold all five
+implicates: one that holds fewer may have lost the others to a filter,
+and <code class="docutils literal notranslate"><span class="pre">n</span></code> cannot be told. The result records the implicates kept.</p>
+<p><code class="docutils literal notranslate"><span class="pre">None</span></code> keeps every implicate and returns the frame unchanged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frame</strong> (<em>DataFrame</em>)</p></li>
+<li><p><strong>implicates</strong> (<em>int</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>DataFrame</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-fedscf.stats">
+<span id="estimates-and-standard-errors"></span><h2>Estimates and standard errors<a class="headerlink" href="#module-fedscf.stats" title="Link to this heading">#</a></h2>
+<p>Point estimates and standard errors for the SCF, by the Fed’s method.</p>
+<p>The method is the one in the SCF codebook (<code class="docutils literal notranslate"><span class="pre">codebk2025.txt</span></code>, section
+“SAMPLING ERROR” and its <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> macro, and <code class="docutils literal notranslate"><span class="pre">MACRO</span> <span class="pre">MISECOMP</span></code>) and in the
+Fed’s <a class="reference external" href="https://www.federalreserve.gov/econres/files/Standard_Error_Documentation.pdf">standard error note</a>:</p>
+<ul class="simple">
+<li><p>point estimate: the mean of the per-implicate estimates;</p></li>
+<li><p>imputation variance: the variance of those estimates, with divisor
+<code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">-</span> <span class="pre">1</span></code>;</p></li>
+<li><p>sampling variance: the variance of the statistic across the 999 replicate
+weights, computed on the first implicate, with divisor <code class="docutils literal notranslate"><span class="pre">R</span> <span class="pre">-</span> <span class="pre">1</span></code> around the
+mean of the replicate estimates;</p></li>
+<li><p>standard error: <code class="docutils literal notranslate"><span class="pre">sqrt(sampling</span> <span class="pre">variance</span> <span class="pre">+</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">1/m)</span> <span class="pre">*</span> <span class="pre">imputation</span> <span class="pre">variance)</span></code>,
+which is the codebook’s <code class="docutils literal notranslate"><span class="pre">SQRT((6/5)*imputation</span> <span class="pre">variance</span> <span class="pre">+</span> <span class="pre">sampling</span>
+<span class="pre">variance)</span></code> for the SCF’s five implicates.</p></li>
+</ul>
+<p>Each implicate’s statistic is computed with weights that sum to that
+implicate’s population, and each replicate’s with that replicate’s weights, so
+a mean or a quantile is normalised by the weight total of the rows it is
+computed on. That is what <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> does when called with <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code>. Called
+without it, <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> divides every implicate’s and every replicate’s sums by
+one population, the main weight’s total over the five implicates divided by
+five. <a class="reference internal" href="#fedscf.stats.meanit" title="fedscf.stats.meanit"><code class="xref py py-func docutils literal notranslate"><span class="pre">meanit()</span></code></a> implements both branches for the mean and the median; on
+the 2025 extract they put the standard error of median net worth $1.50 apart
+(about 0.02 percent).</p>
+<p><a class="reference internal" href="#fedscf.stats.pool" title="fedscf.stats.pool"><code class="xref py py-func docutils literal notranslate"><span class="pre">pool()</span></code></a> is the combining step on its own, for estimates and variances
+computed any other way (a regression run once per implicate, say).</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="fedscf.stats.Estimate">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">Estimate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_variance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">imputation_variance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicate_estimates</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#Estimate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.Estimate" title="Link to this definition">#</a></dt>
+<dd><p>A multiply-imputed estimate and the two parts of its variance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>estimate</strong> (<em>float</em>)</p></li>
+<li><p><strong>sampling_variance</strong> (<em>float</em>)</p></li>
+<li><p><strong>imputation_variance</strong> (<em>float</em>)</p></li>
+<li><p><strong>implicate_estimates</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>...</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.stats.Estimate.estimate">
+<span class="sig-name descname"><span class="pre">estimate</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#fedscf.stats.Estimate.estimate" title="Link to this definition">#</a></dt>
+<dd><p>Mean of the per-implicate estimates.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.stats.Estimate.sampling_variance">
+<span class="sig-name descname"><span class="pre">sampling_variance</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#fedscf.stats.Estimate.sampling_variance" title="Link to this definition">#</a></dt>
+<dd><p>the replicate-weight variance, or for
+<a class="reference internal" href="#fedscf.stats.pool" title="fedscf.stats.pool"><code class="xref py py-func docutils literal notranslate"><span class="pre">pool()</span></code></a> the mean of the per-implicate variances.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Variance from sampling</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.stats.Estimate.imputation_variance">
+<span class="sig-name descname"><span class="pre">imputation_variance</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#fedscf.stats.Estimate.imputation_variance" title="Link to this definition">#</a></dt>
+<dd><p>Variance across implicates, with divisor <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fedscf.stats.Estimate.implicate_estimates">
+<span class="sig-name descname"><span class="pre">implicate_estimates</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#fedscf.stats.Estimate.implicate_estimates" title="Link to this definition">#</a></dt>
+<dd><p>The per-implicate estimates.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fedscf.stats.Estimate.variance">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">variance</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#fedscf.stats.Estimate.variance" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">sampling_variance</span> <span class="pre">+</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">1/m)</span> <span class="pre">*</span> <span class="pre">imputation_variance</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fedscf.stats.MeanitResult">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">MeanitResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">median</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#MeanitResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.MeanitResult" title="Link to this definition">#</a></dt>
+<dd><p>What <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> prints: the mean and the median, each with its error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mean</strong> (<a class="reference internal" href="#fedscf.stats.Estimate" title="fedscf.stats.Estimate"><em>Estimate</em></a>)</p></li>
+<li><p><strong>median</strong> (<a class="reference internal" href="#fedscf.stats.Estimate" title="fedscf.stats.Estimate"><em>Estimate</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fedscf.stats.Statistic">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">Statistic</span></span><a class="headerlink" href="#fedscf.stats.Statistic" title="Link to this definition">#</a></dt>
+<dd><p>A statistic maps a frame’s rows and one weight per row to a number.</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code>[[<code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>], <code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>]</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.estimate">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">estimate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replicate_weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wgt'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'stacked'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#estimate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.estimate" title="Link to this definition">#</a></dt>
+<dd><p>Estimate a statistic from SCF data with its standard error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>DataFrame</em>) – Rows from <code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.load_summary()</span></code>, <code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.load_full()</span></code>
+or <code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.join()</span></code>, holding two or more implicates. Filter the
+rows to estimate for a subpopulation; drop implicates only with
+<code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.select_implicates()</span></code>, which rescales <code class="docutils literal notranslate"><span class="pre">wgt</span></code>.</p></li>
+<li><p><strong>statistic</strong> (<em>Callable</em><em>[</em><em>[</em><em>DataFrame</em><em>, </em><em>ndarray</em><em>]</em><em>, </em><em>float</em><em>]</em>) – What to estimate, for example <code class="docutils literal notranslate"><span class="pre">fedscf.mean(&quot;networth&quot;)</span></code>,
+or any function of <code class="docutils literal notranslate"><span class="pre">(frame,</span> <span class="pre">weights)</span></code>.</p></li>
+<li><p><strong>replicate_weights</strong> (<em>DataFrame</em><em> | </em><em>None</em>) – The wave’s <code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.load_replicate_weights()</span></code>,
+indexed by <code class="docutils literal notranslate"><span class="pre">yy1</span></code> with one column per replicate. Without it the
+sampling variance, and so the standard error, is NaN: an
+imputation-only standard error would understate the uncertainty.</p></li>
+<li><p><strong>weight</strong> (<em>str</em>) – The weight column.</p></li>
+<li><p><strong>weight_scale</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;stacked&quot;</span></code> (default) for a weight that sums to the
+population over all the frame’s implicates together, as <code class="docutils literal notranslate"><span class="pre">wgt</span></code>
+does: each implicate’s weights are multiplied by the number of
+implicates. <code class="docutils literal notranslate"><span class="pre">&quot;implicate&quot;</span></code> for one that sums to the population
+within each implicate, as the full file’s <code class="docutils literal notranslate"><span class="pre">x42001</span></code> does: used
+as it is.</p></li>
+<li><p><strong>implicates</strong> (<em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>) – The implicates the data stand for. By default those
+recorded in <code class="docutils literal notranslate"><span class="pre">data.attrs[&quot;fedscf&quot;]</span></code> by fedscf’s readers, which a
+row filter does not change. A frame with no record (pandas merges
+and concatenations drop it) must hold rows of all five, or name
+them here. An implicate with no rows left is still counted: its
+total is zero, and a mean or quantile over it is undefined and
+raises.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#fedscf.stats.Estimate" title="fedscf.stats.Estimate"><em>Estimate</em></a></p>
+</dd>
+</dl>
+<p>The statistic is evaluated once per implicate with that implicate’s
+weights scaled to the population, and once per replicate on the first
+implicate’s rows. A statistic that is undefined in some replicate (a
+subpopulation with no drawn family) raises, as <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> does.</p>
+<p>Rows of more than one wave raise: filter a <code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.load()</span></code> frame to
+one <code class="docutils literal notranslate"><span class="pre">year</span></code> first. The wave is read from a <code class="docutils literal notranslate"><span class="pre">year</span></code> column when the data
+have one, and otherwise from the record fedscf’s readers keep in
+<code class="docutils literal notranslate"><span class="pre">attrs</span></code>; replicate weights that record another wave raise. A frame with
+neither, such as <code class="xref py py-func docutils literal notranslate"><span class="pre">fedscf.load_summary()</span></code> rows after a merge, cannot
+be checked. Weights, main and replicate, must be finite and non-negative.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.mean">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">column</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#mean"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.mean" title="Link to this definition">#</a></dt>
+<dd><p>Statistic: the weighted mean of <code class="docutils literal notranslate"><span class="pre">column</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>column</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Callable</em>[[<em>DataFrame</em>, <em>ndarray</em>], float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.meanit">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">meanit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replicate_weights</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">where</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wgt'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'stacked'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#meanit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.meanit" title="Link to this definition">#</a></dt>
+<dd><p>The codebook’s <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> macro: a variable’s mean and median, with errors.</p>
+<p>The macro takes one of two branches:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">where=None</span></code>, as without <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code>: one population, the main
+weight’s total over the five implicates divided by five, divides the
+sums of every implicate and of every replicate, for the mean and for
+the cumulative weight share that locates the median. The mean sums that
+population in row order, as the macro does; the median sums it exactly,
+so that no tie depends on row order;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">where=</span></code> a boolean mask over <code class="docutils literal notranslate"><span class="pre">data</span></code>’s rows, as with <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code>: the
+rows where it holds are kept and each implicate and each replicate is
+divided by its own weight total. This is <a class="reference internal" href="#fedscf.stats.estimate" title="fedscf.stats.estimate"><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate()</span></code></a> on
+<code class="docutils literal notranslate"><span class="pre">data[where]</span></code>: the same median, and the mean up to floating-point
+rounding. A Series is matched to the rows by label and must
+cover every row, with <code class="docutils literal notranslate"><span class="pre">data</span></code>’s index holding no label twice; an
+array, by position.</p></li>
+</ul>
+<p>Rows where <code class="docutils literal notranslate"><span class="pre">column</span></code> is missing are left out, as the macro’s note says.
+The median compares cumulative shares with one half exactly, as the
+macro does, and sums rows of equal value in order of weight, as
+<a class="reference internal" href="#fedscf.stats.weighted_quantile" title="fedscf.stats.weighted_quantile"><code class="xref py py-func docutils literal notranslate"><span class="pre">weighted_quantile()</span></code></a> does, where the macro takes them in data order;
+the two can differ only where a share at a tie lands within a rounding
+error of one half. For a subpopulation pass <code class="docutils literal notranslate"><span class="pre">where</span></code> rather than
+filtered rows: the macro warns that without <code class="docutils literal notranslate"><span class="pre">WHERE=</span></code> it assumes every
+implicate covers the whole population. The macro is written for the
+SCF’s five implicates, and so is this.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>DataFrame</em>)</p></li>
+<li><p><strong>column</strong> (<em>str</em>)</p></li>
+<li><p><strong>replicate_weights</strong> (<em>DataFrame</em>)</p></li>
+<li><p><strong>where</strong> (<em>ndarray</em><em> | </em><em>Series</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>weight</strong> (<em>str</em>)</p></li>
+<li><p><strong>weight_scale</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#fedscf.stats.MeanitResult" title="fedscf.stats.MeanitResult"><em>MeanitResult</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.median">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">median</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">column</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#median"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.median" title="Link to this definition">#</a></dt>
+<dd><p>Statistic: the weighted median of <code class="docutils literal notranslate"><span class="pre">column</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>column</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Callable</em>[[<em>DataFrame</em>, <em>ndarray</em>], float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.pool">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">pool</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variances</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#pool"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.pool" title="Link to this definition">#</a></dt>
+<dd><p>Combine per-implicate estimates and variances (Rubin’s rules).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>estimates</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em>) – One estimate per implicate; at least two.</p></li>
+<li><p><strong>variances</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em><em> | </em><em>float</em>) – The sampling variance of each estimate, or a single number
+that applies to all of them. The codebook’s <code class="docutils literal notranslate"><span class="pre">MISECOMP</span></code> passes one
+per implicate (squared standard errors); <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> passes the one
+replicate-weight variance computed on the first implicate.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The pooled estimate, with <code class="docutils literal notranslate"><span class="pre">variance</span> <span class="pre">=</span> <span class="pre">mean(variances)</span> <span class="pre">+</span>
+<span class="pre">(1</span> <span class="pre">+</span> <span class="pre">1/m)</span> <span class="pre">*</span> <span class="pre">var(estimates,</span> <span class="pre">ddof=1)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fedscf.stats.Estimate" title="fedscf.stats.Estimate"><em>Estimate</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.quantile">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">quantile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">column</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#quantile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.quantile" title="Link to this definition">#</a></dt>
+<dd><p>Statistic: the weighted <code class="docutils literal notranslate"><span class="pre">q</span></code> quantile of <code class="docutils literal notranslate"><span class="pre">column</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>column</strong> (<em>str</em>)</p></li>
+<li><p><strong>q</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Callable</em>[[<em>DataFrame</em>, <em>ndarray</em>], float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.ratio">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">numerator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">denominator</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#ratio"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.ratio" title="Link to this definition">#</a></dt>
+<dd><p>Statistic: one column’s weighted total over another’s.</p>
+<p>The totals run over every row, so for the mean of a variable within a
+group, flagged by a 0/1 <code class="docutils literal notranslate"><span class="pre">denominator</span></code>, the <code class="docutils literal notranslate"><span class="pre">numerator</span></code> must already be
+zero outside the group: <code class="docutils literal notranslate"><span class="pre">ratio(&quot;owner_income&quot;,</span> <span class="pre">&quot;owner&quot;)</span></code> with
+<code class="docutils literal notranslate"><span class="pre">owner_income</span> <span class="pre">=</span> <span class="pre">income</span> <span class="pre">*</span> <span class="pre">owner</span></code>. With a 0/1 <code class="docutils literal notranslate"><span class="pre">numerator</span></code> that lies
+within the group it is a share.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>numerator</strong> (<em>str</em>)</p></li>
+<li><p><strong>denominator</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Callable</em>[[<em>DataFrame</em>, <em>ndarray</em>], float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.replicate_variance">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">replicate_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">replicate_estimates</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#replicate_variance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.replicate_variance" title="Link to this definition">#</a></dt>
+<dd><p>Variance across replicate estimates, as in <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">sum((r</span> <span class="pre">-</span> <span class="pre">mean(r))</span> <span class="pre">**</span> <span class="pre">2)</span> <span class="pre">/</span> <span class="pre">(R</span> <span class="pre">-</span> <span class="pre">1)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>replicate_estimates</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.total">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">total</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">column</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#total"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.total" title="Link to this definition">#</a></dt>
+<dd><p>Statistic: the weighted total of <code class="docutils literal notranslate"><span class="pre">column</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>column</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Callable</em>[[<em>DataFrame</em>, <em>ndarray</em>], float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.weighted_mean">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">weighted_mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#weighted_mean"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.weighted_mean" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">sum(values</span> <span class="pre">*</span> <span class="pre">weights)</span> <span class="pre">/</span> <span class="pre">sum(weights)</span></code>; NaN when the weights sum to zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em><em> | </em><em>Series</em>)</p></li>
+<li><p><strong>weights</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em><em> | </em><em>Series</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.weighted_quantile">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">weighted_quantile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#weighted_quantile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.weighted_quantile" title="Link to this definition">#</a></dt>
+<dd><p>The smallest value whose cumulative weight share reaches <code class="docutils literal notranslate"><span class="pre">q</span></code>.</p>
+<p>This is the median rule in the codebook’s <code class="docutils literal notranslate"><span class="pre">MEANIT</span></code> macro
+(<code class="docutils literal notranslate"><span class="pre">IMP[MIN(LOC(IMP[,2]&gt;=.5)),1]</span></code>), extended to any <code class="docutils literal notranslate"><span class="pre">q</span></code> in <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">1]</span></code>,
+and compares as exactly as the macro does: shares are floating-point
+numbers, so a share that is <code class="docutils literal notranslate"><span class="pre">q</span></code> in exact arithmetic may come out a
+rounding error below it, and then the next value is returned. Rows of
+equal value are summed in order of weight, so the result depends on the
+rows and not on their order. <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">=</span> <span class="pre">1</span></code> returns the largest value. The
+result is always one of <code class="docutils literal notranslate"><span class="pre">values</span></code>. Rows with zero weight are ignored;
+the result is NaN when no row has positive weight or a value is missing.
+Weights whose total is too large for a float raise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em><em> | </em><em>Series</em>)</p></li>
+<li><p><strong>weights</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em><em> | </em><em>Series</em>)</p></li>
+<li><p><strong>q</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fedscf.stats.weighted_total">
+<span class="sig-prename descclassname"><span class="pre">fedscf.stats.</span></span><span class="sig-name descname"><span class="pre">weighted_total</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/fedscf/stats.html#weighted_total"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fedscf.stats.weighted_total" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">sum(values</span> <span class="pre">*</span> <span class="pre">weights)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em><em> | </em><em>Series</em>)</p></li>
+<li><p><strong>weights</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>ndarray</em><em> | </em><em>Series</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="methods.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Methods and invariants</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fedscf.registry">Registry</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.FILES"><code class="docutils literal notranslate"><span class="pre">FILES</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.MANIFEST_FIELDS"><code class="docutils literal notranslate"><span class="pre">MANIFEST_FIELDS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.WAVES"><code class="docutils literal notranslate"><span class="pre">WAVES</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact"><code class="docutils literal notranslate"><span class="pre">Artifact</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.wave"><code class="docutils literal notranslate"><span class="pre">Artifact.wave</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.file"><code class="docutils literal notranslate"><span class="pre">Artifact.file</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.locator"><code class="docutils literal notranslate"><span class="pre">Artifact.locator</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.member"><code class="docutils literal notranslate"><span class="pre">Artifact.member</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.released"><code class="docutils literal notranslate"><span class="pre">Artifact.released</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.kind"><code class="docutils literal notranslate"><span class="pre">Artifact.kind</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.format"><code class="docutils literal notranslate"><span class="pre">Artifact.format</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.vintage"><code class="docutils literal notranslate"><span class="pre">Artifact.vintage</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.sha256"><code class="docutils literal notranslate"><span class="pre">Artifact.sha256</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.member_sha256"><code class="docutils literal notranslate"><span class="pre">Artifact.member_sha256</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.expected_rows"><code class="docutils literal notranslate"><span class="pre">Artifact.expected_rows</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.size_bytes"><code class="docutils literal notranslate"><span class="pre">Artifact.size_bytes</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.member_size_bytes"><code class="docutils literal notranslate"><span class="pre">Artifact.member_size_bytes</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.dollar_year"><code class="docutils literal notranslate"><span class="pre">Artifact.dollar_year</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.superseded"><code class="docutils literal notranslate"><span class="pre">Artifact.superseded</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.archive"><code class="docutils literal notranslate"><span class="pre">Artifact.archive</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.key"><code class="docutils literal notranslate"><span class="pre">Artifact.key</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.url"><code class="docutils literal notranslate"><span class="pre">Artifact.url</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.manifest_entry"><code class="docutils literal notranslate"><span class="pre">Artifact.manifest_entry()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.Artifact.from_manifest"><code class="docutils literal notranslate"><span class="pre">Artifact.from_manifest()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.artifact"><code class="docutils literal notranslate"><span class="pre">artifact()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.registry.artifacts"><code class="docutils literal notranslate"><span class="pre">artifacts()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fedscf.fetch">Fetching</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.CACHE_ENV_VAR"><code class="docutils literal notranslate"><span class="pre">CACHE_ENV_VAR</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.HashMismatchError"><code class="docutils literal notranslate"><span class="pre">HashMismatchError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.UnverifiedError"><code class="docutils literal notranslate"><span class="pre">UnverifiedError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.VintageUnavailableError"><code class="docutils literal notranslate"><span class="pre">VintageUnavailableError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.cache_dir"><code class="docutils literal notranslate"><span class="pre">cache_dir()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.fetch"><code class="docutils literal notranslate"><span class="pre">fetch()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.fetch_artifact"><code class="docutils literal notranslate"><span class="pre">fetch_artifact()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.resolve"><code class="docutils literal notranslate"><span class="pre">resolve()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.fetch.sha256_of"><code class="docutils literal notranslate"><span class="pre">sha256_of()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fedscf.read">Reading</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.FAMILY_ID"><code class="docutils literal notranslate"><span class="pre">FAMILY_ID</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.FedDataWarning"><code class="docutils literal notranslate"><span class="pre">FedDataWarning</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.N_IMPLICATES"><code class="docutils literal notranslate"><span class="pre">N_IMPLICATES</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.N_REPLICATES"><code class="docutils literal notranslate"><span class="pre">N_REPLICATES</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.RECORD_ID"><code class="docutils literal notranslate"><span class="pre">RECORD_ID</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.join"><code class="docutils literal notranslate"><span class="pre">join()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.load"><code class="docutils literal notranslate"><span class="pre">load()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.load_full"><code class="docutils literal notranslate"><span class="pre">load_full()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.load_replicate_weights"><code class="docutils literal notranslate"><span class="pre">load_replicate_weights()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.load_summary"><code class="docutils literal notranslate"><span class="pre">load_summary()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.read_full"><code class="docutils literal notranslate"><span class="pre">read_full()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.read_replicate_weights"><code class="docutils literal notranslate"><span class="pre">read_replicate_weights()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.read_summary"><code class="docutils literal notranslate"><span class="pre">read_summary()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.read.select_implicates"><code class="docutils literal notranslate"><span class="pre">select_implicates()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fedscf.stats">Estimates and standard errors</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate"><code class="docutils literal notranslate"><span class="pre">Estimate</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.estimate"><code class="docutils literal notranslate"><span class="pre">Estimate.estimate</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.sampling_variance"><code class="docutils literal notranslate"><span class="pre">Estimate.sampling_variance</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.imputation_variance"><code class="docutils literal notranslate"><span class="pre">Estimate.imputation_variance</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.implicate_estimates"><code class="docutils literal notranslate"><span class="pre">Estimate.implicate_estimates</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Estimate.variance"><code class="docutils literal notranslate"><span class="pre">Estimate.variance</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.MeanitResult"><code class="docutils literal notranslate"><span class="pre">MeanitResult</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.Statistic"><code class="docutils literal notranslate"><span class="pre">Statistic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.estimate"><code class="docutils literal notranslate"><span class="pre">estimate()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.mean"><code class="docutils literal notranslate"><span class="pre">mean()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.meanit"><code class="docutils literal notranslate"><span class="pre">meanit()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.median"><code class="docutils literal notranslate"><span class="pre">median()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.pool"><code class="docutils literal notranslate"><span class="pre">pool()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.quantile"><code class="docutils literal notranslate"><span class="pre">quantile()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.ratio"><code class="docutils literal notranslate"><span class="pre">ratio()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.replicate_variance"><code class="docutils literal notranslate"><span class="pre">replicate_variance()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.total"><code class="docutils literal notranslate"><span class="pre">total()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.weighted_mean"><code class="docutils literal notranslate"><span class="pre">weighted_mean()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.weighted_quantile"><code class="docutils literal notranslate"><span class="pre">weighted_quantile()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fedscf.stats.weighted_total"><code class="docutils literal notranslate"><span class="pre">weighted_total()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Max Ghenis
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

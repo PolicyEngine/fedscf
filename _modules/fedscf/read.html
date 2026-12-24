@@ -1,0 +1,1162 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fedscf.read &#8212; fedscf</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/fedscf/read';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../home.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">fedscf</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../home.html">
+                    fedscf
+                </a>
+            </li>
+        </ul>
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../methods.html">Methods and invariants</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html">API reference</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/PolicyEngine/fedscf/issues/new?title=Issue%20on%20page%20%2F_modules/fedscf/read.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1></h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for fedscf.read</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Read SCF Stata files into DataFrames with one layout for every wave.</span>
+
+<span class="sd">What the Fed's files look like, as read from all 39 current files on</span>
+<span class="sd">2026-10-09 and from the codebook (``codebk2025.txt``, sections "CASE ID</span>
+<span class="sd">NUMBERS", "ANALYSIS WEIGHTS" and "SAMPLING ERROR"):</span>
+
+<span class="sd">* Each family appears five times, once per *implicate* of the multiple</span>
+<span class="sd">  imputation. ``y1 = yy1 * 10 + implicate``, where ``yy1`` identifies the</span>
+<span class="sd">  family. The 1989 files call these ``x1`` and ``xx1``.</span>
+<span class="sd">* ``yy1`` is stored as a 16-bit integer and exceeds 3,276 in every wave, so</span>
+<span class="sd">  ``yy1 * 10`` overflows unless it is widened first. The naive product keeps</span>
+<span class="sd">  only 3,270 of the 4,595 first implicates in 2022.</span>
+<span class="sd">* Variable names are upper case in the full files through 2010 and in some</span>
+<span class="sd">  replicate-weight files, and lower case elsewhere.</span>
+<span class="sd">* The summary extract's ``wgt`` equals the full file's ``x42001 / 5`` exactly.</span>
+<span class="sd">  ``x42001`` differs across a family's five implicates, while each implicate's</span>
+<span class="sd">  weights sum to the same number of families (to within one part in a</span>
+<span class="sd">  million).</span>
+<span class="sd">* The replicate-weight file has one row per family, with weights</span>
+<span class="sd">  ``wt1b1``-``wt1b999`` and multiplicities ``mm1``-``mm999`` computed for the</span>
+<span class="sd">  first implicate. Both are missing where a replicate did not draw the family.</span>
+
+<span class="sd">Every reader returns lower-case column names, ``yy1``, ``y1`` and</span>
+<span class="sd">``implicate`` as 64-bit integers, and a weight ``wgt`` that sums to the number</span>
+<span class="sd">of families over the rows returned. It records the implicates the frame holds</span>
+<span class="sd">in ``frame.attrs["fedscf"]["implicates"]``, which row filters keep, so that</span>
+<span class="sd">:func:`select_implicates` and :func:`fedscf.estimate` still count an implicate</span>
+<span class="sd">whose rows a filter removed. pandas merges and concatenations drop ``attrs``;</span>
+<span class="sd">fedscf then reads the wave from a ``year`` column if there is one, and refuses</span>
+<span class="sd">to guess which implicates a frame stands for unless it holds all five.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numbers</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pandas.io.stata</span><span class="w"> </span><span class="kn">import</span> <span class="n">StataReader</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fedscf.fetch</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_artifact</span><span class="p">,</span> <span class="n">resolve</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fedscf.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">WAVES</span><span class="p">,</span> <span class="n">Artifact</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"FAMILY_ID"</span><span class="p">,</span>
+    <span class="s2">"FedDataWarning"</span><span class="p">,</span>
+    <span class="s2">"N_IMPLICATES"</span><span class="p">,</span>
+    <span class="s2">"N_REPLICATES"</span><span class="p">,</span>
+    <span class="s2">"RECORD_ID"</span><span class="p">,</span>
+    <span class="s2">"join"</span><span class="p">,</span>
+    <span class="s2">"load"</span><span class="p">,</span>
+    <span class="s2">"load_full"</span><span class="p">,</span>
+    <span class="s2">"load_replicate_weights"</span><span class="p">,</span>
+    <span class="s2">"load_summary"</span><span class="p">,</span>
+    <span class="s2">"read_full"</span><span class="p">,</span>
+    <span class="s2">"read_replicate_weights"</span><span class="p">,</span>
+    <span class="s2">"read_summary"</span><span class="p">,</span>
+    <span class="s2">"select_implicates"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1">#: Implicates per family.</span>
+<span class="n">N_IMPLICATES</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="c1">#: Bootstrap replicates in a replicate-weight file.</span>
+<span class="n">N_REPLICATES</span> <span class="o">=</span> <span class="mi">999</span>
+<span class="c1">#: Family identifier, constant across a family's implicates.</span>
+<span class="n">FAMILY_ID</span> <span class="o">=</span> <span class="s2">"yy1"</span>
+<span class="c1">#: Record identifier: ``yy1 * 10 + implicate``.</span>
+<span class="n">RECORD_ID</span> <span class="o">=</span> <span class="s2">"y1"</span>
+
+<span class="c1"># The 1989 files name the identifiers x1 and xx1.</span>
+<span class="n">_ID_ALIASES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"x1"</span><span class="p">:</span> <span class="n">RECORD_ID</span><span class="p">,</span> <span class="s2">"xx1"</span><span class="p">:</span> <span class="n">FAMILY_ID</span><span class="p">}</span>
+<span class="n">_KEYS</span> <span class="o">=</span> <span class="p">[</span><span class="n">FAMILY_ID</span><span class="p">,</span> <span class="n">RECORD_ID</span><span class="p">]</span>
+<span class="n">_STANDARD</span> <span class="o">=</span> <span class="p">[</span><span class="n">FAMILY_ID</span><span class="p">,</span> <span class="n">RECORD_ID</span><span class="p">,</span> <span class="s2">"implicate"</span><span class="p">,</span> <span class="s2">"wgt"</span><span class="p">]</span>
+<span class="n">_DERIVED</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"implicate"</span><span class="p">,</span> <span class="s2">"wgt"</span><span class="p">})</span>
+
+<span class="n">PathLike</span> <span class="o">=</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_canonical</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">lowered</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">_ID_ALIASES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">lowered</span><span class="p">,</span> <span class="n">lowered</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_list</span><span class="p">(</span><span class="n">columns</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">columns</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_stored_names</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Canonical (lower-case, ``y1``/``yy1``) name of each variable -&gt; stored name."""</span>
+    <span class="k">with</span> <span class="n">StataReader</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">reader</span><span class="p">:</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">variable_labels</span><span class="p">())</span>
+    <span class="n">stored</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+        <span class="n">canonical</span> <span class="o">=</span> <span class="n">_canonical</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">canonical</span> <span class="ow">in</span> <span class="n">stored</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: variables </span><span class="si">{</span><span class="n">stored</span><span class="p">[</span><span class="n">canonical</span><span class="p">]</span><span class="si">!r}</span><span class="s2"> and </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> collide"</span>
+            <span class="p">)</span>
+        <span class="n">stored</span><span class="p">[</span><span class="n">canonical</span><span class="p">]</span> <span class="o">=</span> <span class="n">name</span>
+    <span class="k">return</span> <span class="n">stored</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_read</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">,</span>
+    <span class="n">required</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">columns</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">on_missing</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Read ``required`` plus the requested columns under canonical names.</span>
+
+<span class="sd">    Returns the raw frame and the requested columns, in order and without</span>
+<span class="sd">    duplicates. Requested columns the file lacks come back as NaN when</span>
+<span class="sd">    ``on_missing="nan"``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">on_missing</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"raise"</span><span class="p">,</span> <span class="s2">"nan"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"on_missing must be 'raise' or 'nan'"</span><span class="p">)</span>
+    <span class="n">stored</span> <span class="o">=</span> <span class="n">_stored_names</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">absent</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">required</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stored</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> lacks required variable(s) </span><span class="si">{</span><span class="n">absent</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">columns</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">wanted</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">stored</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">wanted</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">_canonical</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_as_list</span><span class="p">(</span><span class="n">columns</span><span class="p">)))</span>
+    <span class="c1"># "implicate" is derived, and so is "wgt" in the full file; asking for</span>
+    <span class="c1"># either by name is harmless.</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">wanted</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stored</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_DERIVED</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">missing</span> <span class="ow">and</span> <span class="n">on_missing</span> <span class="o">==</span> <span class="s2">"raise"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> has no variable(s) </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">to_read</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
+        <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">([</span><span class="o">*</span><span class="n">required</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">wanted</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">stored</span><span class="p">)])</span>
+    <span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_stata</span><span class="p">(</span>
+        <span class="n">path</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="n">stored</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">to_read</span><span class="p">],</span>
+        <span class="n">convert_categoricals</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">raw</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="n">to_read</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">missing</span><span class="p">:</span>
+        <span class="n">raw</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="k">return</span> <span class="n">raw</span><span class="p">,</span> <span class="n">wanted</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_identifiers</span><span class="p">(</span><span class="n">column</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""An identifier column as 64-bit integers, refusing anything but whole numbers.</span>
+
+<span class="sd">    The Fed stores identifiers as integers, but a value stored as a float must</span>
+<span class="sd">    be whole: truncating 1.9 to 1 would make up a family. Text is refused</span>
+<span class="sd">    rather than parsed.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_bool_dtype</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_numeric_dtype</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"identifier </span><span class="si">{</span><span class="n">column</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> is stored as </span><span class="si">{</span><span class="n">column</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">, not as numbers"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_integer_dtype</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">dtype</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">column</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"int64"</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">column</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="n">whole</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="n">values</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">whole</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="o">**</span><span class="mi">53</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"identifier </span><span class="si">{</span><span class="n">column</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> holds values that are not whole numbers"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"int64"</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">column</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">column</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_implicate</span><span class="p">(</span>
+    <span class="n">raw</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">wanted</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Standard columns first, then the requested ones."""</span>
+    <span class="n">family</span> <span class="o">=</span> <span class="n">_identifiers</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="n">FAMILY_ID</span><span class="p">])</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="n">_identifiers</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="n">RECORD_ID</span><span class="p">])</span>
+    <span class="c1"># Widen before multiplying: yy1 is int16 on disk and yy1 * 10 overflows.</span>
+    <span class="n">implicate</span> <span class="o">=</span> <span class="n">record</span> <span class="o">-</span> <span class="n">family</span> <span class="o">*</span> <span class="mi">10</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">implicate</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N_IMPLICATES</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"y1 - yy1 * 10 is not an implicate number from 1 to "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">N_IMPLICATES</span><span class="si">}</span><span class="s2"> in every row"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"record identifier y1 repeats"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">!=</span> <span class="n">N_IMPLICATES</span> <span class="o">*</span> <span class="n">family</span><span class="o">.</span><span class="n">nunique</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"not every family has </span><span class="si">{</span><span class="n">N_IMPLICATES</span><span class="si">}</span><span class="s2"> implicates"</span><span class="p">)</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="n">FAMILY_ID</span><span class="p">:</span> <span class="n">family</span><span class="p">,</span>
+            <span class="n">RECORD_ID</span><span class="p">:</span> <span class="n">record</span><span class="p">,</span>
+            <span class="s2">"implicate"</span><span class="p">:</span> <span class="n">implicate</span><span class="p">,</span>
+            <span class="s2">"wgt"</span><span class="p">:</span> <span class="n">weight</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">extra</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">wanted</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_STANDARD</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">frame</span><span class="p">,</span> <span class="n">raw</span><span class="p">[</span><span class="n">extra</span><span class="p">]],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_flat</span><span class="p">(</span><span class="n">recorded</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Provenance records, however nested: a record, or lists of records."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">recorded</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">recorded</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">recorded</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">recorded</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">_flat</span><span class="p">(</span><span class="n">item</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="p">[]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_records</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""The provenance records in ``frame.attrs["fedscf"]``: one per source file."""</span>
+    <span class="k">return</span> <span class="n">_flat</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fedscf"</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">recorded_implicates</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The implicates ``frame`` stands for, as its provenance records them.</span>
+
+<span class="sd">    Row filters keep ``attrs``, so this still lists an implicate whose rows a</span>
+<span class="sd">    filter removed. ``None`` when nothing is recorded.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If the frame's inputs record different implicates.</span>
+<span class="sd">    """</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">record</span><span class="p">[</span><span class="s2">"implicates"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">_records</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"implicates"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="p">}</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the frame's inputs record different implicates: </span><span class="si">{</span><span class="n">found</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">pop</span><span class="p">())</span> <span class="k">if</span> <span class="n">found</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">recorded_waves</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The waves ``frame``'s provenance names; empty when none is recorded."""</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="nb">int</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"wave"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">_records</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wave"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">recorded_files</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""``frame``'s provenance records, one per source file; empty when none."""</span>
+    <span class="k">return</span> <span class="n">_records</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">implicates_present</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The implicates ``frame`` has rows of, in order.</span>
+
+<span class="sd">    The labels may be stored in any type that holds numbers, including object</span>
+<span class="sd">    and categorical columns.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If a label is not a whole number (such as 5.5, NaN or</span>
+<span class="sd">            text), which would otherwise be truncated into another implicate.</span>
+<span class="sd">    """</span>
+    <span class="n">present</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">pd</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"implicate"</span><span class="p">]):</span>
+        <span class="n">number</span> <span class="o">=</span> <span class="n">label</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">numbers</span><span class="o">.</span><span class="n">Real</span><span class="p">)</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">number</span><span class="p">)</span> <span class="ow">and</span> <span class="n">number</span> <span class="o">==</span> <span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">number</span><span class="p">)):</span>
+            <span class="n">shown</span> <span class="o">=</span> <span class="n">label</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)</span> <span class="k">else</span> <span class="n">label</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"implicate </span><span class="si">{</span><span class="n">shown</span><span class="si">!r}</span><span class="s2"> is not a whole number"</span><span class="p">)</span>
+        <span class="n">present</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">number</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">present</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_years</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The survey years in ``frame``'s ``year`` column; ``None`` if it has none.</span>
+
+<span class="sd">    A column with no value at all, in any of pandas' missing-value forms, is</span>
+<span class="sd">    not :func:`load`'s ``year`` but a variable a file lacked</span>
+<span class="sd">    (``on_missing="nan"``), and is ignored.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"year"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span> <span class="ow">or</span> <span class="n">frame</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">column</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"year"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">column</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_bool_dtype</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_numeric_dtype</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"year is stored as </span><span class="si">{</span><span class="n">column</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">, not as numbers"</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">column</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">missing</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"year must hold a whole survey year in every row, or be empty"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">year</span><span class="p">)</span> <span class="k">for</span> <span class="n">year</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">values</span><span class="p">)}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">data_waves</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The waves ``frame``'s rows come from, as far as fedscf can tell.</span>
+
+<span class="sd">    The years in a ``year`` column, as :func:`load` adds, when the frame has</span>
+<span class="sd">    one: they must be among the waves its provenance records, if it records</span>
+<span class="sd">    any. Otherwise the recorded waves. Empty when the frame has neither, as</span>
+<span class="sd">    :func:`load_summary` rows have after a pandas merge or concatenation, which</span>
+<span class="sd">    drop ``attrs``: nothing then tells their wave.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If ``year`` holds anything but whole numbers, or a wave the</span>
+<span class="sd">            provenance does not record.</span>
+<span class="sd">    """</span>
+    <span class="n">recorded</span> <span class="o">=</span> <span class="n">recorded_waves</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">present</span> <span class="o">=</span> <span class="n">_years</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">present</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">recorded</span>
+    <span class="n">stray</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">present</span> <span class="o">-</span> <span class="n">recorded</span><span class="p">)</span> <span class="k">if</span> <span class="n">recorded</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">stray</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"rows of year(s) </span><span class="si">{</span><span class="n">stray</span><span class="si">}</span><span class="s2"> are not among the waves </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">recorded</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="s2">"the frame records"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">present</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_implicates</span><span class="p">(</span><span class="n">attrs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">implicates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""A copy of ``attrs`` whose provenance records ``implicates``."""</span>
+    <span class="n">updated</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span>
+    <span class="n">recorded</span> <span class="o">=</span> <span class="n">updated</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fedscf"</span><span class="p">)</span>
+    <span class="n">records</span> <span class="o">=</span> <span class="n">_flat</span><span class="p">(</span><span class="n">recorded</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">records</span><span class="p">:</span>
+        <span class="n">updated</span><span class="p">[</span><span class="s2">"fedscf"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"implicates"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">implicates</span><span class="p">)}</span>
+        <span class="k">return</span> <span class="n">updated</span>
+    <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
+        <span class="n">record</span><span class="p">[</span><span class="s2">"implicates"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">implicates</span><span class="p">)</span>
+    <span class="c1"># One record stays a record; anything else becomes a flat list.</span>
+    <span class="n">updated</span><span class="p">[</span><span class="s2">"fedscf"</span><span class="p">]</span> <span class="o">=</span> <span class="n">recorded</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">recorded</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="n">records</span>
+    <span class="k">return</span> <span class="n">updated</span>
+
+
+<div class="viewcode-block" id="select_implicates">
+<a class="viewcode-back" href="../../api.html#fedscf.read.select_implicates">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">select_implicates</span><span class="p">(</span>
+    <span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">implicates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Keep some implicates and rescale ``wgt`` to the same population.</span>
+
+<span class="sd">    Each implicate is a complete data set whose ``x42001`` sums to the number</span>
+<span class="sd">    of families, and ``wgt`` divides that by the number of implicates the</span>
+<span class="sd">    frame holds. Keeping ``k`` of ``n`` implicates multiplies ``wgt`` by</span>
+<span class="sd">    ``n / k``, so the weights still sum to the population (exactly so when the</span>
+<span class="sd">    implicates carry equal weight totals, which the Fed's files do to one part</span>
+<span class="sd">    in a million). With one implicate kept, ``wgt`` is that implicate's</span>
+<span class="sd">    ``x42001``, up to floating-point rounding.</span>
+
+<span class="sd">    ``n`` is the number of implicates the frame's provenance records (see</span>
+<span class="sd">    :func:`recorded_implicates`), so a row filter applied first does not</span>
+<span class="sd">    change the rescaling. A frame with no record must hold all five</span>
+<span class="sd">    implicates: one that holds fewer may have lost the others to a filter,</span>
+<span class="sd">    and ``n`` cannot be told. The result records the implicates kept.</span>
+
+<span class="sd">    ``None`` keeps every implicate and returns the frame unchanged.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">implicates</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">frame</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">([</span><span class="n">implicates</span><span class="p">]</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isscalar</span><span class="p">(</span><span class="n">implicates</span><span class="p">)</span> <span class="k">else</span> <span class="n">implicates</span><span class="p">)}</span>
+    <span class="p">)</span>
+    <span class="n">recorded</span> <span class="o">=</span> <span class="n">recorded_implicates</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">present</span> <span class="o">=</span> <span class="n">recorded</span> <span class="k">if</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">implicates_present</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">present</span> <span class="o">!=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N_IMPLICATES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the frame holds rows of implicates </span><span class="si">{</span><span class="n">present</span><span class="si">}</span><span class="s2"> and records none "</span>
+            <span class="s2">"(pandas merges and concatenations drop fedscf's record in "</span>
+            <span class="s2">"DataFrame.attrs), so the number to rescale from is unknown; "</span>
+            <span class="s2">"select from the frame fedscf returned"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"implicates is empty"</span><span class="p">)</span>
+    <span class="n">unknown</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">keep</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">present</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"implicate(s) </span><span class="si">{</span><span class="n">unknown</span><span class="si">}</span><span class="s2"> not in the data; have </span><span class="si">{</span><span class="n">present</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"implicate"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">keep</span><span class="p">)]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="c1"># Multiply first, then divide: rounding (n / k) once and applying it to</span>
+    <span class="c1"># every weight would perturb weights that estimate multiplies by k again.</span>
+    <span class="n">kept</span><span class="p">[</span><span class="s2">"wgt"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">kept</span><span class="p">[</span><span class="s2">"wgt"</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">present</span><span class="p">))</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span>
+    <span class="n">kept</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="n">_with_implicates</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">attrs</span><span class="p">,</span> <span class="n">keep</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">kept</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_recorded</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Record the implicates a freshly read frame holds."""</span>
+    <span class="n">frame</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"fedscf"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"implicates"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"implicate"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">frame</span>
+
+
+<div class="viewcode-block" id="read_summary">
+<a class="viewcode-back" href="../../api.html#fedscf.read.read_summary">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_summary</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">,</span>
+    <span class="n">columns</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">implicates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">on_missing</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"raise"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read a Summary Extract Public Data file (``rscfpYYYY.dta``).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        path: The Stata file.</span>
+<span class="sd">        columns: Variables to read, in any case; all of them by default.</span>
+<span class="sd">        implicates: Implicates to keep; see :func:`select_implicates`.</span>
+<span class="sd">        on_missing: ``"raise"`` (default) or ``"nan"`` for variables the file</span>
+<span class="sd">            does not have. Variable lists change from wave to wave.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        ``yy1``, ``y1``, ``implicate``, ``wgt``, then the requested variables.</span>
+<span class="sd">    """</span>
+    <span class="n">raw</span><span class="p">,</span> <span class="n">wanted</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="n">_KEYS</span><span class="p">,</span> <span class="s2">"wgt"</span><span class="p">],</span> <span class="n">columns</span><span class="p">,</span> <span class="n">on_missing</span><span class="p">)</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">_recorded</span><span class="p">(</span><span class="n">_with_implicate</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"wgt"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">select_implicates</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">implicates</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="read_full">
+<a class="viewcode-back" href="../../api.html#fedscf.read.read_full">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_full</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">,</span>
+    <span class="n">columns</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">implicates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">on_missing</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"raise"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read a full public data set (``pYYiN.dta``).</span>
+
+<span class="sd">    The files hold about 5,000 variables, so pass ``columns``. ``wgt`` is</span>
+<span class="sd">    ``x42001 / 5``, the summary extract's weight, and may be asked for by</span>
+<span class="sd">    name. Arguments and return are as for :func:`read_summary`.</span>
+<span class="sd">    """</span>
+    <span class="n">raw</span><span class="p">,</span> <span class="n">wanted</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="n">_KEYS</span><span class="p">,</span> <span class="s2">"x42001"</span><span class="p">],</span> <span class="n">columns</span><span class="p">,</span> <span class="n">on_missing</span><span class="p">)</span>
+    <span class="n">weight</span> <span class="o">=</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"x42001"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span> <span class="o">/</span> <span class="n">N_IMPLICATES</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">_recorded</span><span class="p">(</span><span class="n">_with_implicate</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">wanted</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">select_implicates</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">implicates</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="read_replicate_weights">
+<a class="viewcode-back" href="../../api.html#fedscf.read.read_replicate_weights">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_replicate_weights</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">raw</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read a replicate-weight file into one row per family.</span>
+
+<span class="sd">    Returns a frame indexed by ``yy1`` with columns ``rw1``-``rw999``, where</span>
+<span class="sd">    ``rw_i = max(0, wt1b_i) * max(0, mm_i)`` and a missing value counts as</span>
+<span class="sd">    zero. This is the ``WGT1-WGT999`` the codebook's ``MEANIT`` macro builds: a</span>
+<span class="sd">    family's weight in replicate ``i`` times the number of times the</span>
+<span class="sd">    replicate drew it. Each column sums to about the number of families.</span>
+
+<span class="sd">    With ``raw=True`` the file's own ``wt1b*`` and ``mm*`` columns are</span>
+<span class="sd">    returned instead, missing values included.</span>
+<span class="sd">    """</span>
+    <span class="n">stored</span> <span class="o">=</span> <span class="n">_stored_names</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">absent</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_KEYS</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stored</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> lacks required variable(s) </span><span class="si">{</span><span class="n">absent</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_stata</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">convert_categoricals</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">table</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">_canonical</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
+    <span class="n">family</span> <span class="o">=</span> <span class="n">_identifiers</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="n">FAMILY_ID</span><span class="p">])</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="n">_identifiers</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="n">RECORD_ID</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">record</span> <span class="o">==</span> <span class="n">family</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: rows are not the first implicate of each family"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">family</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: a family appears more than once"</span><span class="p">)</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">family</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">name</span><span class="o">=</span><span class="n">FAMILY_ID</span><span class="p">)</span>
+    <span class="n">numbers</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N_REPLICATES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">weight_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"wt1b</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">numbers</span><span class="p">]</span>
+    <span class="n">count_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"mm</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">numbers</span><span class="p">]</span>
+    <span class="n">absent</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">weight_names</span><span class="p">,</span> <span class="o">*</span><span class="n">count_names</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">table</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> lacks </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">absent</span><span class="p">)</span><span class="si">}</span><span class="s2"> replicate column(s)"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">raw</span><span class="p">:</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">table</span><span class="p">[[</span><span class="o">*</span><span class="n">weight_names</span><span class="p">,</span> <span class="o">*</span><span class="n">count_names</span><span class="p">]]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">index</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="n">weight_names</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">)</span>
+        <span class="n">counts</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="n">count_names</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s2">"float64"</span><span class="p">)</span>
+        <span class="c1"># MEANIT: WGTS = MAX(0, MULT) * MAX(0, RWGT), where SAS MAX skips missing.</span>
+        <span class="n">combined</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fmax</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">fmax</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"rw</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">numbers</span><span class="p">])</span>
+    <span class="c1"># Record the file kind, so estimate checks the columns are the Fed's.</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"fedscf"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"replicate_weights"</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="join">
+<a class="viewcode-back" href="../../api.html#fedscf.read.join">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="n">summary</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">full</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Join summary-extract rows to full-file rows, one to one on ``(yy1, y1)``.</span>
+
+<span class="sd">    Every row of each frame must match exactly one row of the other, the two</span>
+<span class="sd">    weights must agree, and the frames must not record different waves. Rows</span>
+<span class="sd">    keep the order of ``summary``; the full file's variables follow the</span>
+<span class="sd">    summary's. The result's provenance is a flat list of both inputs'</span>
+<span class="sd">    records.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"summary"</span><span class="p">,</span> <span class="n">summary</span><span class="p">),</span> <span class="p">(</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">full</span><span class="p">)):</span>
+        <span class="n">absent</span> <span class="o">=</span> <span class="p">[</span><span class="n">column</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">_STANDARD</span> <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> frame lacks column(s) </span><span class="si">{</span><span class="n">absent</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">frame</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">_KEYS</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> frame repeats a (yy1, y1) key"</span><span class="p">)</span>
+    <span class="n">waves</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"summary"</span><span class="p">:</span> <span class="n">data_waves</span><span class="p">(</span><span class="n">summary</span><span class="p">),</span> <span class="s2">"full"</span><span class="p">:</span> <span class="n">data_waves</span><span class="p">(</span><span class="n">full</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">waves</span><span class="p">[</span><span class="s2">"summary"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">waves</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">waves</span><span class="p">[</span><span class="s2">"summary"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">waves</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the summary rows are from wave(s) </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">waves</span><span class="p">[</span><span class="s1">'summary'</span><span class="p">])</span><span class="si">}</span><span class="s2"> and the "</span>
+            <span class="sa">f</span><span class="s2">"full-file rows from </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">waves</span><span class="p">[</span><span class="s1">'full'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">clash</span> <span class="o">=</span> <span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">full</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">_STANDARD</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">clash</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"both frames have column(s) </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">clash</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">full</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"implicate"</span><span class="p">])</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"wgt"</span><span class="p">:</span> <span class="s2">"_full_wgt"</span><span class="p">})</span>
+    <span class="c1"># Keys are unique on both sides, so a left join in which every summary row</span>
+    <span class="c1"># finds a partner and the row counts agree is a bijection.</span>
+    <span class="n">merged</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+        <span class="n">right</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="n">_KEYS</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">"one_to_one"</span><span class="p">,</span> <span class="n">indicator</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="n">matched</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">merged</span><span class="p">[</span><span class="s2">"_merge"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"both"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">matched</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span> <span class="ow">or</span> <span class="n">matched</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">full</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"(yy1, y1) keys do not match one to one: "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">matched</span><span class="si">}</span><span class="s2"> summary row(s) and "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">full</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">matched</span><span class="si">}</span><span class="s2"> full-file row(s) have no partner"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">merged</span><span class="p">[</span><span class="s2">"wgt"</span><span class="p">],</span> <span class="n">merged</span><span class="p">[</span><span class="s2">"_full_wgt"</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"summary wgt and full-file x42001 / 5 disagree"</span><span class="p">)</span>
+    <span class="n">merged</span> <span class="o">=</span> <span class="n">merged</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"_merge"</span><span class="p">,</span> <span class="s2">"_full_wgt"</span><span class="p">])</span>
+    <span class="n">merged</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"fedscf"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">_records</span><span class="p">(</span><span class="n">summary</span><span class="p">),</span> <span class="o">*</span><span class="n">_records</span><span class="p">(</span><span class="n">full</span><span class="p">)]}</span>
+    <span class="k">return</span> <span class="n">merged</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_provenance</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">verified</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">verified</span><span class="p">:</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">manifest_entry</span><span class="p">()</span>
+        <span class="n">record</span><span class="p">[</span><span class="s2">"dollar_year"</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">dollar_year</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># The bytes were not checked, so nothing the registry says about the</span>
+        <span class="c1"># pinned file (its release, dollars, hashes, size) is asserted.</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"kind"</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">,</span> <span class="s2">"locator"</span><span class="p">,</span> <span class="s2">"member"</span><span class="p">,</span> <span class="s2">"wave"</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">)</span>
+        <span class="p">}</span>
+        <span class="n">record</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">url</span><span class="p">,</span> <span class="n">released</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dollar_year</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">record</span><span class="p">[</span><span class="s2">"verified"</span><span class="p">]</span> <span class="o">=</span> <span class="n">verified</span>
+    <span class="n">implicates</span> <span class="o">=</span> <span class="n">recorded_implicates</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">implicates</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">record</span><span class="p">[</span><span class="s2">"implicates"</span><span class="p">]</span> <span class="o">=</span> <span class="n">implicates</span>
+    <span class="k">return</span> <span class="n">record</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_rows</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">expected_rows</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">rows</span> <span class="o">!=</span> <span class="n">item</span><span class="o">.</span><span class="n">expected_rows</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"SCF </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">file</span><span class="si">}</span><span class="s2"> file has </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2"> rows; the registry "</span>
+            <span class="sa">f</span><span class="s2">"expects </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">expected_rows</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_load</span><span class="p">(</span>
+    <span class="n">wave</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">reader</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">reader_options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">implicates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">fetch_options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="n">selection</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">name</span><span class="p">:</span> <span class="n">fetch_options</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"released"</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">,</span> <span class="s2">"member_sha256"</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">item</span> <span class="o">=</span> <span class="n">resolve</span><span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="o">**</span><span class="n">selection</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">fetch_artifact</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="o">**</span><span class="n">fetch_options</span><span class="p">)</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">reader</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">reader_options</span><span class="p">)</span>
+    <span class="n">verified</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">fetch_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"allow_unverified"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">verified</span><span class="p">:</span>
+        <span class="n">_check_rows</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">implicates</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">select_implicates</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">implicates</span><span class="p">)</span>
+    <span class="n">frame</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"fedscf"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_provenance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">verified</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">verified</span><span class="p">:</span>
+        <span class="n">_warn_known_issues</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">frame</span>
+
+
+<div class="viewcode-block" id="FedDataWarning">
+<a class="viewcode-back" href="../../api.html#fedscf.read.FedDataWarning">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FedDataWarning</span><span class="p">(</span><span class="ne">UserWarning</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A variable the Fed's file is known to get wrong."""</span></div>
+
+
+
+<span class="c1">#: Summary-extract releases in which nhnfin is converted to newer dollars twice</span>
+<span class="c1">#: for every wave before the release's newest.</span>
+<span class="n">_NHNFIN_DOUBLE_CONVERTED</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"2023-10-18"</span><span class="p">,</span> <span class="s2">"2024-04-03"</span><span class="p">,</span> <span class="s2">"2026-10-09"</span><span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_known_issues</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># The Fed's bulletin.macro.txt defines NHNFIN=NFIN-HOUSES. Checked against</span>
+    <span class="c1"># every pinned extract (2026-10-09 and 2026-12-16): in the releases above,</span>
+    <span class="c1"># each wave the release restated in newer dollars has nhnfin equal to</span>
+    <span class="c1"># (nfin - houses) times that wave's CPI factor. The 2026-11-18 reissue</span>
+    <span class="c1"># corrected it, changing no other variable.</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">item</span><span class="o">.</span><span class="n">file</span> <span class="o">==</span> <span class="s2">"summary"</span>
+        <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">released</span> <span class="ow">in</span> <span class="n">_NHNFIN_DOUBLE_CONVERTED</span>
+        <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">dollar_year</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">wave</span> <span class="o">&lt;</span> <span class="n">item</span><span class="o">.</span><span class="n">dollar_year</span>
+        <span class="ow">and</span> <span class="s2">"nhnfin"</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span>
+    <span class="p">):</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"nhnfin in the Fed's </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">wave</span><span class="si">}</span><span class="s2"> summary extract released "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">released</span><span class="si">}</span><span class="s2"> is converted to </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">dollar_year</span><span class="si">}</span><span class="s2"> dollars twice; "</span>
+            <span class="s2">"the Fed defines it as nfin - houses, so use that instead, or load "</span>
+            <span class="s2">"the 2026-11-18 release, which corrects it."</span><span class="p">,</span>
+            <span class="n">FedDataWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+        <span class="p">)</span>
+
+
+<div class="viewcode-block" id="load_summary">
+<a class="viewcode-back" href="../../api.html#fedscf.read.load_summary">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_summary</span><span class="p">(</span>
+    <span class="n">wave</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">columns</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">implicates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">on_missing</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"raise"</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">fetch_options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fetch, verify and read a wave's Summary Extract Public Data.</span>
+
+<span class="sd">    Dollar variables are in the dollars of ``frame.attrs["fedscf"]["dollar_year"]``.</span>
+<span class="sd">    The Fed restates every wave's extract in the newest wave's dollars each</span>
+<span class="sd">    time it publishes a wave, so the same call returns different dollars</span>
+<span class="sd">    before and after a release unless ``released`` or ``sha256`` pins it.</span>
+
+<span class="sd">    ``fetch_options`` are passed to :func:`fedscf.fetch`: ``released``,</span>
+<span class="sd">    ``sha256``, ``member_sha256``, ``cache_dir``, ``allow_unverified``,</span>
+<span class="sd">    ``refresh``. Other arguments are as for :func:`read_summary`.</span>
+<span class="sd">    """</span>
+    <span class="n">options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"columns"</span><span class="p">:</span> <span class="n">columns</span><span class="p">,</span> <span class="s2">"on_missing"</span><span class="p">:</span> <span class="n">on_missing</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">_load</span><span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="s2">"summary"</span><span class="p">,</span> <span class="n">read_summary</span><span class="p">,</span> <span class="n">options</span><span class="p">,</span> <span class="n">implicates</span><span class="p">,</span> <span class="n">fetch_options</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load_full">
+<a class="viewcode-back" href="../../api.html#fedscf.read.load_full">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_full</span><span class="p">(</span>
+    <span class="n">wave</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">columns</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">implicates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">on_missing</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"raise"</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">fetch_options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fetch, verify and read a wave's full public data set; see :func:`read_full`."""</span>
+    <span class="n">options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"columns"</span><span class="p">:</span> <span class="n">columns</span><span class="p">,</span> <span class="s2">"on_missing"</span><span class="p">:</span> <span class="n">on_missing</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">_load</span><span class="p">(</span><span class="n">wave</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">,</span> <span class="n">read_full</span><span class="p">,</span> <span class="n">options</span><span class="p">,</span> <span class="n">implicates</span><span class="p">,</span> <span class="n">fetch_options</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load_replicate_weights">
+<a class="viewcode-back" href="../../api.html#fedscf.read.load_replicate_weights">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_replicate_weights</span><span class="p">(</span>
+    <span class="n">wave</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">raw</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">fetch_options</span><span class="p">:</span> <span class="n">Any</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fetch, verify and read a wave's replicate weights.</span>
+
+<span class="sd">    See :func:`read_replicate_weights` for the layout.</span>
+<span class="sd">    """</span>
+    <span class="n">options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"raw"</span><span class="p">:</span> <span class="n">raw</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">_load</span><span class="p">(</span>
+        <span class="n">wave</span><span class="p">,</span> <span class="s2">"replicate_weights"</span><span class="p">,</span> <span class="n">read_replicate_weights</span><span class="p">,</span> <span class="n">options</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">fetch_options</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load">
+<a class="viewcode-back" href="../../api.html#fedscf.read.load">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span>
+    <span class="n">years</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">columns</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">implicates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">on_missing</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"raise"</span><span class="p">,</span>
+    <span class="n">cache_dir</span><span class="p">:</span> <span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Load summary-extract variables for one or more waves, stacked.</span>
+
+<span class="sd">    This is ``scf.load`` from this repository's earlier package, rebuilt. It</span>
+<span class="sd">    returns ``year``, ``yy1``, ``y1``, ``implicate``, ``wgt`` and the requested</span>
+<span class="sd">    variables, for every wave by default; asking for ``year`` is harmless.</span>
+<span class="sd">    All waves come from the Fed's current release, so their dollar variables</span>
+<span class="sd">    share one dollar year. A wave asked for twice raises: its families would</span>
+<span class="sd">    count twice.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">years</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">waves</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">WAVES</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">years</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">)):</span>
+        <span class="n">waves</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">years</span><span class="p">)]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">waves</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">year</span><span class="p">)</span> <span class="k">for</span> <span class="n">year</span> <span class="ow">in</span> <span class="n">years</span><span class="p">]</span>
+    <span class="n">repeated</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">wave</span> <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="n">waves</span> <span class="k">if</span> <span class="n">waves</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">wave</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">})</span>
+    <span class="k">if</span> <span class="n">repeated</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"wave(s) </span><span class="si">{</span><span class="n">repeated</span><span class="si">}</span><span class="s2"> asked for more than once"</span><span class="p">)</span>
+    <span class="c1"># Read iterables once: every wave needs the same columns and implicates.</span>
+    <span class="c1"># "year" is the column added here, not a variable of the files.</span>
+    <span class="k">if</span> <span class="n">columns</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_as_list</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span> <span class="k">if</span> <span class="n">_canonical</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"year"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">implicates</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isscalar</span><span class="p">(</span><span class="n">implicates</span><span class="p">):</span>
+        <span class="n">implicates</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">implicates</span><span class="p">)</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="n">waves</span><span class="p">:</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">load_summary</span><span class="p">(</span>
+            <span class="n">wave</span><span class="p">,</span>
+            <span class="n">columns</span><span class="p">,</span>
+            <span class="n">implicates</span><span class="o">=</span><span class="n">implicates</span><span class="p">,</span>
+            <span class="n">on_missing</span><span class="o">=</span><span class="n">on_missing</span><span class="p">,</span>
+            <span class="n">cache_dir</span><span class="o">=</span><span class="n">cache_dir</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">frame</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"year"</span><span class="p">,</span> <span class="n">wave</span><span class="p">)</span>
+        <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">stacked</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">stacked</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"fedscf"</span><span class="p">:</span> <span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"fedscf"</span><span class="p">]</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]}</span>
+    <span class="k">return</span> <span class="n">stacked</span></div>
+
+</pre></div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Max Ghenis
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
