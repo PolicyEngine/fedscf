@@ -38,6 +38,7 @@ import numbers
 import os
 import warnings
 from collections.abc import Iterable, Sequence
+from decimal import Decimal
 from typing import Any
 
 import numpy as np
@@ -250,8 +251,8 @@ def recorded_files(frame: pd.DataFrame) -> list[dict[str, Any]]:
 def implicates_present(frame: pd.DataFrame) -> list[int]:
     """The implicates ``frame`` has rows of, in order.
 
-    The labels may be stored in any type that holds numbers, including object
-    and categorical columns.
+    The labels may be stored in any type that holds real numbers, ``Decimal``
+    included, in object and categorical columns too.
 
     Raises:
         ValueError: If a label is not a whole number (such as 5.5, NaN or
@@ -259,7 +260,8 @@ def implicates_present(frame: pd.DataFrame) -> list[int]:
     """
     present = set()
     for label in pd.unique(frame["implicate"]):
-        number = label if isinstance(label, numbers.Real) else math.nan
+        # Decimal is a real number that does not register as numbers.Real.
+        number = label if isinstance(label, (numbers.Real, Decimal)) else math.nan
         if not (math.isfinite(number) and number == math.floor(number)):
             shown = label.item() if isinstance(label, np.generic) else label
             raise ValueError(f"implicate {shown!r} is not a whole number")

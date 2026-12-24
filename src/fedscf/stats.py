@@ -158,7 +158,7 @@ def _first_reaching(
     if population is None:
         population = float(cumulative[-1])
     if not math.isfinite(cumulative[-1]):
-        raise ValueError("the weights sum to more than a float can hold")
+        raise ValueError(_TOO_LARGE)
     reached = np.flatnonzero(cumulative / population >= q)
     return float(x[order][reached[0]]) if reached.size else None
 
@@ -304,6 +304,7 @@ def replicate_variance(replicate_estimates: Sequence[float] | np.ndarray) -> flo
 
 
 _WEIGHT_SCALES = ("stacked", "implicate")
+_TOO_LARGE = "the weights sum to more than a float can hold"
 
 
 def _implicate_weights(
@@ -562,12 +563,16 @@ def meanit(
     Rows where ``column`` is missing are left out, as the macro's note says.
     The median compares cumulative shares with one half exactly, as the
     macro does, and sums rows of equal value in order of weight, as
-    :func:`weighted_quantile` does, where the macro takes them in data order;
-    the two can differ only where a share at a tie lands within a rounding
-    error of one half. For a subpopulation pass ``where`` rather than
-    filtered rows: the macro warns that without ``WHERE=`` it assumes every
-    implicate covers the whole population. The macro is written for the
-    SCF's five implicates, and so is this.
+    :func:`weighted_quantile` does, where the macro takes them in data order.
+    Without ``where``, it also divides by the exact sum, where the macro
+    divides by the sum in data order. So the two can differ, with or without
+    tied values, but only where a share lands within a rounding error of one
+    half.
+
+    For a subpopulation pass ``where`` rather than filtered rows: the macro
+    warns that without ``WHERE=`` it assumes every implicate covers the whole
+    population. The macro is written for the SCF's five implicates, and so is
+    this.
     """
     for name in (FAMILY_ID, "implicate", weight, column):
         if name not in data.columns:
@@ -590,11 +595,11 @@ def meanit(
     values, wgt0 = values[keep], wgt0[keep]
     implic = data["implicate"].to_numpy()[keep]
     families = data[FAMILY_ID].to_numpy()[keep]
-    common = wgt0.sum() / N_IMPLICATES if where is None else None
     # The medians compare shares with one half exactly, so they divide by the
     # same population summed exactly: a sum in row order can land a rounding
     # error either side of a tie. The means keep the macro's sum.
-    half_of = math.fsum(wgt0) / N_IMPLICATES if where is None else None
+    half_of = _exact_sum(wgt0) / N_IMPLICATES if where is None else None
+    common = wgt0.sum() / N_IMPLICATES if where is None else None
 
     means, medians = [], []
     for implicate in range(1, N_IMPLICATES + 1):
@@ -627,6 +632,14 @@ def meanit(
         mean=_combine(np.array(means), replicate_variance(replicate_means)),
         median=_combine(np.array(medians), replicate_variance(replicate_medians)),
     )
+
+
+def _exact_sum(weights: np.ndarray) -> float:
+    """The weights' exact sum, rounded once, or raise if no float can hold it."""
+    try:
+        return math.fsum(weights)
+    except OverflowError:
+        raise ValueError(_TOO_LARGE) from None
 
 
 def _mask(where: np.ndarray | pd.Series, data: pd.DataFrame) -> np.ndarray:
