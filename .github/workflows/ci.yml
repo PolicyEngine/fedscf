@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -43,7 +43,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       # microdf is only a second implementation for differential tests, and
       # its own floors would hide this package's.
-      - run: uv sync --python 3.10 --resolution lowest-direct --no-group differential
+      - run: uv sync --python 3.11 --resolution lowest-direct --no-group differential
       - run: uv run --no-sync python -c "import numpy, pandas, pooch; print(numpy.__version__, pandas.__version__, pooch.__version__)"
       - run: uv run --no-sync pytest
 

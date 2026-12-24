@@ -20,6 +20,7 @@ The repository moved from `PSLmodels/scf` to `PolicyEngine/fedscf`; GitHub redir
 
 ### Changed
 
+- Python 3.11 or later is required; CI tests 3.11 to 3.15.
 - `fedscf.load(years, columns)` replaces `scf.load`. It returns `year`, `yy1`, `y1`, `implicate` and `wgt` with every call, takes `year` in `columns`, refuses a wave asked for twice, and covers 2022 and 2025.
 
 ### Removed
